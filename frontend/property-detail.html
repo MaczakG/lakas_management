@@ -120,7 +120,7 @@
                 <span class="movein-label">Beköltözési tudnivalók</span>
                 <div class="movein-table">
                   <table>
-                    <thead><tr><th class="mi-check-col" title="Kerüljön az átadás-átvételi jegyzőkönyvre">Jegyzőkönyv</th><th>Megnevezés</th><th>Megjegyzés</th><th class="mi-del-col" aria-label="Törlés"></th></tr></thead>
+                    <thead><tr><th class="mi-check-col" title="Kerüljön a bérlőnek küldött e-mailbe">E-mail</th><th class="mi-check-col" title="Kerüljön az átadás-átvételi jegyzőkönyvre">Jegyzőkönyv</th><th>Megnevezés</th><th>Megjegyzés</th><th class="mi-del-col" aria-label="Törlés"></th></tr></thead>
                     <tbody id="mi-rows"></tbody>
                   </table>
                 </div>
@@ -129,7 +129,7 @@
                   <label class="checkbox-row"><input type="checkbox" id="mi-sendable">A bérlőnek kiküldhető</label>
                   <span class="movein-state" id="mi-state" role="status"></span>
                 </div>
-                <p class="movein-hint">Pl. kapukód, wifi név és jelszó, mérőórák helye, kulcsok. A „Jegyzőkönyv” oszlopban bepipált sorok az átadás-átvételi jegyzőkönyv ellenőrzőlistájára is rákerülnek. Ha a „kiküldhető” pipát kiveszed, a tudnivalók belső feljegyzések maradnak.</p>
+                <p class="movein-hint">Pl. kapukód, wifi név és jelszó, mérőórák helye, kulcsok. Az „E-mail” oszlopban bepipált sorok mennek ki a bérlőnek, a „Jegyzőkönyv” oszlopban bepipáltak kerülnek az átadás-átvételi jegyzőkönyvre; egy sor lehet mindkettőben, vagy egyikben sem (belső feljegyzés). Ha a „kiküldhető” pipát kiveszed, semmi sem küldhető ki.</p>
               </div>
               <div class="movein-side">
                 <h3>Kiküldés e-mailben</h3>
@@ -141,7 +141,7 @@
                 <button class="btn btn-primary" type="button" id="mi-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#send"/></svg>Kiküldés a bérlőnek</button>
                 <p class="movein-hint" id="mi-send-hint"></p>
                 <h3 class="movein-side-gap">Átadás-átvételi jegyzőkönyv</h3>
-                <p class="movein-hint">A bepipált sorokból PDF készül a címzett bérlőre, a dokumentumok közé.</p>
+                <p class="movein-hint">A „Jegyzőkönyv” oszlopban bepipált sorokból PDF készül a címzett bérlőre, a dokumentumok közé.</p>
                 <button class="btn btn-secondary" type="button" id="mi-protocol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#clipboard-list"/></svg>Jegyzőkönyv készítése</button>
                 <p class="movein-hint" id="mi-protocol-hint"></p>
               </div>

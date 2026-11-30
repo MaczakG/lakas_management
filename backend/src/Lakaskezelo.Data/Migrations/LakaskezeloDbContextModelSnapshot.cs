@@ -630,6 +630,11 @@ namespace Lakaskezelo.Data.Migrations
                     b.Property<bool>("InChecklist")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("InEmail")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Label")
                         .IsRequired()
                         .HasMaxLength(200)

@@ -14,9 +14,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Lakaskezelo.Api.Controllers;
 
 // Beköltözési tudnivalók: ingatlanonként egy táblázat (megnevezés, megjegyzés — pl. kapukód, wifi, mérőórák helye),
-// amit egy gombbal ki lehet küldeni e-mailben a bérlőnek. A kapcsolóval (Sendable) a tudnivalók belső feljegyzésként is
-// megtarthatók, ekkor nem küldhetők ki. A bepipált sorokból átadás-átvételi jegyzőkönyv (PDF) készül, ami a
-// dokumentumok közé kerül.
+// soronként két jelöléssel: az „E-mail” sorok egy gombbal kiküldhetők a bérlőnek, a „Jegyzőkönyv” sorokból
+// átadás-átvételi jegyzőkönyv (PDF) készül, ami a dokumentumok közé kerül. A kapcsolóval (Sendable) a tudnivalók belső
+// feljegyzésként is megtarthatók, ekkor nem küldhetők ki.
 [Authorize]
 [ApiController]
 [Route("api/properties/{id:guid}/move-in-info")]
@@ -48,7 +48,7 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
         for (var n = 0; n < items.Count; n++)
         {
             var row = n < existing.Count ? existing[n] : db.MoveInItems.Add(new MoveInItem { Id = Guid.NewGuid(), PropertyId = id }).Entity;
-            (row.Label, row.Note, row.InChecklist, row.SortOrder) = (items[n].Label, items[n].Note, items[n].InChecklist, n);
+            (row.Label, row.Note, row.InEmail, row.InChecklist, row.SortOrder) = (items[n].Label, items[n].Note, items[n].InEmail, items[n].InChecklist, n);
         }
         db.MoveInItems.RemoveRange(existing.Skip(items.Count));
         property.MoveInInfoSendable = request.Sendable;
@@ -62,8 +62,8 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
         var property = await db.Properties.Include(p => p.Tenants).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (property is null) return NotFound();
 
-        var items = await ItemsAsync(id, ct);
-        if (items.Count == 0) return BadRequest(new { message = "Nincs kiküldhető tudnivaló. Előbb vedd fel és mentsd el a sorokat." });
+        var items = (await ItemsAsync(id, ct)).Where(i => i.InEmail).ToList();
+        if (items.Count == 0) return BadRequest(new { message = "Nincs kiküldhető tudnivaló. Pipáld be (és mentsd el) az e-mailbe szánt sorokat." });
         if (!property.MoveInInfoSendable) return BadRequest(new { message = "A tudnivalók belső feljegyzésnek vannak jelölve, ezért nem küldhetők ki." });
 
         var tenant = MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now)).FirstOrDefault(t => t.Id == request.TenantId);
@@ -146,7 +146,7 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
         db.MoveInItems.AsNoTracking().Where(i => i.PropertyId == propertyId).OrderBy(i => i.SortOrder).ToListAsync(ct);
 
     private async Task<MoveInInfoDto> ToDtoAsync(Property property, CancellationToken ct) => new(
-        (await ItemsAsync(property.Id, ct)).Select(i => new MoveInItemDto(i.Label, i.Note, i.InChecklist)).ToList(),
+        (await ItemsAsync(property.Id, ct)).Select(i => new MoveInItemDto(i.Label, i.Note, i.InChecklist, i.InEmail)).ToList(),
         property.MoveInInfoSendable, await emailSender.IsConfiguredAsync(ct),
         MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now))
             .Select(t => new MoveInRecipientDto(t.Id, t.Name, t.Email, t.MoveInDate, t.MoveInInfoSentAt)).ToList());
@@ -171,7 +171,7 @@ public static class MoveInInfo
             if (label.Length == 0) return ([], "Minden kitöltött sorhoz adj meg megnevezést.");
             if (label.Length > MaxLabel) return ([], $"A megnevezés legfeljebb {MaxLabel} karakter lehet.");
             if (note?.Length > MaxNote) return ([], $"A megjegyzés legfeljebb {MaxNote} karakter lehet.");
-            result.Add(new MoveInItemDto(label, note, item.InChecklist));
+            result.Add(new MoveInItemDto(label, note, item.InChecklist, item.InEmail));
         }
         return result.Count > MaxItems ? ([], $"Legfeljebb {MaxItems} sor lehet.") : (result, null);
     }

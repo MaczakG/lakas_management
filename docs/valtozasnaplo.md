@@ -4,6 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.1** — Beköltözés: külön pipa az e-mailhez és a jegyzőkönyvhöz (F-04 javítás).
+  - A tesztelés során egy pipa nélküli sor is kiment az e-mailben, mert eddig az e-mail minden sort vitt, a pipa csak a
+    jegyzőkönyvre vonatkozott. Mostantól két oszlop van: „E-mail” (ezek a sorok mennek ki a bérlőnek) és „Jegyzőkönyv”
+    (ezek kerülnek az átadás-átvételi jegyzőkönyvre). Egy sor lehet mindkettőben, vagy egyikben sem (belső feljegyzés).
+  - A meglévő sorok „E-mail” pipája bekapcsolva indul (eddig is kimentek), az új sor is így jön létre.
+  - Kis képernyőn a két pipa felirattal a sor alján van. Migráció: új oszlop (MoveInItems.InEmail, alapból igaz).
 - **2026.11.26.2** — Felhasználói napló a Beállításokban (F-15).
   - Beállítások → „Napló” fül: ki, mikor, mit csinált, a legfrissebb elöl (100-asával, „Továbbiak betöltése”).
     Szűrhető felhasználóra (a „Rendszer” az automatikus műveleteké), típusra és ingatlanra; a `#naplo` címmel közvetlenül nyitható.

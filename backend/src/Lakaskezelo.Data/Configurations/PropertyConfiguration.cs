@@ -35,6 +35,7 @@ public class MoveInItemConfiguration : IEntityTypeConfiguration<MoveInItem>
         builder.HasKey(i => i.Id);
         builder.Property(i => i.Label).IsRequired().HasMaxLength(200);
         builder.Property(i => i.Note).HasMaxLength(1000);
+        builder.Property(i => i.InEmail).HasDefaultValue(true);
         builder.HasOne(i => i.Property).WithMany().HasForeignKey(i => i.PropertyId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(i => i.PropertyId);
     }

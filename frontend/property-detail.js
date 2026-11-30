@@ -546,8 +546,8 @@ document.getElementById('ui-item-form').addEventListener('submit', async (e) => 
 
 // ---------- Beköltözés fül ----------
 
-// Sorok (megnevezés, megjegyzés) az ingatlanhoz (kapukód, wifi, mérőórák…), amiket egy gombbal ki lehet küldeni a
-// bérlőnek; a „Jegyzőkönyv” oszlopban bepipált sorokból átadás-átvételi jegyzőkönyv (PDF) készül a dokumentumok közé.
+// Sorok (megnevezés, megjegyzés) az ingatlanhoz (kapukód, wifi, mérőórák…): az „E-mail” oszlopban bepipáltak egy gombbal
+// kiküldhetők a bérlőnek, a „Jegyzőkönyv” oszlopban bepipáltakból átadás-átvételi jegyzőkönyv (PDF) készül.
 // A táblázat és a „kiküldhető” pipa a fülsáv jobb oldalán megjelenő Mentés gombbal mentődik; a kiküldés és a
 // jegyzőkönyv mindig a mentett sorokat viszi, ezért mentetlen módosítással nem indítható.
 let moveIn = null;          // a szerver utolsó válasza
@@ -566,7 +566,7 @@ function moveInRecipient() {
 // A szerverrel azonos tisztítás: levágott szövegek, üres megjegyzés = null, a teljesen üres sor kimarad.
 function cleanMoveInItems(items) {
   return items
-    .map((i) => ({ label: (i.label || '').trim(), note: (i.note || '').replace(/\r\n?/g, '\n').trim() || null, inChecklist: !!i.inChecklist }))
+    .map((i) => ({ label: (i.label || '').trim(), note: (i.note || '').replace(/\r\n?/g, '\n').trim() || null, inChecklist: !!i.inChecklist, inEmail: i.inEmail !== false }))
     .filter((i) => i.label || i.note);
 }
 
@@ -575,6 +575,7 @@ function readMoveInRows() {
     label: tr.querySelector('.mi-label').value,
     note: tr.querySelector('.mi-note').value,
     inChecklist: tr.querySelector('.mi-check').checked,
+    inEmail: tr.querySelector('.mi-email').checked,
   }));
 }
 
@@ -587,7 +588,8 @@ ChangeGuard.watch(moveInDirty);
 
 function moveInRowHtml(item) {
   return `<tr data-row>
-    <td class="mi-check-col"><input type="checkbox" class="mi-check" aria-label="Kerüljön a jegyzőkönyvre"${item.inChecklist ? ' checked' : ''}></td>
+    <td class="mi-check-col mi-email-col"><input type="checkbox" class="mi-email" aria-label="Kerüljön az e-mailbe" title="E-mailbe"${item.inEmail !== false ? ' checked' : ''}></td>
+    <td class="mi-check-col mi-protocol-col"><input type="checkbox" class="mi-check" aria-label="Kerüljön a jegyzőkönyvre" title="Jegyzőkönyvbe"${item.inChecklist ? ' checked' : ''}></td>
     <td class="mi-label-col"><input type="text" class="mi-label" aria-label="Megnevezés" maxlength="200" placeholder="pl. Kapukód, wifi, kulcsok" value="${escapeHtml(item.label || '')}"></td>
     <td class="mi-note-col"><textarea class="mi-note" aria-label="Megjegyzés" maxlength="1000" rows="1">${escapeHtml(item.note || '')}</textarea></td>
     <td class="mi-del-col"><button class="icon-btn danger mi-del" type="button" title="Sor törlése" aria-label="Sor törlése"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button></td>
@@ -624,6 +626,7 @@ function renderMoveInSide() {
   let reason = '';
   if (dirty) reason = 'Előbb mentsd el a módosítást.';
   else if (!moveIn.items.length) reason = 'Előbb vedd fel és mentsd el a tudnivalókat.';
+  else if (!moveIn.items.some((i) => i.inEmail)) reason = 'Pipálj be legalább egy sort az „E-mail” oszlopban.';
   else if (!moveIn.sendable) reason = 'A tudnivalók belső feljegyzések: pipáld be, hogy kiküldhetők.';
   else if (!r) reason = 'Rendelj bérlőt az ingatlanhoz a Bérlők oldalon.';
   else if (!r.email) reason = 'Add meg a bérlő e-mail címét az adatlapján.';
