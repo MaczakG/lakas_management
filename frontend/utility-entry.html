@@ -230,10 +230,17 @@ function renderChart(allEntries, year) {
   }));
   const totals = MONTH_NAMES.map((_, m) => series.reduce((sum, s) => sum + s.values[m], 0));
   const yearTotal = totals.reduce((a, b) => a + b, 0);
+  // Az összeg — az ingatlan adatlapjával egyezően — az aktuális évben a mai hónapig számol (az előre kitöltött vagy
+  // előre felvett jövőbeli hónapok nélkül); az egész évre várható összeg mellette látszik. A következő év tervezett.
+  const now = new Date();
+  const upTo = year === now.getFullYear() ? now.getMonth() + 1 : 0;
+  const soFar = totals.slice(0, upTo).reduce((a, b) => a + b, 0);
+  const untilLabel = upTo ? `${MONTH_NAMES[upTo - 1].toLowerCase()}ig` : '';
 
   document.getElementById('chart-title').textContent = `Havi rezsi bontás (${year})`;
-  document.getElementById('chart-total').innerHTML = yearTotal > 0
-    ? `${escapeHtml(huf(yearTotal))}<small>összesen az évben</small>` : '';
+  document.getElementById('chart-total').innerHTML = !yearTotal ? ''
+    : upTo ? `${escapeHtml(huf(soFar))}<small>összesen ${untilLabel}${soFar !== yearTotal ? ` · az egész évre ${escapeHtml(huf(yearTotal))}` : ''}</small>`
+    : `${escapeHtml(huf(yearTotal))}<small>tervezett, az egész évre</small>`;
   legend(document.getElementById('chart-legend'), series);
   renderColumns(plot, {
     series,

@@ -4,6 +4,11 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.3** — Javítás: a Rezsi oldal éves összege egyezik az ingatlan adatlapjával (B-04).
+  - A 2/16-nál az ingatlan adatlapján 409 779 Ft, a Rezsi oldalon 435 579 Ft állt: az adatlap a mai hónapig számolt, a
+    Rezsi oldal az egész évet (a decemberi 25 800 Ft-os árammal, más lakásnál az előre kitöltött hónapokkal is).
+  - A Rezsi oldal összege mostantól szintén a mai hónapig számol („összesen novemberig”), és mellette látszik az egész
+    évre várható összeg is; a következő év kiválasztásakor a tervezett éves összeg. Migráció nincs.
 - **2026.11.30.2** — Javítás: a szerződéslejárat-értesítő (B-07 / F-12).
   - A teszten nem jött értesítő, mert a Beállításokban nem volt megadva értesítési cím (cím nélkül eddig nem ment
     levél), és az ellenőrzés csak naponta egyszer, 9:00-kor futott.
