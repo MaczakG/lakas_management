@@ -104,11 +104,6 @@
 .panel-table tbody tr:last-child td{border-bottom:none;}
 .panel-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
 
-.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);flex-shrink:0;
-  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);transition:background .15s ease,border-color .15s ease,color .15s ease;}
-.icon-btn:hover{background:var(--surface-sunken);border-color:var(--line-strong);color:var(--ink);}
-.icon-btn.danger:hover{background:var(--coral-bg);border-color:var(--coral-border);color:var(--coral);}
-.icon-btn svg{width:14px;height:14px;}
 
 /* Címke–érték sorok. */
 .props{display:grid;margin:0;}

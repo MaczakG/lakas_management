@@ -103,8 +103,8 @@ function renderOwners() {
       <td>${escapeHtml(o.taxId || '–')}</td>
       <td>${o.propertyNames.length ? escapeHtml(o.propertyNames.join(', ')) : '–'}</td>
       <td class="row-actions">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); editOwner('${o.id}')">Szerkesztés</button>
-        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteOwner('${o.id}')">Törlés</button>
+        <button class="icon-btn" type="button" title="Szerkesztés" aria-label="${escapeHtml(o.name)} szerkesztése" onclick="event.stopPropagation(); editOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
+        <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(o.name)} törlése" onclick="event.stopPropagation(); deleteOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>
       </td>
     </tr>
   `).join('');

@@ -177,12 +177,12 @@ function renderProperties() {
 
   tbody.innerHTML = filtered.map((p) => `
     <tr class="clickable" onclick="location.href='property-detail.html?id=${p.id}'">
-      <td class="cell-main">${escapeHtml(p.name)}${!p.isActive ? ' <span class="cell-sub">(inaktív)</span>' : ''}</td>
+      <td class="cell-main nowrap">${escapeHtml(p.name)}${!p.isActive ? ' <span class="cell-sub">(inaktív)</span>' : ''}</td>
       <td>${escapeHtml(p.ownerNames || '–')}</td>
       <td>${escapeHtml(p.tenantNames || '–')}</td>
-      <td>${formatMoney(p.rentAmount, p.rentCurrency)}</td>
+      <td class="nowrap">${formatMoney(p.rentAmount, p.rentCurrency)}</td>
       <td title="A következő bizonylat (${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}) rezsije">${utilityStateTag(p.utilityState)}<div class="cell-sub">${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}i bizonylathoz</div></td>
-      <td>${String(p.billingDayOfMonth).padStart(2, '0')}. nap ${String(p.billingHour).padStart(2, '0')}:${String(p.billingMinute).padStart(2, '0')}</td>
+      <td class="nowrap">${String(p.billingDayOfMonth).padStart(2, '0')}. nap ${String(p.billingHour).padStart(2, '0')}:${String(p.billingMinute).padStart(2, '0')}</td>
       <td>${p.isActive ? formatNextBilling(p.nextBillingAt, p.billingDayOfMonth) : '–'}</td>
     </tr>
   `).join('');

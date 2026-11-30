@@ -4,6 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.5** — Táblák kisebb képernyőn: kevesebb sortörés (B-02).
+  - 1280 px széles képernyőn az Ingatlanok és a Bérlők táblában a fejlécek, az összegek, az időpontok és az ingatlan
+    neve nem törnek több sorba; a Bérlők listában az ingatlan legfeljebb két sorba törik (eddig 3–4).
+  - A Bérlők és a Tulajdonosok listában a „Szerkesztés” / „Törlés” gombok helyett ikongombok vannak (ceruza, kuka).
+  - 1440 px alatt kisebb a cellaköz. Ennél is keskenyebb (pl. 1024 px) képernyőn a sok oszlopos tábla a saját keretén
+    belül vízszintesen görgethető, az oldal nem csúszik szét.
 - **2026.11.30.4** — Bizonylatok: a sztornó gomb X ikont kapott (B-03).
   - A bizonylatlistákban (ingatlan, bérlő adatlap stb.) a sztornó gomb ikonja dokumentum helyett X, piros, és a többi
     gombtól távolabb áll (teli piros gomb fehér X-szel), így nem téveszthető össze a letöltéssel. A megerősítő ablak marad: kiírja, mi történik, és
