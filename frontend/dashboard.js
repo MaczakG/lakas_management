@@ -235,7 +235,7 @@ requireAuth();
     $('tax-sub').textContent = `Becsült SZJA (15%) a kiállított bizonylatok alapján. Bevétel: ${huf(t.income)}.`;
     const diff = Math.abs(t.flatTax - t.itemizedTax);
     const tile = (title, tax, better, rows) => `
-      <div class="tax-tile-head"><span class="kpi-label">${title}</span>${better ? `<span class="tax-better">Kedvezőbb: ${huf(diff)} kevesebb</span>` : ''}</div>
+      <div class="tax-tile-head"><span class="kpi-label">${title}</span>${better ? `<span class="tax-better">Kedvezőbb, ${huf(diff)}-tal kevesebb adó</span>` : ''}</div>
       <div class="kpi-value">${huf(tax)}</div>
       <dl class="tax-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
     $('tax-flat').className = `tax-tile${diff && t.flatTax < t.itemizedTax ? ' is-better' : ''}`;
@@ -251,7 +251,7 @@ requireAuth();
       ['Jövedelem', t.itemizedProfit < 0 ? `− ${huf(-t.itemizedProfit)} (veszteség)` : huf(t.itemizedProfit)],
     ]);
     $('tax-withheld').hidden = !(t.withheld > 0);
-    $('tax-withheld').textContent = t.withheld > 0 ? `Ebből a bérlő a bizonylatokon már levont és befizet: ${huf(t.withheld)} SZJA.` : '';
+    $('tax-withheld').textContent = t.withheld > 0 ? `Ebből ${huf(t.withheld)} SZJA-t a bérlő von le a bérleti díjból, és ő fizet be (a bizonylatokon szerepel).` : '';
     const signed = (n) => (n < 0 ? `− ${huf(-n)}` : huf(n));
     // Veszteséges hónapnál az éves tételes adó kisebb a havi adók összegénél (az éves jövedelemből számol).
     const lossMonth = t.months.some((m) => m.itemizedProfit < 0);

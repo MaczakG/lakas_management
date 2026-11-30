@@ -70,7 +70,7 @@ public class InvoiceGenerationService(
                 $"Erre az időszakra már ki van állítva: {existing.Number}. Javításhoz sztornózd, és utána készíts újat.");
         }
         var tenant = await FindTenantAsync(property.Id, year, month, ct);
-        // A hónap rezsije a rezsi tételekből, ha még nem készült el (kézi és időzített kiállításnál is): a fix tételek
+        // A hónap rezsije a rezsitételekből, ha még nem készült el (kézi és időzített kiállításnál is): a fix tételek
         // összeggel, a nem fixek kitöltendőként jönnek létre.
         await UtilityPeriods.PrepareAsync(db, property.Id, year, month, ct);
         // Egy hónap csúszással fizető bérlőnél a bizonylat az előző hónap rezsijét viszi: az is elkészül, ha a bérlő

@@ -144,7 +144,7 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
         years.Add(y);
 
         // Adózási kimutatás (csak magánszemély bérbeadónak): bevétel a kiállított bizonylatokból (a bérlő által levont
-        // SZJA sora nélkül), költség a nem „tovább számlázandó” rezsi tételekből.
+        // SZJA sora nélkül), költség a nem „tovább számlázandó” rezsitételekből.
         TaxEstimate.Result? tax = null;
         var isBusiness = await db.Companies.Where(c => c.Id == companyContext.CompanyId).Select(c => c.IsBusiness).SingleOrDefaultAsync(ct);
         if (!isBusiness)

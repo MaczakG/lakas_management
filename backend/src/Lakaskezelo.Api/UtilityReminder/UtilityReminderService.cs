@@ -10,7 +10,7 @@ namespace Lakaskezelo.Api.UtilityReminder;
 // Naponta egyszer (helyi idő 9:00-kor) ellenőrzi ingatlanonként a KÖVETKEZŐ SZÁMLA időszakát (ugyanazt, amit a
 // „Rezsi: Rendben / Kitöltendő / Hiányzik” jelzés). Ha elérkezett a rögzítési határidő (a számlázás előtti utolsó, a
 // Beállításokban megadott sorszámú nap, ld. BillingCalendar.ReminderDate):
-//  1. a hónap rezsije elkészül az ingatlan rezsi tételeiből (UtilityPeriods.PrepareAsync);
+//  1. a hónap rezsije elkészül az ingatlan rezsitételeiből (UtilityPeriods.PrepareAsync);
 //  2. ha a hónap rezsije hiányos (nincs tétel, vagy van kitöltendő), vagy korábbi hónapból maradt kitöltetlen tétel,
 //     és még nem ment ki érte emlékeztető (UtilityReminderLog, ingatlanonként és időszakonként egyszer), egy
 //     összesített levél megy a rezsi kontaktnak, amely ingatlanonként felsorolja a kitöltendő tételeket.
@@ -80,7 +80,7 @@ public class UtilityReminderService(IServiceScopeFactory scopeFactory, IConfigur
         var today = DateOnly.FromDateTime(now);
 
         var properties = await db.Properties.Where(p => p.IsActive).ToListAsync(ct);
-        // Az aktuális és a következő év rezsije előre elkészül a rezsi tételekből (évváltáskor az új következő év is).
+        // Az aktuális és a következő év rezsije előre elkészül a rezsitételekből (évváltáskor az új következő év is).
         foreach (var p in properties)
         {
             await UtilityPeriods.PrepareAheadAndSaveAsync(db, p, now, ct);
@@ -99,7 +99,7 @@ public class UtilityReminderService(IServiceScopeFactory scopeFactory, IConfigur
             .ToList();
         if (due.Count == 0) return;
 
-        // A határnapon a hónap rezsije elkészül a rezsi tételekből (hónaponként egyszer): a fixek összeggel, a nem
+        // A határnapon a hónap rezsije elkészül a rezsitételekből (hónaponként egyszer): a fixek összeggel, a nem
         // fixek kitöltendőként. Így a bizonylat előtt még van idő kitölteni őket.
         foreach (var x in due)
         {

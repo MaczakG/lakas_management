@@ -29,7 +29,7 @@ public class PlatformAuthController(
     private const int MaxCodeAttempts = 5;
     private const int MaxFailedLogins = 5;
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
-    private const string InvalidCredentials = "Hibás e-mail cím vagy jelszó.";
+    private const string InvalidCredentials = "Hibás e-mail-cím vagy jelszó.";
     private static readonly string DummyHash = new PasswordHasher<User>().HashPassword(new User(), Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
 
     [HttpPost("login")]

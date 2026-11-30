@@ -49,7 +49,7 @@
       <input type="text" id="full-name" autocomplete="name" minlength="2" maxlength="200" required>
     </div>
     <div class="field">
-      <label for="email">E-mail cím</label>
+      <label for="email">E-mail-cím</label>
       <input type="email" id="email" autocomplete="email" required>
     </div>
     <div class="field">
@@ -97,7 +97,7 @@
     hideMsgs();
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
-    btn.textContent = 'Létrehozás...';
+    btn.textContent = 'Létrehozás…';
     try {
       const { res, data } = await postJson('/api/auth/register', {
         companyName: document.getElementById('company').value.trim(),

@@ -41,7 +41,7 @@
     <div class="toolbar">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján...">
+        <input type="text" id="search-input" placeholder="Keresés név alapján…">
       </div>
     </div>
 
@@ -51,7 +51,7 @@
           <tr><th>Ingatlan</th><th>Tulajdonos(ok)</th><th>Bérlő(k)</th><th>Bérleti díj</th><th>Rezsi</th><th>Kiállítás</th><th>Következő kiállítás</th></tr>
         </thead>
         <tbody id="properties-tbody">
-          <tr class="empty-row"><td colspan="6">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="6">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -122,7 +122,7 @@
         <div class="card-table">
           <table>
             <thead><tr><th>Időszak</th><th>Tételek</th><th>Összeg</th><th>Állapot</th></tr></thead>
-            <tbody id="utility-tbody"><tr class="empty-row"><td colspan="4">Betöltés...</td></tr></tbody>
+            <tbody id="utility-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -132,7 +132,7 @@
         <div class="card-table">
           <table>
             <thead><tr><th>Bizonylatszám</th><th>Időszak</th><th>Összeg</th><th>Státusz</th><th></th></tr></thead>
-            <tbody id="invoices-tbody"><tr class="empty-row"><td colspan="5">Betöltés...</td></tr></tbody>
+            <tbody id="invoices-tbody"><tr class="empty-row"><td colspan="5">Betöltés…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -393,7 +393,7 @@ document.getElementById('open-utility-month-btn').addEventListener('click', () =
 });
 
 // ---------- Bizonylatok tab ----------
-const propInvoiceStatusLabels = { Sent: 'Elküldve', Generated: 'Legenerálva', Failed: 'Sikertelen' };
+const propInvoiceStatusLabels = { Sent: 'Elküldve', Generated: 'Elkészült', Failed: 'Sikertelen' };
 
 async function loadPropertyInvoices(propertyId) {
   const res = await apiFetch(`/api/properties/${propertyId}/invoices`);

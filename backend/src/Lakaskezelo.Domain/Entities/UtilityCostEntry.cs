@@ -1,6 +1,6 @@
 namespace Lakaskezelo.Domain.Entities;
 
-// Rezsi tétel — egy adott ingatlan adott havi rezsi-sora (pl. Áram, Gáz, Közös költség)
+// Rezsitétel — egy adott ingatlan adott havi rezsi-sora (pl. Áram, Gáz, Közös költség)
 public class UtilityCostEntry : ICompanyOwned
 {
     public Guid Id { get; set; }
@@ -21,8 +21,8 @@ public class UtilityCostEntry : ICompanyOwned
     // Az egyenlegkövetés bevezetése előtti, korábbi hónapra szóló, bizonylathoz nem köthető tétel: nem kerül
     // automatikusan bizonylatra (nehogy egy régi, máshol már elszámolt tétel hirtelen felbukkanjon).
     public bool ExcludedFromBilling { get; set; }
-    // Ha a tétel az ingatlan egyik rezsi tételéből (UtilityItem) készült a hónap előkészítésekor; egyedi (kézzel
-    // felvett) tételnél null. Nem fix rezsi tételből 0 összeggel jön létre: ez „kitöltendő”, és amíg nincs összege,
+    // Ha a tétel az ingatlan egyik rezsitételéből (UtilityItem) készült a hónap előkészítésekor; egyedi (kézzel
+    // felvett) tételnél null. Nem fix rezsitételből 0 összeggel jön létre: ez „kitöltendő”, és amíg nincs összege,
     // nem kerül bizonylatra.
     public Guid? UtilityItemId { get; set; }
     public UtilityItem? UtilityItem { get; set; }

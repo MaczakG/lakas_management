@@ -63,7 +63,7 @@
     <div class="modal-overlay" id="um-overlay">
       <div class="modal">
         <div class="modal-head">
-          <div><h2 id="um-title">Rezsi tételek</h2><p id="um-subtitle"></p></div>
+          <div><h2 id="um-title">Rezsitételek</h2><p id="um-subtitle"></p></div>
           <button aria-label="Bezárás" class="modal-close" id="um-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button>
         </div>
         <div class="modal-body">
@@ -258,7 +258,7 @@
       : forwarded > 0 ? `Bizonylatra kerül: ${formatCurrency(billed)} · Tovább számlázandó: ${formatCurrency(forwarded)}`
         : `Összesen: ${formatCurrency(billed)}`;
 
-    // Ha az ingatlannak vannak rezsi tételei, a hónap rezsije gombbal is elkészíthető belőlük.
+    // Ha az ingatlannak vannak rezsitételei, a hónap rezsije gombbal is elkészíthető belőlük.
 
     const lateNote = document.getElementById('um-late-note');
     lateNote.textContent = periodInvoice && !tooOld
@@ -353,7 +353,7 @@
 
   document.getElementById('um-add-row-btn').addEventListener('click', addDraftRow);
 
-  // A hónap rezsijének elkészítése az ingatlan rezsi tételeiből: a hiányzókat pótolja (a fix tételek összeggel, a
+  // A hónap rezsijének elkészítése az ingatlan rezsitételeiből: a hiányzókat pótolja (a fix tételek összeggel, a
   // nem fixek kitöltendőként jönnek létre).
   document.getElementById('um-save-btn').addEventListener('click', async () => {
     const errorEl = document.getElementById('um-form-error');
@@ -441,7 +441,7 @@
     document.getElementById('um-form-error').classList.remove('show');
     document.getElementById('um-form-success').classList.remove('show');
     document.getElementById('um-overlay').classList.add('open');
-    // A rezsi tételek alapból ott vannak: a hónap megnyitáskor elkészül belőlük (a szerver dönti el, hogy
+    // A rezsitételek alapból ott vannak: a hónap megnyitáskor elkészül belőlük (a szerver dönti el, hogy
     // biztonságos-e — pl. már kiállított bizonylatú vagy bérlő előtti hónapnál nem készít semmit).
     try {
       const res = await apiFetch(`/api/properties/${propertyId}/utility-costs/prepare`, { method: 'POST', body: JSON.stringify({ year, month }) });

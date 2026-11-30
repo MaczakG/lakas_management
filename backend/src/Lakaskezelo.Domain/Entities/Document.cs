@@ -1,6 +1,6 @@
 namespace Lakaskezelo.Domain.Entities;
 
-// Feltöltött dokumentum (szerződés, szkennelt rezsi számla, jegyzőkönyv, fotó…). Ingatlanhoz, bérlőhöz és/vagy
+// Feltöltött dokumentum (szerződés, szkennelt rezsiszámla, jegyzőkönyv, fotó…). Ingatlanhoz, bérlőhöz és/vagy
 // tulajdonoshoz kapcsolódik: mindegyik adatlap a hozzá kapcsolt dokumentumokat mutatja (pl. egy bérleti
 // szerződés az ingatlannál és a bérlőnél is látszik). Legalább egy kapcsolat kötelező.
 // A fájl verziókban él (DocumentVersion); a FileName/ContentType/SizeBytes a jelenlegi (legutóbbi) verzióé,

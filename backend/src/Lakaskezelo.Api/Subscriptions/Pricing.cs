@@ -5,9 +5,9 @@ namespace Lakaskezelo.Api.Subscriptions;
 
 // Egy időszak díja: aktív ingatlanok száma (legalább 1) × ingatlanonkénti egységár. Éves fizetésnél az
 // egységár 12 havi díj, a kedvezménnyel csökkentve. Minden összeg egész forint.
-//  - Bruttó ár (PricesIncludeVat): a terhelt összeg = egységár × ingatlanszám pontosan; a nettó és az ÁFA
+//  - Bruttó ár (PricesIncludeVat): a terhelt összeg = egységár × ingatlanszám pontosan; a nettó és az áfa
 //    ebből adódik (a Billingo-számla is bruttó egységárral készül, így a végösszeg egyezik).
-//  - Nettó ár: bruttó = nettó × (1 + ÁFA), ugyanúgy kerekítve, mint a Billingo.
+//  - Nettó ár: bruttó = nettó × (1 + áfa), ugyanúgy kerekítve, mint a Billingo.
 public record PriceQuote(
     BillingInterval Interval, int PropertyCount, decimal UnitPrice, bool UnitPriceIncludesVat, decimal NetAmount,
     decimal VatAmount, decimal GrossAmount, decimal? VatPercent, string? VatExemption);

@@ -105,12 +105,12 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         return NoContent();
     }
 
-    // ---------- Rezsi tételek ----------
+    // ---------- Rezsitételek ----------
 
     [HttpGet("{id:guid}/utility-costs")]
     public async Task<ActionResult<List<UtilityCostEntryDto>>> ListUtilityCosts(Guid id, CancellationToken ct)
     {
-        // A lekérdezés előtt az aktuális és a következő év rezsije elkészül a rezsi tételekből (ld.
+        // A lekérdezés előtt az aktuális és a következő év rezsije elkészül a rezsitételekből (ld.
         // UtilityPeriods.PrepareAheadAsync), hogy a táblázat mindig ki legyen töltve.
         var property = await db.Properties.FirstOrDefaultAsync(p => p.Id == id, ct);
         if (property is { IsActive: true }) await UtilityPeriods.PrepareAheadAndSaveAsync(db, property, BudapestClock.Now, ct);
@@ -192,7 +192,7 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         return NoContent();
     }
 
-    // A rezsi ablak megnyitásakor: a hónap rezsijének előkészítése az ingatlan rezsi tételeiből, de csak akkor, ha az
+    // A rezsi ablak megnyitásakor: a hónap rezsijének előkészítése az ingatlan rezsitételeiből, de csak akkor, ha az
     // biztonságos (ld. UtilityPeriods.ShouldAutoPrepare); különben nem történik semmi. Ugyanez magától lefut a
     // rezsi-határnapon és a bizonylat kiállításakor is.
     [HttpPost("{id:guid}/utility-costs/prepare")]
@@ -224,7 +224,7 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         return Ok(new PrepareUtilityPeriodResponse(prepared));
     }
 
-    // ---------- Rezsi tételek (havonta ismétlődő rezsi) ----------
+    // ---------- Rezsitételek (havonta ismétlődő rezsi) ----------
 
     [HttpGet("{id:guid}/utility-items")]
     public async Task<ActionResult<List<UtilityItemDto>>> ListUtilityItems(Guid id, CancellationToken ct)
@@ -241,7 +241,7 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         if (ValidateItem(request) is { } error) return BadRequest(new { message = error });
         if (await db.UtilityItems.CountAsync(i => i.PropertyId == id, ct) >= MaxUtilityItems)
         {
-            return BadRequest(new { message = $"Egy ingatlanhoz legfeljebb {MaxUtilityItems} rezsi tétel tartozhat." });
+            return BadRequest(new { message = $"Egy ingatlanhoz legfeljebb {MaxUtilityItems} rezsitétel tartozhat." });
         }
         var item = new UtilityItem
         {

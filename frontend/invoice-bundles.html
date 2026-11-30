@@ -64,7 +64,7 @@
           <tr><th>Hónap</th><th>Bizonylatok</th><th>Összesen</th><th></th></tr>
         </thead>
         <tbody id="bundles-tbody">
-          <tr class="empty-row"><td colspan="4">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="4">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -120,7 +120,7 @@ async function loadBundles() {
           : ''}</td>
       </tr>${expandable ? `
       <tr class="bundle-detail" data-key="${key}"><td colspan="4"><div class="bundle-slide"><div class="bundle-slide-inner">
-        <div class="bundle-content"><div class="panel-empty">Betöltés...</div></div>
+        <div class="bundle-content"><div class="panel-empty">Betöltés…</div></div>
       </div></div></td></tr>` : ''}
     `;
   }).join('');
@@ -163,7 +163,7 @@ bundlesBody.addEventListener('keydown', (e) => {
 window.exportBundle = async (button, year, month, fileName) => {
   const original = button.textContent;
   button.disabled = true;
-  button.textContent = 'Készül...';
+  button.textContent = 'Készül…';
   try {
     await downloadFile(`/api/invoice-bundles/${year}/${month}/zip`, fileName);
   } finally {

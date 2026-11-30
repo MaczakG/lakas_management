@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lakaskezelo.Api.Controllers;
 
-// A cég Beállítások oldala (adminisztrátornak): rezsi-emlékeztető, számlakibocsátó adatai, számla e-mail
+// A cég Beállítások oldala (adminisztrátornak): rezsiemlékeztető, számlakibocsátó adatai, számla e-mail
 // szövege. Az e-mail küldés és a számla-tárhely platform-szintű (PlatformController /api/platform/delivery).
 [Authorize(Roles = UsersController.AdminRole)]
 [ApiController]
@@ -42,7 +42,7 @@ public class SettingsController(LakaskezeloDbContext db, AppSettingsService sett
             return BadRequest(new { message = "Érvénytelen rezsi kontakt e-mail." });
 
         var leaseEmails = Notifications.EmailAddresses.Normalize(dto.LeaseExpiryEmails, out var leaseEmailError);
-        if (leaseEmailError is not null) return BadRequest(new { message = $"Szerződés-lejárat értesítő: {leaseEmailError}" });
+        if (leaseEmailError is not null) return BadRequest(new { message = $"Szerződéslejárat-értesítő: {leaseEmailError}" });
 
         // A globális szűrő miatt ez a bejelentkezett felhasználó cégének sora; ha még nincs, létrehozzuk
         // (a CompanyId-t mentéskor a DbContext tölti ki a cég-kontextusból).

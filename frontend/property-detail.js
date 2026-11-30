@@ -120,7 +120,7 @@ function parseInput(field, raw) {
 }
 
 // A mezők nem mentődnek maguktól: a módosított tábla jobb felső sarkában megjelenő Mentés gomb menti a tábla
-// összes módosított mezőjét egyszerre, a Mégsem visszaírja őket (ld. change-guard.js).
+// összes módosított mezőjét egyszerre, a Mégse visszaírja őket (ld. change-guard.js).
 const sheet = ChangeGuard.sheet({
   getValue: (field) => getValue(field.path),
   parse: parseInput,
@@ -333,7 +333,7 @@ function renderSummary() {
   const failed = invoices.filter((i) => i.status === 'Failed' && (!i.cancelledAt && !i.cancelsInvoiceId)).length;
   // A következő kiküldés időszakának rezsije kerül a bizonylatra — ezt nézzük, nem az aktuális hónapot.
   // Ha a hónapnak már vannak tételei, azokból számolunk (a rezsi ablak bezárása után is friss); különben a
-  // szerver állapota dönt (pl. csak fix rezsi tételek: maguktól bekerülnek).
+  // szerver állapota dönt (pl. csak fix rezsitételek: maguktól bekerülnek).
   // Egy hónap csúszással fizető bérlőnél a bizonylat az előző hónap rezsijét viszi (utilityPeriod…).
   const utilityYear = property.utilityPeriodYear || property.nextPeriodYear;
   const utilityMonth = property.utilityPeriodMonth || property.nextPeriodMonth;
@@ -428,7 +428,7 @@ window.openUtility = (year, month) => {
   window.openUtilityModal(propertyId, property.name, year, month, { onSaved: loadUtility, onClose: loadUtility });
 };
 
-// ---------- Rezsi tételek fül (havonta ismétlődő rezsi) ----------
+// ---------- Rezsitételek fül (havonta ismétlődő rezsi) ----------
 
 let utilityItems = [];
 let editingItemId = null;
@@ -441,7 +441,7 @@ function renderUtilityItems() {
   document.getElementById('count-utilityitems').textContent = utilityItems.length || '';
   const body = document.getElementById('utilityitems-body');
   if (!utilityItems.length) {
-    body.innerHTML = '<div class="panel-empty">Még nincs rezsi tétel. Az „Új rezsi tétel” gombbal veheted fel a havonta ismétlődő rezsit.</div>';
+    body.innerHTML = '<div class="panel-empty">Még nincs rezsitétel. Az „Új rezsitétel” gombbal veheted fel a havonta ismétlődő rezsit.</div>';
     return;
   }
   body.innerHTML = `<table>
@@ -463,7 +463,7 @@ async function loadUtilityItems() {
   renderUtilityItems();
 }
 
-// A rezsi tételek változása után a következő bizonylat rezsi-állapota is változhat (Összegzés tábla).
+// A rezsitételek változása után a következő bizonylat rezsi-állapota is változhat (Összegzés tábla).
 async function refreshUtilityState() {
   const res = await apiFetch(`/api/properties/${propertyId}`);
   if (!res.ok) return;
@@ -486,7 +486,7 @@ function syncItemForm() {
 
 function openItemDialog(item = null) {
   editingItemId = item?.id || null;
-  document.getElementById('ui-item-title').textContent = item ? 'Rezsi tétel szerkesztése' : 'Új rezsi tétel';
+  document.getElementById('ui-item-title').textContent = item ? 'Rezsitétel szerkesztése' : 'Új rezsitétel';
   document.getElementById('ui-item-label').value = item?.label || '';
   document.getElementById('ui-item-fixed').checked = item ? item.isFixed : true;
   document.getElementById('ui-item-amount').value = item?.amount ?? '';
@@ -502,8 +502,8 @@ window.editUtilityItem = (id) => openItemDialog(utilityItems.find((i) => i.id ==
 window.deleteUtilityItem = async (id) => {
   const item = utilityItems.find((i) => i.id === id);
   if (!item) return;
-  const ok = await uiConfirm(`Törlöd a(z) „${item.label}” rezsi tételt? A már elkészült havi tételek megmaradnak, de a következő hónapokba már nem kerül be.`,
-    { title: 'Rezsi tétel törlése', confirmText: 'Törlés', danger: true });
+  const ok = await uiConfirm(`Törlöd a(z) „${item.label}” rezsitételt? A már elkészült havi tételek megmaradnak, de a következő hónapokba már nem kerül be.`,
+    { title: 'Rezsitétel törlése', confirmText: 'Törlés', danger: true });
   if (!ok) return;
   const res = await apiFetch(`/api/properties/${propertyId}/utility-items/${id}`, { method: 'DELETE' });
   if (!res.ok && res.status !== 204) { await uiAlert(errorMessage(res, await readJson(res), 'Nem sikerült törölni.'), { title: 'Törlés sikertelen' }); return; }
@@ -618,7 +618,7 @@ function renderMoveInSide() {
       ? `<span class="status-tag ok">Kiküldve</span> <span class="dim">${formatDate(r.sentAt)}</span>`
       : '<span class="status-tag inactive">Még nem ment ki</span>';
     info.innerHTML = `${recipients.length < 2 ? `<strong>${escapeHtml(r.name)}</strong><br>` : ''}${
-      r.email ? escapeHtml(r.email) : '<span class="dim">Nincs e-mail címe</span>'}<br>${sent}`;
+      r.email ? escapeHtml(r.email) : '<span class="dim">Nincs e-mail-címe</span>'}<br>${sent}`;
   }
 
   const dirty = moveInDirty();
@@ -629,7 +629,7 @@ function renderMoveInSide() {
   else if (!moveIn.items.some((i) => i.inEmail)) reason = 'Pipálj be legalább egy sort az „E-mail” oszlopban.';
   else if (!moveIn.sendable) reason = 'A tudnivalók belső feljegyzések: pipáld be, hogy kiküldhetők.';
   else if (!r) reason = 'Rendelj bérlőt az ingatlanhoz a Bérlők oldalon.';
-  else if (!r.email) reason = 'Add meg a bérlő e-mail címét az adatlapján.';
+  else if (!r.email) reason = 'Add meg a bérlő e-mail-címét az adatlapján.';
   else if (!moveIn.emailConfigured) reason = 'Az e-mail küldés nincs beállítva.';
   mi('mi-send').disabled = !!reason;
   mi('mi-send-hint').textContent = reason || (r.sentAt ? 'Újra is kiküldheted, például ha változtak a tudnivalók.' : '');

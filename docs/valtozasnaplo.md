@@ -4,6 +4,13 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.6** — Nyelvhelyesség a felületen és a levelekben (B-01).
+  - Adózási kimutatás: „Kedvezőbb, 174 780 Ft-tal kevesebb adó”; „Ebből … SZJA-t a bérlő von le a bérleti díjból, és ő
+    fizet be (a bizonylatokon szerepel).”
+  - Helyesírás mindenhol (felület, e-mailek, hibaüzenetek): rezsitétel, e-mail-cím, áfa (kisbetűvel),
+    szerződéslejárat-értesítő, rezsiemlékeztető; a gombokon egységesen „Mégse”; „…” a „...” helyett.
+  - Apróbb javítások: „Legenerálva” → „Elkészült”, hiányzó vessző a mellékletek állapotánál, „kerül felhasználásra”
+    helyett „használja”; az ingatlan Rezsitételek fülén a már nem létező gombra hivatkozó súgó frissült.
 - **2026.11.30.5** — Táblák kisebb képernyőn: kevesebb sortörés (B-02).
   - 1280 px széles képernyőn az Ingatlanok és a Bérlők táblában a fejlécek, az összegek, az időpontok és az ingatlan
     neve nem törnek több sorba; a Bérlők listában az ingatlan legfeljebb két sorba törik (eddig 3–4).

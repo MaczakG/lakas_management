@@ -94,7 +94,7 @@ function render() {
     rows.push(detailRow('Mellékletek', sent >= all
       ? `<span class="status-tag ok">${all} db elküldve</span>`
       : sent > 0
-        ? `<span class="status-tag missing">${all} db-ból ${sent} ment ki</span> <span class="dim">a többi nem fért a levélbe</span>`
+        ? `<span class="status-tag missing">${all} db-ból ${sent} ment ki</span><span class="dim">, a többi nem fért a levélbe</span>`
         : `<span class="status-tag inactive">${all} db, nem lett elküldve</span>`));
   }
   if (invoice.errorMessage) rows.push(detailRow('Hiba', `<span class="inv-error">${escapeHtml(invoice.errorMessage)}</span>`));

@@ -1,6 +1,6 @@
 namespace Lakaskezelo.Domain.Entities;
 
-// Rezsi tétel: az ingatlan havonta ismétlődő rezsije (pl. Közös költség, Áram, Internet). Ezekből készül el a
+// Rezsitétel: az ingatlan havonta ismétlődő rezsije (pl. Közös költség, Áram, Internet). Ezekből készül el a
 // hónap rezsije (a „csomag”) a bizonylat előtt: gombnyomásra, a rezsi-határnapon vagy legkésőbb a bizonylat
 // kiállításakor (ld. Billing.UtilityPeriods).
 public class UtilityItem : ICompanyOwned
@@ -21,7 +21,7 @@ public class UtilityItem : ICompanyOwned
     public DateTime CreatedAt { get; set; }
 }
 
-// Előkészített rezsi-hónap: jelzi, hogy az ingatlan adott hónapjára a rezsi tételekből már elkészültek a havi
+// Előkészített rezsi-hónap: jelzi, hogy az ingatlan adott hónapjára a rezsitételekből már elkészültek a havi
 // tételek. Az automatikus előkészítés hónaponként egyszer fut, így a kézzel törölt tétel nem jön vissza magától.
 public class UtilityPeriod : ICompanyOwned
 {

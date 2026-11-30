@@ -44,7 +44,7 @@ public record UpsertPropertyRequest(
 public record UtilityCostEntryDto(Guid Id, int Year, int Month, string Label, decimal Amount, DateTime CreatedAt, bool IsLocked,
     Guid? InvoiceId = null, string? InvoiceNumber = null, string? Note = null, List<UtilityAttachmentDto>? Attachments = null,
     // ForwardBilled: „tovább számlázandó” (a bérleti díj tartalmazza, nem kerül a bérlő bizonylatára).
-    // IsPending: kitöltendő (még nincs összege). FromItem: rezsi tételből készült (nem egyedi).
+    // IsPending: kitöltendő (még nincs összege). FromItem: rezsitételből készült (nem egyedi).
     bool ForwardBilled = false, bool IsPending = false, bool FromItem = false);
 
 // A rezsitételhez csatolt dokumentum (pl. a szolgáltatói számla).
@@ -53,7 +53,7 @@ public record UpsertUtilityCostEntryRequest(int Year, int Month, string Label, d
 // ForwardBilled null: változatlan marad (régebbi kliensekhez).
 public record UpdateUtilityCostEntryRequest(string Label, decimal Amount, string? Note = null, bool? ForwardBilled = null);
 
-// Rezsi tétel: az ingatlan havonta ismétlődő rezsije (ld. UtilityItem).
+// Rezsitétel: az ingatlan havonta ismétlődő rezsije (ld. UtilityItem).
 public record UtilityItemDto(Guid Id, string Label, bool IsFixed, decimal? Amount, bool ForwardBilled);
 public record UpsertUtilityItemRequest(string Label, bool IsFixed, decimal? Amount, bool ForwardBilled);
 

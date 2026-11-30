@@ -459,7 +459,7 @@ function utilityPeriodTag(entries) {
   return '<span class="status-tag ok">Rögzítve</span>';
 }
 
-// Több e-mail cím egy mezőben (a bérlő értesítőinek címzettjei): vesszővel, pontosvesszővel, szóközzel vagy új
+// Több e-mail-cím egy mezőben (a bérlő értesítőinek címzettjei): vesszővel, pontosvesszővel, szóközzel vagy új
 // sorral elválasztva. { value } a ", "-vel összefűzött címeket adja (üresnél null), { error } a hibaüzenetet.
 const EMAIL_LIST_MAX = 5;
 function splitEmails(text) {
@@ -474,8 +474,8 @@ function parseEmailList(text) {
   const addresses = splitEmails(text);
   if (!addresses.length) return { value: null };
   const invalid = addresses.find((a) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a));
-  if (invalid) return { error: `Érvénytelen e-mail cím: ${invalid}` };
-  if (addresses.length > EMAIL_LIST_MAX) return { error: `Legfeljebb ${EMAIL_LIST_MAX} e-mail cím adható meg.` };
+  if (invalid) return { error: `Érvénytelen e-mail-cím: ${invalid}` };
+  if (addresses.length > EMAIL_LIST_MAX) return { error: `Legfeljebb ${EMAIL_LIST_MAX} e-mail-cím adható meg.` };
   return { value: addresses.join(', ') };
 }
 
@@ -494,7 +494,7 @@ function leaseEndTag(leaseEndDate, noticeDays = 30, movedOut = false) {
 
 // A következő bizonylat rezsijének állapota (PropertyDto.utilityState): Ok / Pending / Missing.
 function utilityStateTag(state, okLabel = 'Rendben') {
-  if (state === 'Pending') return '<span class="status-tag warn" title="Van kitöltendő (nem fix) rezsi tétel">Kitöltendő</span>';
+  if (state === 'Pending') return '<span class="status-tag warn" title="Van kitöltendő (nem fix) rezsitétel">Kitöltendő</span>';
   if (state === 'Missing') return '<span class="status-tag missing">Hiányzik</span>';
   return `<span class="status-tag ok">${okLabel}</span>`;
 }

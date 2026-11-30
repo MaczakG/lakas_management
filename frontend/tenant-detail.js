@@ -99,7 +99,7 @@ function renderHeader() {
     ? '<span class="status-tag inactive">Nincs ingatlanhoz rendelve</span>'
     : isCurrent() ? '<span class="status-tag ok">Jelenlegi bérlő</span>' : '<span class="status-tag inactive">Kiköltözött</span>';
   document.getElementById('p-sub').textContent = [tenant.propertyName, tenant.email, tenant.phone].filter(Boolean).join(', ')
-    || 'Add meg az elérhetőségeket, a bizonylat az e-mail címre megy.';
+    || 'Add meg az elérhetőségeket, a bizonylat az e-mail-címre megy.';
 }
 
 function renderProperty() {

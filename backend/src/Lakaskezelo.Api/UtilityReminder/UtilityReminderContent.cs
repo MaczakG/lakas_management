@@ -4,7 +4,7 @@ using Lakaskezelo.Api.Notifications;
 
 namespace Lakaskezelo.Api.UtilityReminder;
 
-// A rezsi-emlékeztető levél tartalma: ingatlanonként, hogy a következő bizonylat előtt mi a teendő a rezsivel.
+// A rezsiemlékeztető levél tartalma: ingatlanonként, hogy a következő bizonylat előtt mi a teendő a rezsivel.
 public static class UtilityReminderContent
 {
     public const string Subject = "Rezsi: kitöltendő tételek";
@@ -60,6 +60,6 @@ public static class UtilityReminderContent
 
         var preheader = $"{items.Count} ingatlannál van teendő a rezsivel a következő bizonylat előtt";
         (string Text, string Url)? cta = string.IsNullOrWhiteSpace(baseUrl) ? null : ("Rezsi felvétele", $"{baseUrl.TrimEnd('/')}/utility-entry.html");
-        return new Mail(Subject, preheader, EmailTemplate.Render(preheader, "Kitöltendő rezsi tételek", html, cta), text);
+        return new Mail(Subject, preheader, EmailTemplate.Render(preheader, "Kitöltendő rezsitételek", html, cta), text);
     }
 }

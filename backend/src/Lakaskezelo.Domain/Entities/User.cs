@@ -13,7 +13,7 @@ public class User : ICompanyOwned
     public DateTime CreatedAt { get; set; }
     public UserRole Role { get; set; } = UserRole.Member;
 
-    // Mikor igazolta a felhasználó, hogy az e-mail cím az övé (regisztráció megerősítése vagy meghívás
+    // Mikor igazolta a felhasználó, hogy az e-mail-cím az övé (regisztráció megerősítése vagy meghívás
     // elfogadása). Amíg null, nem tud belépni. Meghívottnál a jelszó is ekkor áll be (addig üres).
     public DateTime? EmailVerifiedAt { get; set; }
 
