@@ -12,9 +12,9 @@ public class MoveInInfoTests
     public void CleanItems_trims_skips_empty_rows_and_requires_a_label()
     {
         var (items, error) = MoveInInfo.CleanItems([
-            new(" Kapukód ", " 1234 ", true), new("  ", "  ", false), new("Wifi", "otthon\r\njelszó: kert", false), new("Kulcsok", " ", true)]);
+            new(" Kapukód ", " 1234 ", true), new("  ", "  ", false), new("Wifi", "otthon\r\njelszó: kert", false), new("Kulcsok", " ", true, InEmail: false)]);
         Assert.Null(error);
-        Assert.Equal([new("Kapukód", "1234", true), new("Wifi", "otthon\njelszó: kert", false), new MoveInItemDto("Kulcsok", null, true)], items);
+        Assert.Equal([new("Kapukód", "1234", true), new("Wifi", "otthon\njelszó: kert", false), new MoveInItemDto("Kulcsok", null, true, false)], items);
 
         Assert.NotNull(MoveInInfo.CleanItems([new("", "csak megjegyzés", false)]).Error);
         Assert.NotNull(MoveInInfo.CleanItems([new(new string('x', 201), null, false)]).Error);

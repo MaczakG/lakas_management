@@ -190,7 +190,7 @@
 .movein-table th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 8px;background:var(--surface-head);border-bottom:1px solid var(--line);}
 .movein-table td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
 .movein-table tr:last-child td{border-bottom:none;}
-.movein-table .mi-check-col{width:92px;text-align:center;}
+.movein-table .mi-check-col{width:86px;text-align:center;}
 .movein-table td.mi-check-col{padding-top:13px;}
 .movein-table .mi-del-col{width:46px;}
 .movein-table input[type=text],.movein-table textarea{width:100%;font-size:13.5px;}
@@ -215,10 +215,15 @@
   .movein{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;}
   .movein-side{padding-left:0;border-left:none;padding-top:16px;border-top:1px solid var(--line);}
   .movein-table thead{display:none;}
-  .movein-table tr{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;grid-template-areas:"chk lbl del" "chk note del";gap:6px 8px;padding:10px;border-bottom:1px solid var(--line);}
+  .movein-table tr{display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"lbl del" "note del" "flags flags";gap:6px 8px;padding:10px;border-bottom:1px solid var(--line);}
   .movein-table tr:last-child{border-bottom:none;}
   .movein-table td{padding:0;border:none;}
-  .movein-table td.mi-check-col{grid-area:chk;width:auto;padding-top:10px;text-align:left;}
+  .movein-table td.mi-check-col{width:auto;text-align:left;font-size:12.5px;color:var(--ink-soft);}
+  .movein-table td.mi-email-col{grid-area:flags;}
+  .movein-table td.mi-protocol-col{grid-area:flags;margin-left:96px;}
+  .movein-table td.mi-check-col input{vertical-align:middle;margin-right:6px;}
+  .movein-table td.mi-email-col::after{content:"E-mail";}
+  .movein-table td.mi-protocol-col::after{content:"Jegyzőkönyv";}
   .movein-table td.mi-label-col{grid-area:lbl;}
   .movein-table td.mi-note-col{grid-area:note;}
   .movein-table td.mi-del-col{grid-area:del;width:auto;}

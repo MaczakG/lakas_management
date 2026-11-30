@@ -62,10 +62,10 @@ public record UpsertUtilityItemRequest(string Label, bool IsFixed, decimal? Amou
 public record PrepareUtilityPeriodRequest(int Year, int Month);
 public record PrepareUtilityPeriodResponse(int Created);
 
-// Beköltözési tudnivalók (az ingatlan adatlapjának „Beköltözés” füle): sorok megnevezéssel és megjegyzéssel; a
-// bepipált (InChecklist) sorok az átadás-átvételi jegyzőkönyvre is rákerülnek.
+// Beköltözési tudnivalók (az ingatlan adatlapjának „Beköltözés” füle): sorok megnevezéssel és megjegyzéssel; az InEmail
+// sorok mennek ki e-mailben, az InChecklist sorok kerülnek az átadás-átvételi jegyzőkönyvre.
 public record MoveInInfoDto(List<MoveInItemDto> Items, bool Sendable, bool EmailConfigured, List<MoveInRecipientDto> Recipients);
-public record MoveInItemDto(string Label, string? Note, bool InChecklist);
+public record MoveInItemDto(string Label, string? Note, bool InChecklist, bool InEmail = true);
 
 // Akinek kiküldhető: az ingatlan jelenlegi vagy még be nem költözött bérlője.
 public record MoveInRecipientDto(Guid TenantId, string Name, string? Email, DateOnly? MoveInDate, DateTime? SentAt);

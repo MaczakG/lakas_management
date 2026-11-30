@@ -134,7 +134,7 @@ public static class AuditLabels
         ["MoveInInfoSentAt"] = "Beköltözési tudnivalók kiküldve", ["RentCurrency"] = "Díj devizája",
         // havi rezsi, rezsi tétel, beköltözés
         ["Year"] = "Év", ["Month"] = "Hónap", ["ExcludedFromBilling"] = "Nem kerül bizonylatra", ["ForwardBilled"] = "Tovább számlázandó",
-        ["IsFixed"] = "Fix", ["InChecklist"] = "Jegyzőkönyvre",
+        ["IsFixed"] = "Fix", ["InChecklist"] = "Jegyzőkönyvre", ["InEmail"] = "E-mailbe",
         // bizonylat, befizetés
         ["PeriodYear"] = "Időszak éve", ["PeriodMonth"] = "Időszak hónapja", ["Number"] = "Szám", ["IssuedAt"] = "Kiállítva", ["DueDate"] = "Fizetési határidő",
         ["AmountTotal"] = "Végösszeg", ["RentConversionNote"] = "Átváltási megjegyzés", ["Status"] = "Állapot", ["SentAt"] = "Kiküldve",
