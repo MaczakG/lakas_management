@@ -195,7 +195,7 @@ function renderSummary() {
 async function editLeaseEnd() {
   let text = tenant.leaseEndDate ? formatDate(tenant.leaseEndDate) : '';
   for (;;) {
-    const answer = await uiPrompt('A lejárat előtt értesítő megy a Beállításokban megadott címekre. Üresen hagyva a lejárat törlődik.',
+    const answer = await uiPrompt('A lejárat előtt értesítő megy a Beállításokban megadott címekre (ha nincs, az adminisztrátoroknak), napközben legkésőbb fél órán belül. Üresen hagyva a lejárat törlődik.',
       { title: 'Szerződés lejárata', input: { label: 'Lejárat napja', value: text, placeholder: 'ÉÉÉÉ. HH. NN.' } });
     if (answer === null) return;
     text = answer.trim();
