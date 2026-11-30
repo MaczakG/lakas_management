@@ -180,6 +180,9 @@
 .owner-row{display:grid;grid-template-columns:1fr 90px 36px;gap:10px;margin-bottom:10px;align-items:center;}
 .owner-row .field{margin:0;}
 .invoice-actions{display:inline-flex;gap:6px;justify-content:flex-end;}
+/* A sztornó gomb piros, és a többi gombtól távolabb áll, hogy ne lehessen véletlenül megnyomni. */
+.invoice-actions .icon-btn.danger{color:var(--coral);border-color:var(--coral-border);margin-left:14px;}
+.invoice-actions .icon-btn.danger:hover{background:var(--coral-bg);border-color:var(--coral);}
 
 /* ---------- Beköltözés fül: szabad szöveg + kiküldés ---------- */
 .movein{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:18px 20px 20px;align-items:start;}
