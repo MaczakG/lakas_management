@@ -4,6 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.2** — Javítás: a szerződéslejárat-értesítő (B-07 / F-12).
+  - A teszten nem jött értesítő, mert a Beállításokban nem volt megadva értesítési cím (cím nélkül eddig nem ment
+    levél), és az ellenőrzés csak naponta egyszer, 9:00-kor futott.
+  - Ha nincs külön cím megadva, az értesítő a cég adminisztrátorainak megy.
+  - Az ellenőrzés napközben (9 és 20 óra között) félóránként fut, így egy most megadott lejáratról legkésőbb fél órán
+    belül szól; egy lejáratról továbbra is egyszer. A Beállítások és a bérlő adatlapjának súgószövege frissült.
 - **2026.11.30.1** — Beköltözés: külön pipa az e-mailhez és a jegyzőkönyvhöz (F-04 javítás).
   - A tesztelés során egy pipa nélküli sor is kiment az e-mailben, mert eddig az e-mail minden sort vitt, a pipa csak a
     jegyzőkönyvre vonatkozott. Mostantól két oszlop van: „E-mail” (ezek a sorok mennek ki a bérlőnek) és „Jegyzőkönyv”
