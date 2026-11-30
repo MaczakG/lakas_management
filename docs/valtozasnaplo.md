@@ -6,7 +6,7 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 - **2026.11.30.4** — Bizonylatok: a sztornó gomb X ikont kapott (B-03).
   - A bizonylatlistákban (ingatlan, bérlő adatlap stb.) a sztornó gomb ikonja dokumentum helyett X, piros, és a többi
-    gombtól távolabb áll, így nem téveszthető össze a letöltéssel. A megerősítő ablak marad: kiírja, mi történik, és
+    gombtól távolabb áll (teli piros gomb fehér X-szel), így nem téveszthető össze a letöltéssel. A megerősítő ablak marad: kiírja, mi történik, és
     hogy nem vonható vissza.
 - **2026.11.30.3** — Javítás: a Rezsi oldal éves összege egyezik az ingatlan adatlapjával (B-04).
   - A 2/16-nál az ingatlan adatlapján 409 779 Ft, a Rezsi oldalon 435 579 Ft állt: az adatlap a mai hónapig számolt, a
