@@ -443,10 +443,11 @@ const uiPrompt = (message, opts) => uiDialog('prompt', message, opts);
 
 // Egy rezsi-hónap állapota a tételei alapján (tételenkénti zárolás): van kitöltendő (még összeg nélküli) tétel →
 // „Kitöltendő”; mind bizonylaton → „Bizonylaton”; van bizonylaton lévő és még nyitott is (utólag felvett) →
-// „Utólagos tétel” (a következő bizonylatra kerül); egyik sem → „Rögzítve”. A „tovább számlázandó” tétel soha nem
+// „Utólagos tétel” (a következő bizonylatra kerül); egyik sem → „Rendben”; nincs tétel → „Hiányzik”. A szavak
+// ugyanazok, mint az ingatlan rezsiállapotánál (utilityStateTag), hogy minden oldalon egyformán szerepeljenek. A „tovább számlázandó” tétel soha nem
 // kerül bizonylatra, ezért a zárolásnál nem számít.
 function utilityPeriodTag(entries) {
-  if (!entries.length) return '<span class="status-tag missing">Nincs adat</span>';
+  if (!entries.length) return '<span class="status-tag missing">Hiányzik</span>';
   if (entries.some((e) => e.isPending && !e.isLocked)) {
     return '<span class="status-tag warn" title="Van még összeg nélküli tétel: amíg nincs kitöltve, nem kerül bizonylatra">Kitöltendő</span>';
   }
@@ -456,7 +457,7 @@ function utilityPeriodTag(entries) {
     return billable.some((e) => e.invoiceId) ? '<span class="status-tag inactive">Bizonylaton</span>' : '<span class="status-tag inactive">Lezárva</span>';
   }
   if (locked > 0) return '<span class="status-tag warn" title="Az utólag felvett tételek a következő bizonylatra kerülnek">Utólagos tétel</span>';
-  return '<span class="status-tag ok">Rögzítve</span>';
+  return '<span class="status-tag ok">Rendben</span>';
 }
 
 // Több e-mail-cím egy mezőben (a bérlő értesítőinek címzettjei): vesszővel, pontosvesszővel, szóközzel vagy új
@@ -492,9 +493,10 @@ function leaseEndTag(leaseEndDate, noticeDays = 30, movedOut = false) {
   return `<span class="status-tag missing">${-days} napja lejárt</span>`;
 }
 
-// A következő bizonylat rezsijének állapota (PropertyDto.utilityState): Ok / Pending / Missing.
-function utilityStateTag(state, okLabel = 'Rendben') {
+// A következő bizonylat rezsijének állapota (PropertyDto.utilityState): Ok / Pending / Missing → Rendben / Kitöltendő /
+// Hiányzik — minden oldalon ugyanezekkel a szavakkal.
+function utilityStateTag(state) {
   if (state === 'Pending') return '<span class="status-tag warn" title="Van kitöltendő (nem fix) rezsitétel">Kitöltendő</span>';
   if (state === 'Missing') return '<span class="status-tag missing">Hiányzik</span>';
-  return `<span class="status-tag ok">${okLabel}</span>`;
+  return '<span class="status-tag ok">Rendben</span>';
 }

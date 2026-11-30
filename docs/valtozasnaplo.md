@@ -4,6 +4,11 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.7** — Egységes állapotnevek (B-05).
+  - Rezsi: minden oldalon (Ingatlanok, Rezsi felvétel, ingatlan adatlap, havi lista) ugyanazok a szavak: „Rendben”,
+    „Kitöltendő”, „Hiányzik”, valamint „Bizonylaton”, „Lezárva”, „Utólagos tétel”. Megszűnt a „Rögzítve”,
+    az „Automatikus” és a „Nincs adat”.
+  - Bizonylat: az Ingatlanok oldalon is „Kiküldve” / „Nem küldött” / „Sikertelen”, mint mindenhol máshol.
 - **2026.11.30.6** — Nyelvhelyesség a felületen és a levelekben (B-01).
   - Adózási kimutatás: „Kedvezőbb, 174 780 Ft-tal kevesebb adó”; „Ebből … SZJA-t a bérlő von le a bérleti díjból, és ő
     fizet be (a bizonylatokon szerepel).”

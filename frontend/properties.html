@@ -393,7 +393,7 @@ document.getElementById('open-utility-month-btn').addEventListener('click', () =
 });
 
 // ---------- Bizonylatok tab ----------
-const propInvoiceStatusLabels = { Sent: 'Elküldve', Generated: 'Elkészült', Failed: 'Sikertelen' };
+const propInvoiceStatusLabels = { Sent: 'Kiküldve', Generated: 'Nem küldött', Failed: 'Sikertelen' };
 
 async function loadPropertyInvoices(propertyId) {
   const res = await apiFetch(`/api/properties/${propertyId}/invoices`);

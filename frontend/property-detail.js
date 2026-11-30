@@ -346,7 +346,7 @@ function renderSummary() {
     row('Utolsó bizonylat', last ? `<span class="mono">${escapeHtml(last.number)}</span> <span class="dim">${formatDate(last.issuedAt)}</span>` : '<span class="dim">Még nincs</span>'),
     row(`Kiállítva ${year}-ben`, formatCurrency(thisYear)),
     row('Kiállított bizonylatok', `${issued.length} db${failed ? ` <span class="status-tag missing">${failed} sikertelen</span>` : ''}`),
-    row(`Rezsi a ${nextLabel}`, utilityStateTag(utilityState, nextEntries.length ? 'Rögzítve' : 'Automatikus')
+    row(`Rezsi a ${nextLabel}`, utilityStateTag(utilityState)
       + (lagged ? ` <span class="dim">${MONTH_NAMES[utilityMonth - 1].toLowerCase()}i rezsi</span>` : '')),
     row('Kaució', property.sheet.deposit != null ? formatCurrency(property.sheet.deposit) : '<span class="dim">–</span>'),
   ].join('');
