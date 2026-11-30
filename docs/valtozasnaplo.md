@@ -4,6 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.8** — A bizonylat a teljes összegről szól; az SZJA csak tájékoztatás (B-06).
+  - Ha a bérlő vonja le az SZJA-t, a bizonylat (PDF) tételei és végösszege a teljes összeg (lakbér + rezsi), az SZJA nem
+    tételsor. A végösszeg alatt tájékoztatásul: „A bérlő által levont és befizetett SZJA” és „Átutalandó”.
+  - A bizonylat adatlapján ugyanez a bontás látszik. Az egyenleg és a befizetések továbbra is az átutalandó összeggel
+    számolnak (a bérlő ennyit utal, az SZJA-t ő fizeti be). Migráció nincs.
+  - A már elkészült és eltárolt PDF-ek nem változnak; az új bizonylatok és a tárolt PDF nélküliek már így jelennek meg.
 - **2026.11.30.7** — Egységes állapotnevek (B-05).
   - Rezsi: minden oldalon (Ingatlanok, Rezsi felvétel, ingatlan adatlap, havi lista) ugyanazok a szavak: „Rendben”,
     „Kitöltendő”, „Hiányzik”, valamint „Bizonylaton”, „Lezárva”, „Utólagos tétel”. Megszűnt a „Rögzítve”,

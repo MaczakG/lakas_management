@@ -36,6 +36,10 @@ public static class InvoicePdfGenerator
         var issuerCity = ExtractCity(settings.IssuerAddress);
         var issuedLabel = $"{invoice.IssuedAt:yyyy.MM.dd.}";
         var accent = invoice.IsStorno ? Danger : Accent;
+        // A bérlő által levont SZJA nem tétel: a bizonylat a teljes összegről szól, a levonás és az átutalandó összeg
+        // csak tájékoztatásul áll a végösszeg alatt.
+        var szja = lines.Where(l => l.Label == InvoiceGenerationService.SzjaLabel).Sum(l => l.Amount);
+        lines = [.. lines.Where(l => l.Label != InvoiceGenerationService.SzjaLabel)];
         static string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
 
         var document = QuestPDF.Fluent.Document.Create(container =>
@@ -146,6 +150,23 @@ public static class InvoicePdfGenerator
                                 total.RelativeItem().AlignMiddle().Text("Összesen").FontSize(11).Bold();
                                 total.AutoItem().AlignMiddle().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(15).Bold();
                             });
+
+                        if (szja != 0)
+                        {
+                            items.Item().ShowEntire().PaddingTop(6).AlignRight().Width(250).PaddingHorizontal(14).Column(c =>
+                            {
+                                c.Item().Row(r =>
+                                {
+                                    r.RelativeItem().Text("A bérlő által levont és befizetett SZJA").FontSize(9).FontColor(Muted);
+                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(szja)).FontSize(9).FontColor(Muted);
+                                });
+                                c.Item().PaddingTop(3).Row(r =>
+                                {
+                                    r.RelativeItem().Text("Átutalandó").FontSize(10.5f).Bold();
+                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(lines.Sum(l => l.Amount) + szja)).FontSize(10.5f).Bold();
+                                });
+                            });
+                        }
 
                         if (!string.IsNullOrWhiteSpace(invoice.RentConversionNote))
                         {
