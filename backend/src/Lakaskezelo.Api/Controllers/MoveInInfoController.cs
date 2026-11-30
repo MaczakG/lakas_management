@@ -68,7 +68,7 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
 
         var tenant = MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now)).FirstOrDefault(t => t.Id == request.TenantId);
         if (tenant is null) return BadRequest(new { message = "A címzett nem az ingatlan jelenlegi vagy leendő bérlője." });
-        if (string.IsNullOrWhiteSpace(tenant.Email)) return BadRequest(new { message = "A bérlőnek nincs megadva e-mail címe." });
+        if (string.IsNullOrWhiteSpace(tenant.Email)) return BadRequest(new { message = "A bérlőnek nincs megadva e-mail-címe." });
         if (!await emailSender.IsConfiguredAsync(ct)) return BadRequest(new { message = "Az e-mail küldés nincs beállítva." });
 
         var subject = $"Beköltözési tudnivalók – {property.Name}";

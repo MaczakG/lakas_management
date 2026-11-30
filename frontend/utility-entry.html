@@ -53,7 +53,7 @@
       <div class="card-table">
         <table>
           <thead><tr><th>Ingatlan</th><th>Következő bizonylat</th><th>Rezsi</th><th></th></tr></thead>
-          <tbody id="picker-tbody"><tr class="empty-row"><td colspan="4">Betöltés...</td></tr></tbody>
+          <tbody id="picker-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -79,7 +79,7 @@
     <div class="card-table">
         <table>
           <thead><tr><th>Hónap</th><th>Tételek</th><th>Összeg</th><th>Állapot</th></tr></thead>
-          <tbody id="months-tbody"><tr class="empty-row"><td colspan="4">Betöltés...</td></tr></tbody>
+          <tbody id="months-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
         </table>
     </div>
     </div>
@@ -129,7 +129,7 @@ function showPicker() {
     <tr class="clickable${p.isActive ? '' : ' is-inactive'}" data-pick="${escapeHtml(p.id)}" tabindex="0">
       <td class="cell-main">${escapeHtml(p.name)}${p.tenantNames ? `<div class="cell-sub">${escapeHtml(p.tenantNames)}</div>` : ''}</td>
       <td>${p.isActive ? `${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}<div class="cell-sub">kiállítás: ${formatDate(p.nextBillingAt)}</div>` : '<span class="status-tag inactive">Inaktív</span>'}</td>
-      <td>${!p.isActive ? '' : utilityStateTag(p.utilityState, 'Rögzítve')}</td>
+      <td>${!p.isActive ? '' : utilityStateTag(p.utilityState)}</td>
       <td><svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#chevron-right"/></svg></td>
     </tr>`).join('');
   tbody.querySelectorAll('[data-pick]').forEach((row) => {
@@ -143,7 +143,7 @@ async function showEntry(property) {
   current = property;
   document.title = `Rezsi: ${property.name} | Lakáskezelő`;
   document.getElementById('ue-title').textContent = property.name;
-  document.getElementById('ue-lead').textContent = 'Kattints egy hónapra a rezsi tételek felvételéhez vagy megtekintéséhez.';
+  document.getElementById('ue-lead').textContent = 'Kattints egy hónapra a rezsitételek felvételéhez vagy megtekintéséhez.';
   document.getElementById('ue-back').hidden = properties.length < 2;
   document.getElementById('ue-picker').hidden = true;
   document.getElementById('ue-entry').hidden = false;
@@ -230,16 +230,23 @@ function renderChart(allEntries, year) {
   }));
   const totals = MONTH_NAMES.map((_, m) => series.reduce((sum, s) => sum + s.values[m], 0));
   const yearTotal = totals.reduce((a, b) => a + b, 0);
+  // Az összeg — az ingatlan adatlapjával egyezően — az aktuális évben a mai hónapig számol (az előre kitöltött vagy
+  // előre felvett jövőbeli hónapok nélkül); az egész évre várható összeg mellette látszik. A következő év tervezett.
+  const now = new Date();
+  const upTo = year === now.getFullYear() ? now.getMonth() + 1 : 0;
+  const soFar = totals.slice(0, upTo).reduce((a, b) => a + b, 0);
+  const untilLabel = upTo ? `${MONTH_NAMES[upTo - 1].toLowerCase()}ig` : '';
 
   document.getElementById('chart-title').textContent = `Havi rezsi bontás (${year})`;
-  document.getElementById('chart-total').innerHTML = yearTotal > 0
-    ? `${escapeHtml(huf(yearTotal))}<small>összesen az évben</small>` : '';
+  document.getElementById('chart-total').innerHTML = !yearTotal ? ''
+    : upTo ? `${escapeHtml(huf(soFar))}<small>összesen ${untilLabel}${soFar !== yearTotal ? ` · az egész évre ${escapeHtml(huf(yearTotal))}` : ''}</small>`
+    : `${escapeHtml(huf(yearTotal))}<small>tervezett, az egész évre</small>`;
   legend(document.getElementById('chart-legend'), series);
   renderColumns(plot, {
     series,
     stacked: true,
     capTotal: true,
-    emptyText: 'Ebben az évben még nincs rögzített rezsi tétel.',
+    emptyText: 'Ebben az évben még nincs rögzített rezsitétel.',
     ariaLabel: `Havi rezsi bontás tételenként, ${year}`,
     tooltip: (m) => ({
       title: `${MONTH_NAMES[m]} ${year}`,

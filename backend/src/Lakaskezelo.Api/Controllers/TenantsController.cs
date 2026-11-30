@@ -36,7 +36,7 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
     // A bérlő folyószámlája időrendben: kiállított bizonylatok (a sikertelen nem számít; a sztornó negatív terhelés)
     // és befizetések, futó egyenleggel. Az egyenlegbe az számít, ami bizonylatra került, és az utólagos rezsitétel
     // (már kiszámlázott hónaphoz utólag felvett tétel: tartozás, a következő bizonylatra kerül — onnantól a bizonylat
-    // terhel, nincs dupla terhelés). A még ki nem számlázott hónap felvett (vagy a rezsi tételekből előre behúzott)
+    // terhel, nincs dupla terhelés). A még ki nem számlázott hónap felvett (vagy a rezsitételekből előre behúzott)
     // rezsije nem tartozás, nem is jelenik meg.
     [HttpGet("{id:guid}/ledger")]
     public async Task<ActionResult<TenantLedgerDto>> Ledger(Guid id, CancellationToken ct)

@@ -12,7 +12,7 @@
   const op = info.operator || {};
   const huf = (n) => `${Math.round(n).toLocaleString('hu-HU')} Ft`;
   const priceText = `${huf(info.monthlyPricePerProperty)} / aktív ingatlan / hónap`
-    + (info.vatExemption ? ' (alanyi adómentes, ÁFA nélkül)' : info.pricesIncludeVat ? ` (bruttó, ${info.vatPercent}% ÁFA-val)` : ` + ${info.vatPercent}% ÁFA`);
+    + (info.vatExemption ? ' (alanyi adómentes, áfa nélkül)' : info.pricesIncludeVat ? ` (bruttó, ${info.vatPercent}% áfával)` : ` + ${info.vatPercent}% áfa`);
   const values = {
     product: info.productName,
     website: info.websiteUrl || location.origin,

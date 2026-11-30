@@ -39,7 +39,7 @@ public class AppSettings : ICompanyOwned
     public string? S3BucketName { get; set; }
     public string? S3Region { get; set; }
 
-    // ---------- Rezsi emlékeztető ----------
+    // ---------- Rezsiemlékeztető ----------
     public string? UtilityContactEmail { get; set; }
     public int UtilityDeadlineDay { get; set; } = 5;
 

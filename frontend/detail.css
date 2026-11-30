@@ -104,11 +104,6 @@
 .panel-table tbody tr:last-child td{border-bottom:none;}
 .panel-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
 
-.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);flex-shrink:0;
-  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);transition:background .15s ease,border-color .15s ease,color .15s ease;}
-.icon-btn:hover{background:var(--surface-sunken);border-color:var(--line-strong);color:var(--ink);}
-.icon-btn.danger:hover{background:var(--coral-bg);border-color:var(--coral-border);color:var(--coral);}
-.icon-btn svg{width:14px;height:14px;}
 
 /* Címke–érték sorok. */
 .props{display:grid;margin:0;}
@@ -180,6 +175,9 @@
 .owner-row{display:grid;grid-template-columns:1fr 90px 36px;gap:10px;margin-bottom:10px;align-items:center;}
 .owner-row .field{margin:0;}
 .invoice-actions{display:inline-flex;gap:6px;justify-content:flex-end;}
+/* A sztornó gomb piros, és a többi gombtól távolabb áll, hogy ne lehessen véletlenül megnyomni. */
+.invoice-actions .icon-btn.danger{background:var(--coral);border-color:var(--coral);color:#fff;margin-left:14px;}
+.invoice-actions .icon-btn.danger:hover{background:#912018;border-color:#912018;color:#fff;}
 
 /* ---------- Beköltözés fül: szabad szöveg + kiküldés ---------- */
 .movein{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:18px 20px 20px;align-items:start;}

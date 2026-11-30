@@ -40,7 +40,7 @@
 
     <form id="delivery-form" class="platform-form" hidden>
       <section class="section">
-        <div class="section-head"><div><h3>E-mail küldés</h3><p>Ezen megy ki minden levél: a rendszerlevelek (belépési kód, meghívó, fizetési értesítők) és a cégek bérlőinek szóló számlák és emlékeztetők. A cégek leveleinél a feladó neve a cég számlakibocsátó neve, a válaszcím a cég e-mail címe.</p></div></div>
+        <div class="section-head"><div><h3>E-mail küldés</h3><p>Ezen megy ki minden levél: a rendszerlevelek (belépési kód, meghívó, fizetési értesítők) és a cégek bérlőinek szóló számlák és emlékeztetők. A cégek leveleinél a feladó neve a cég számlakibocsátó neve, a válaszcím a cég e-mail-címe.</p></div></div>
         <label class="checkbox-row" style="margin-bottom:8px;"><input type="radio" name="email-provider" id="ep-mailgun" value="Mailgun"> Mailgun</label>
         <label class="checkbox-row"><input type="radio" name="email-provider" id="ep-smtp" value="Smtp"> SMTP</label>
       </section>
@@ -52,13 +52,13 @@
           <div class="field"><label for="mg-domain">Domain</label><input type="text" id="mg-domain" placeholder="mg.pelda.hu"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label for="mg-from-address">Feladó e-mail cím</label><input type="email" id="mg-from-address"></div>
+          <div class="field"><label for="mg-from-address">Feladó e-mail-cím</label><input type="email" id="mg-from-address"></div>
           <div class="field"><label for="mg-from-name">Feladó neve</label><input type="text" id="mg-from-name" placeholder="Lakáskezelő"></div>
         </div>
         <div class="field"><label for="mg-base-url">API régió (opcionális)</label><input type="text" id="mg-base-url" placeholder="https://api.eu.mailgun.net">
           <span class="hint">Üresen hagyva az amerikai régiót használja. EU domainhez: https://api.eu.mailgun.net</span></div>
         <div class="inline-test">
-          <div class="field"><label for="mg-test-to">Teszt e-mail címzett</label><input type="email" id="mg-test-to"></div>
+          <div class="field"><label for="mg-test-to">Teszt e-mail-címzett</label><input type="email" id="mg-test-to"></div>
           <button class="btn btn-secondary" type="button" data-test="mailgun">Kapcsolat tesztelése</button>
         </div>
         <div class="test-result" id="mailgun-result"></div>
@@ -75,11 +75,11 @@
           <div class="field"><label for="smtp-password">Jelszó</label><input type="password" id="smtp-password" autocomplete="new-password"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label for="smtp-from-address">Feladó e-mail cím</label><input type="email" id="smtp-from-address"></div>
+          <div class="field"><label for="smtp-from-address">Feladó e-mail-cím</label><input type="email" id="smtp-from-address"></div>
           <div class="field"><label for="smtp-from-name">Feladó neve</label><input type="text" id="smtp-from-name"></div>
         </div>
         <div class="inline-test">
-          <div class="field"><label for="smtp-test-to">Teszt e-mail címzett</label><input type="email" id="smtp-test-to"></div>
+          <div class="field"><label for="smtp-test-to">Teszt e-mail-címzett</label><input type="email" id="smtp-test-to"></div>
           <button class="btn btn-secondary" type="button" data-test="smtp">Kapcsolat tesztelése</button>
         </div>
         <div class="test-result" id="smtp-result"></div>
@@ -174,7 +174,7 @@ document.querySelectorAll('[data-test]').forEach((btn) => btn.addEventListener('
   const kind = btn.dataset.test;
   const result = $(`${kind}-result`);
   result.className = 'test-result';
-  result.textContent = 'Tesztelés...';
+  result.textContent = 'Tesztelés…';
   let res;
   if (kind === 'storage') {
     res = await apiFetch('/api/platform/test-storage', { method: 'POST' });

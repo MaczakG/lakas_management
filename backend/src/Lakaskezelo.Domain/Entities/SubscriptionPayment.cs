@@ -14,7 +14,7 @@ public class SubscriptionPayment : ICompanyOwned
 
     // A díj alapja: ennyi aktív ingatlan × ingatlanonkénti egységár (Ft) az időszakra.
     public int PropertyCount { get; set; }
-    // Ingatlanonkénti egységár az időszakra; UnitPriceIncludesVat: bruttó (ÁFÁ-val) vagy nettó.
+    // Ingatlanonkénti egységár az időszakra; UnitPriceIncludesVat: bruttó (áfával) vagy nettó.
     public decimal UnitPrice { get; set; }
     public bool UnitPriceIncludesVat { get; set; }
     public decimal NetAmount { get; set; }

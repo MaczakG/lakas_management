@@ -35,13 +35,13 @@ public class UsersController(
     {
         var email = request.Email?.Trim().ToLowerInvariant() ?? "";
         var fullName = request.FullName?.Trim() ?? "";
-        if (!AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail cím." });
+        if (!AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail-cím." });
         if (fullName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a nevet (2–200 karakter)." });
         if (!Enum.IsDefined(request.Role)) return BadRequest(new { message = "Érvénytelen szerepkör." });
-        // Az e-mail cím az összes cégben egyedi (ezzel lép be) — ezért itt minden cég felhasználóit nézzük.
+        // Az e-mail-cím az összes cégben egyedi (ezzel lép be) — ezért itt minden cég felhasználóit nézzük.
         if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email, ct))
         {
-            return Conflict(new { message = "Ehhez az e-mail címhez már tartozik felhasználó (ebben vagy egy másik cégben)." });
+            return Conflict(new { message = "Ehhez az e-mail-címhez már tartozik felhasználó (ebben vagy egy másik cégben)." });
         }
 
         var user = new User
@@ -86,12 +86,12 @@ public class UsersController(
 
         var email = request.Email?.Trim().ToLowerInvariant() ?? "";
         var fullName = request.FullName?.Trim() ?? "";
-        if (!AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail cím." });
+        if (!AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail-cím." });
         if (fullName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a nevet (2–200 karakter)." });
         if (!Enum.IsDefined(request.Role)) return BadRequest(new { message = "Érvénytelen szerepkör." });
         if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email && u.Id != id, ct))
         {
-            return Conflict(new { message = "Ehhez az e-mail címhez már tartozik felhasználó." });
+            return Conflict(new { message = "Ehhez az e-mail-címhez már tartozik felhasználó." });
         }
 
         var losesAdmin = IsActiveAdmin(user) && (request.Role != UserRole.Admin || !request.IsActive);
@@ -100,7 +100,7 @@ public class UsersController(
             return BadRequest(new { message = "Ő a cég egyetlen aktív adminisztrátora — előbb nevezz ki mást adminisztrátornak." });
         }
 
-        // Új e-mail cím (ide megy a belépési kód) vagy inaktiválás után a felhasználó korábban kiadott
+        // Új e-mail-cím (ide megy a belépési kód) vagy inaktiválás után a felhasználó korábban kiadott
         // tokenjei azonnal érvényüket vesztik (ld. User.SecurityStamp). A szerepkör-változás kérésenként
         // az adatbázisból olvasódik (Program.cs OnTokenValidated), ahhoz nem kell.
         var revokeSessions = user.Email != email || (user.IsActive && !request.IsActive);

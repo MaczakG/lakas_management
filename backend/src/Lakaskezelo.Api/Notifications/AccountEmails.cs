@@ -14,15 +14,15 @@ public class AccountEmails(SystemEmailSender sender, IConfiguration configuratio
     {
         var url = Url("verify-email.html", token);
         var html = EmailTemplate.Render(
-            preheader: "Erősítsd meg az e-mail címed",
-            heading: "Erősítsd meg az e-mail címed",
+            preheader: "Erősítsd meg az e-mail-címed",
+            heading: "Erősítsd meg az e-mail-címed",
             bodyHtml: $"""
-                <p style="margin:0 0 14px;">A(z) <strong>{WebUtility.HtmlEncode(companyName)}</strong> fiókja elkészült. A belépéshez erősítsd meg az e-mail címedet az alábbi gombbal (48 órán belül).</p>
+                <p style="margin:0 0 14px;">A(z) <strong>{WebUtility.HtmlEncode(companyName)}</strong> fiókja elkészült. A belépéshez erősítsd meg az e-mail-címedet az alábbi gombbal (48 órán belül).</p>
                 <p style="margin:0;font-size:13px;color:#64748b;">Ha nem te regisztráltál, hagyd figyelmen kívül ezt az e-mailt — a fiók megerősítés nélkül néhány nap múlva törlődik.</p>
                 """,
-            cta: ("E-mail cím megerősítése", url));
-        var text = $"A(z) {companyName} fiókja elkészült. Erősítsd meg az e-mail címedet (48 órán belül): {url}";
-        return sender.SendAsync(to, EmailTemplate.UniqueSubject("Erősítsd meg az e-mail címed"), html, text, ct);
+            cta: ("E-mail-cím megerősítése", url));
+        var text = $"A(z) {companyName} fiókja elkészült. Erősítsd meg az e-mail-címedet (48 órán belül): {url}";
+        return sender.SendAsync(to, EmailTemplate.UniqueSubject("Erősítsd meg az e-mail-címed"), html, text, ct);
     }
 
     public Task<bool> SendAlreadyRegisteredAsync(string to, CancellationToken ct)
@@ -31,9 +31,9 @@ public class AccountEmails(SystemEmailSender sender, IConfiguration configuratio
         var html = EmailTemplate.Render(
             preheader: "Már van fiókod",
             heading: "Már van fiókod",
-            bodyHtml: """<p style="margin:0;">Valaki (remélhetőleg te) ezzel az e-mail címmel próbált új fiókot regisztrálni, de ehhez a címhez már tartozik fiók. Ha nem emlékszel a jelszavadra, az alábbi gombbal újat állíthatsz be. Ha nem te voltál, nincs teendőd.</p>""",
+            bodyHtml: """<p style="margin:0;">Valaki (remélhetőleg te) ezzel az e-mail-címmel próbált új fiókot regisztrálni, de ehhez a címhez már tartozik fiók. Ha nem emlékszel a jelszavadra, az alábbi gombbal újat állíthatsz be. Ha nem te voltál, nincs teendőd.</p>""",
             cta: ("Elfelejtett jelszó", url));
-        var text = $"Ehhez az e-mail címhez már tartozik fiók. Elfelejtett jelszó: {url}";
+        var text = $"Ehhez az e-mail-címhez már tartozik fiók. Elfelejtett jelszó: {url}";
         return sender.SendAsync(to, EmailTemplate.UniqueSubject("Már van fiókod"), html, text, ct);
     }
 

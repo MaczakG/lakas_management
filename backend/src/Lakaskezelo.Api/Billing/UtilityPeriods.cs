@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lakaskezelo.Api.Billing;
 
-// A hónap rezsijének előkészítése az ingatlan rezsi tételeiből (UtilityItem), és a hónap rezsi-állapota.
+// A hónap rezsijének előkészítése az ingatlan rezsitételeiből (UtilityItem), és a hónap rezsi-állapota.
 //
-// Előkészítéskor minden rezsi tételből, amelynek a hónapban még nincs tétele, készül egy havi tétel: fix tételnél a
+// Előkészítéskor minden rezsitételből, amelynek a hónapban még nincs tétele, készül egy havi tétel: fix tételnél a
 // megadott összeggel, nem fixnél 0 összeggel („kitöltendő”). Az aktuális és a következő év hónapjai előre, maguktól
 // elkészülnek (ld. PrepareAheadAsync). Ezen felül fut a rezsi ablak megnyitásakor (ha biztonságos, ld. ShouldAutoPrepare), a rezsi-határnapon és a bizonylat
 // kiállításakor (automatikusan: hónaponként csak egyszer, hogy a kézzel törölt tétel ne jöjjön vissza). Az utólag felvett egyedi tételek ettől függetlenül ugyanúgy bizonylatra kerülnek.
@@ -14,13 +14,13 @@ public static class UtilityPeriods
 {
     public const string Ok = "Ok";           // minden rendben: nincs teendő a bizonylat előtt
     public const string Pending = "Pending"; // van kitöltendő (nem fix, még összeg nélküli) tétel
-    public const string Missing = "Missing"; // nincs rezsi tétel és nincs rögzített tétel sem
+    public const string Missing = "Missing"; // nincs rezsitétel és nincs rögzített tétel sem
 
     // A létrehozott tételek száma. A mentést (SaveChanges) a hívó végzi.
     public static async Task<int> PrepareAsync(LakaskezeloDbContext db, Guid propertyId, int year, int month, CancellationToken ct)
     {
         var items = await db.UtilityItems.Where(i => i.PropertyId == propertyId).OrderBy(i => i.SortOrder).ThenBy(i => i.CreatedAt).ToListAsync(ct);
-        // Rezsi tételek nélkül nincs mit előkészíteni (és a hónap sem számít előkészítettnek: a rezsi kézzel megy).
+        // Rezsitételek nélkül nincs mit előkészíteni (és a hónap sem számít előkészítettnek: a rezsi kézzel megy).
         if (items.Count == 0) return 0;
 
         var period = await db.UtilityPeriods.FirstOrDefaultAsync(p => p.PropertyId == propertyId && p.Year == year && p.Month == month, ct);
@@ -50,7 +50,7 @@ public static class UtilityPeriods
                 Amount = ExpectedAmount(item.IsFixed, item.Amount),
                 ForwardBilled = item.ForwardBilled,
                 UtilityItemId = item.Id,
-                // A tételek a rezsi tételek sorrendjében kövessék egymást.
+                // A tételek a rezsitételek sorrendjében kövessék egymást.
                 CreatedAt = now.AddMilliseconds(created),
             });
             created++;
@@ -80,12 +80,12 @@ public static class UtilityPeriods
         return (p.Year, p.Month);
     }
 
-    // A rezsi tételből készülő havi tétel összege: fix tételnél a megadott összeg, nem fixnél 0 („kitöltendő”).
+    // A rezsitételből készülő havi tétel összege: fix tételnél a megadott összeg, nem fixnél 0 („kitöltendő”).
     public static decimal ExpectedAmount(bool isFixed, decimal? amount) => isFixed ? amount ?? 0 : 0;
 
     // ---------- Előre kitöltés: az aktuális és a következő év (24 hónap) ----------
     //
-    // Az ingatlan rezsije az aktuális és a következő év minden hónapjára magától elkészül a rezsi tételekből, hogy a
+    // Az ingatlan rezsije az aktuális és a következő év minden hónapjára magától elkészül a rezsitételekből, hogy a
     // rezsi táblázat mindig ki legyen töltve (évváltáskor a következő év is). Fut a rezsi lekérdezésekor és naponta
     // (UtilityReminderService). Egy hónap akkor készül el, ha (ld. ShouldPrepareAhead):
     //  - még nem volt előkészítve, és nincs benne tétel (a kézzel törölt tétel nem jön vissza);
@@ -162,17 +162,17 @@ public static class UtilityPeriods
     public static bool ShouldPrepareAhead(bool prepared, bool hasEntries, bool hasActiveInvoice, bool tenantInMonth, int period, int floor, int windowStart) =>
         !prepared && !hasEntries && !hasActiveInvoice && tenantInMonth && period >= floor && period >= windowStart;
 
-    // ---------- A rezsi tétel változásának átvezetése az előre kitöltött hónapokra ----------
+    // ---------- A rezsitétel változásának átvezetése az előre kitöltött hónapokra ----------
     //
-    // Az előre kitöltött hónapok tételei a rezsi tételt követik, amíg senki nem nyúlt hozzájuk: a következő bizonylat
+    // Az előre kitöltött hónapok tételei a rezsitételt követik, amíg senki nem nyúlt hozzájuk: a következő bizonylat
     // hónapjától kezdve az „érintetlen” havi tétel (még nincs bizonylaton, nincs megjegyzése és csatolmánya, a
-    // megnevezése, összege és a „tovább számlázandó” jelölése a rezsi tétel korábbi állapotával egyezik) a rezsi
+    // megnevezése, összege és a „tovább számlázandó” jelölése a rezsitétel korábbi állapotával egyezik) a rezsi
     // tétel módosításakor frissül, törlésekor törlődik. A kézzel átírt vagy kitöltött tétel változatlan marad.
     public static bool IsUntouched(UtilityCostEntry entry, bool hasAttachments, string oldLabel, decimal oldAmount, bool oldForwardBilled) =>
         entry.InvoiceId is null && !entry.ExcludedFromBilling && string.IsNullOrWhiteSpace(entry.Note) && !hasAttachments
         && entry.Label == oldLabel && entry.Amount == oldAmount && entry.ForwardBilled == oldForwardBilled;
 
-    // A következő bizonylat rezsi-hónapja (év × 12 + hónap): innentől követik az előre kitöltött tételek a rezsi tételt.
+    // A következő bizonylat rezsi-hónapja (év × 12 + hónap): innentől követik az előre kitöltött tételek a rezsitételt.
     private static async Task<int> NextUtilityKeyAsync(LakaskezeloDbContext db, Property property, DateTime nowLocal, CancellationToken ct)
     {
         var next = BillingCalendar.NextBilling(nowLocal, property.BillingDayOfMonth, property.BillingHour, property.BillingMinute).Period;
@@ -189,7 +189,7 @@ public static class UtilityPeriods
         return [.. entries.Where(u => IsUntouched(u, u.Attachments.Count > 0, oldLabel, oldAmount, oldForwardBilled))];
     }
 
-    // Módosított rezsi tétel: az érintetlen, előre kitöltött havi tételek az új állapotot kapják. A mentést a hívó végzi.
+    // Módosított rezsitétel: az érintetlen, előre kitöltött havi tételek az új állapotot kapják. A mentést a hívó végzi.
     public static async Task<int> ApplyItemChangeAsync(LakaskezeloDbContext db, Property property, UtilityItem item,
         string oldLabel, decimal oldAmount, bool oldForwardBilled, DateTime nowLocal, CancellationToken ct)
     {
@@ -203,7 +203,7 @@ public static class UtilityPeriods
         return entries.Count;
     }
 
-    // Törölt rezsi tétel: az érintetlen, előre kitöltött havi tételei is törlődnek. A mentést a hívó végzi.
+    // Törölt rezsitétel: az érintetlen, előre kitöltött havi tételei is törlődnek. A mentést a hívó végzi.
     public static async Task<int> RemoveItemEntriesAsync(LakaskezeloDbContext db, Property property, UtilityItem item, DateTime nowLocal, CancellationToken ct)
     {
         var entries = await UntouchedAsync(db, property, item.Id, item.Label, ExpectedAmount(item.IsFixed, item.Amount), item.ForwardBilled, nowLocal, ct);
@@ -211,7 +211,7 @@ public static class UtilityPeriods
         return entries.Count;
     }
 
-    // Új rezsi tétel: a már előre kitöltött hónapokba is bekerül (a következő bizonylat hónapjától, ahol még nincs
+    // Új rezsitétel: a már előre kitöltött hónapokba is bekerül (a következő bizonylat hónapjától, ahol még nincs
     // érvényes bizonylat). A még elő nem készített hónapokba az előre kitöltés teszi be. A mentést a hívó végzi.
     public static async Task<int> AddItemEntriesAsync(LakaskezeloDbContext db, Property property, UtilityItem item, DateTime nowLocal, CancellationToken ct)
     {
@@ -233,7 +233,7 @@ public static class UtilityPeriods
         return created;
     }
 
-    // A rezsi ablak megnyitásakor a hónap magától előkészül-e a rezsi tételekből (hogy a tételek „alapból ott
+    // A rezsi ablak megnyitásakor a hónap magától előkészül-e a rezsitételekből (hogy a tételek „alapból ott
     // legyenek”). Csak akkor, ha a megnyitás nem okozhat meglepetést:
     //  - a hónapban még nincs egyetlen tétel sem (a kézzel felvitt tételek mellé nem tesz másikat);
     //  - a hónapra még nincs érvényes bizonylat (különben a fix tétel utólagos tételként még egyszer számlázódna);
@@ -245,9 +245,9 @@ public static class UtilityPeriods
 
     // Egy hónap rezsi-állapota a bizonylat előtt.
     //  - Van tétele vagy már elő van készítve: kitöltendő tétel esetén Pending, különben Ok.
-    //  - Még nincs előkészítve, de vannak rezsi tételek: a fixek maguktól bekerülnek (Ok); ha nem fix is van, azt
+    //  - Még nincs előkészítve, de vannak rezsitételek: a fixek maguktól bekerülnek (Ok); ha nem fix is van, azt
     //    majd ki kell tölteni (Pending).
-    //  - Se rezsi tétel, se rögzített tétel: Missing (a rezsit kézzel kell felvenni).
+    //  - Se rezsitétel, se rögzített tétel: Missing (a rezsit kézzel kell felvenni).
     public static string State(int entryCount, int pendingCount, bool prepared, int itemCount, int nonFixedItemCount)
     {
         if (entryCount > 0 || prepared) return pendingCount > 0 ? Pending : Ok;

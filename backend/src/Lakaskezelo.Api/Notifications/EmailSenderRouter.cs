@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lakaskezelo.Api.Notifications;
 
-// A cégek (bérlőknek szóló) leveleinek küldője — számla, rezsi-emlékeztető. A kézbesítés a platform
+// A cégek (bérlőknek szóló) leveleinek küldője — számla, rezsiemlékeztető. A kézbesítés a platform
 // e-mail fiókján megy (Platform admin → E-mail és tárhely: Mailgun vagy SMTP), de a feladó neve a cég
-// számlakibocsátó neve (vagy a cég neve), a válaszcím pedig a cég e-mail címe (Beállítások → Számla-kibocsátó
+// számlakibocsátó neve (vagy a cég neve), a válaszcím pedig a cég e-mail-címe (Beállítások → Számla-kibocsátó
 // adatai; ha üres, az első adminisztrátoré) — így a bérlő válasza a bérbeadóhoz megy, nem az üzemeltetőhöz.
 //
 // Teszt-környezetben (Email:OnlyToUsers=true, ld. deploy/docker-compose.yml api-staging) csak a
-// rendszer felhasználóinak megy ki levél (pl. a belépési kód) — minden más (számla, rezsi-emlékeztető)
+// rendszer felhasználóinak megy ki levél (pl. a belépési kód) — minden más (számla, rezsiemlékeztető)
 // csak naplózódik, és sikeresnek számít, hogy a teszt-adatokból soha ne kapjon levelet valódi címzett.
 public class EmailSenderRouter(
     MailgunEmailSender mailgun, SmtpEmailSender smtp, AppSettingsService settingsService,

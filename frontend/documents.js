@@ -565,7 +565,7 @@
       if (!docs.length) {
         listEl.innerHTML = `<div class="doc-empty">
           <div class="doc-empty-ico">${ICO('folder-open')}</div>
-          <p><b>Még nincs feltöltött dokumentum.</b><br>Szerződés, szkennelt rezsi számla, átadás-átvételi jegyzőkönyv, fotó… Húzd ide a fájlokat, vagy válaszd ki őket.</p>
+          <p><b>Még nincs feltöltött dokumentum.</b><br>Szerződés, szkennelt rezsiszámla, átadás-átvételi jegyzőkönyv, fotó… Húzd ide a fájlokat, vagy válaszd ki őket.</p>
           <button class="btn btn-secondary btn-sm" type="button" data-doc-upload>${ICO('upload')}Fájlok kiválasztása</button>
           <span class="hint">PDF, kép, Word, Excel vagy szöveg, fájlonként legfeljebb 15 MB.</span></div>`;
         return;

@@ -6,6 +6,8 @@ const invoiceId = new URLSearchParams(location.search).get('id');
 if (!invoiceId) location.replace('invoice-bundles.html');
 const fromParam = new URLSearchParams(location.search).get('from') || '';
 
+// A bérlő által levont SZJA sora (ld. InvoiceGenerationService.SzjaLabel).
+const SZJA_LABEL = 'SZJA levonás (15%)';
 const STATUS_LABELS = { Sent: 'Kiküldve', Generated: 'Nem küldött', Failed: 'Sikertelen' };
 let invoice = null;
 let detail = null;
@@ -94,17 +96,25 @@ function render() {
     rows.push(detailRow('Mellékletek', sent >= all
       ? `<span class="status-tag ok">${all} db elküldve</span>`
       : sent > 0
-        ? `<span class="status-tag missing">${all} db-ból ${sent} ment ki</span> <span class="dim">a többi nem fért a levélbe</span>`
+        ? `<span class="status-tag missing">${all} db-ból ${sent} ment ki</span><span class="dim">, a többi nem fért a levélbe</span>`
         : `<span class="status-tag inactive">${all} db, nem lett elküldve</span>`));
   }
   if (invoice.errorMessage) rows.push(detailRow('Hiba', `<span class="inv-error">${escapeHtml(invoice.errorMessage)}</span>`));
   if (detail.rentConversionNote) rows.push(detailRow('Árfolyam', `<span class="inv-note">${escapeHtml(detail.rentConversionNote)}</span>`));
   $('props').innerHTML = rows.join('');
 
+  // A bérlő által levont SZJA nem tétel: a bizonylat a teljes összegről szól (a PDF-en is), a levonás és az
+  // átutalandó összeg (= a bizonylat nyilvántartott összege) a végösszeg alatt áll.
+  const isSzja = (l) => l.label === SZJA_LABEL;
+  const items = invoice.lines.filter((l) => !isSzja(l));
+  const szja = invoice.lines.filter(isSzja).reduce((sum, l) => sum + Number(l.amount), 0);
+  const gross = items.reduce((sum, l) => sum + Number(l.amount), 0);
   $('lines').innerHTML = invoice.lines.length ? `<table>
     <thead><tr><th>Tétel</th><th class="num">Összeg</th></tr></thead>
-    <tbody>${invoice.lines.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td class="num">${formatCurrency(l.amount)}</td></tr>`).join('')}
-      <tr class="inv-total"><td>Összesen</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr></tbody></table>`
+    <tbody>${items.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td class="num">${formatCurrency(l.amount)}</td></tr>`).join('')}
+      <tr class="inv-total"><td>Összesen</td><td class="num">${formatCurrency(szja ? gross : invoice.amountTotal)}</td></tr>
+      ${szja ? `<tr class="inv-sub"><td>A bérlő által levont és befizetett SZJA</td><td class="num">${formatCurrency(szja)}</td></tr>
+      <tr class="inv-total"><td>Átutalandó</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr>` : ''}</tbody></table>`
     : '<div class="panel-empty">Nincsenek tételek.</div>';
 
   $('related-panel').hidden = !detail.related.length;

@@ -86,7 +86,7 @@
     loading = true;
     if (reset) {
       loaded = 0;
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Betöltés...</td></tr>';
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Betöltés…</td></tr>';
     }
     $('log-more').disabled = true;
     try {

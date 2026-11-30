@@ -41,7 +41,7 @@
     <div class="toolbar">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján...">
+        <input type="text" id="search-input" placeholder="Keresés név alapján…">
       </div>
     </div>
 
@@ -51,7 +51,7 @@
           <tr><th>Ingatlan</th><th>Tulajdonos(ok)</th><th>Bérlő(k)</th><th>Bérleti díj</th><th>Rezsi</th><th>Kiállítás</th><th>Következő kiállítás</th></tr>
         </thead>
         <tbody id="properties-tbody">
-          <tr class="empty-row"><td colspan="6">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="6">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -122,7 +122,7 @@
         <div class="card-table">
           <table>
             <thead><tr><th>Időszak</th><th>Tételek</th><th>Összeg</th><th>Állapot</th></tr></thead>
-            <tbody id="utility-tbody"><tr class="empty-row"><td colspan="4">Betöltés...</td></tr></tbody>
+            <tbody id="utility-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -132,7 +132,7 @@
         <div class="card-table">
           <table>
             <thead><tr><th>Bizonylatszám</th><th>Időszak</th><th>Összeg</th><th>Státusz</th><th></th></tr></thead>
-            <tbody id="invoices-tbody"><tr class="empty-row"><td colspan="5">Betöltés...</td></tr></tbody>
+            <tbody id="invoices-tbody"><tr class="empty-row"><td colspan="5">Betöltés…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -177,12 +177,12 @@ function renderProperties() {
 
   tbody.innerHTML = filtered.map((p) => `
     <tr class="clickable" onclick="location.href='property-detail.html?id=${p.id}'">
-      <td class="cell-main">${escapeHtml(p.name)}${!p.isActive ? ' <span class="cell-sub">(inaktív)</span>' : ''}</td>
+      <td class="cell-main nowrap">${escapeHtml(p.name)}${!p.isActive ? ' <span class="cell-sub">(inaktív)</span>' : ''}</td>
       <td>${escapeHtml(p.ownerNames || '–')}</td>
       <td>${escapeHtml(p.tenantNames || '–')}</td>
-      <td>${formatMoney(p.rentAmount, p.rentCurrency)}</td>
+      <td class="nowrap">${formatMoney(p.rentAmount, p.rentCurrency)}</td>
       <td title="A következő bizonylat (${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}) rezsije">${utilityStateTag(p.utilityState)}<div class="cell-sub">${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}i bizonylathoz</div></td>
-      <td>${String(p.billingDayOfMonth).padStart(2, '0')}. nap ${String(p.billingHour).padStart(2, '0')}:${String(p.billingMinute).padStart(2, '0')}</td>
+      <td class="nowrap">${String(p.billingDayOfMonth).padStart(2, '0')}. nap ${String(p.billingHour).padStart(2, '0')}:${String(p.billingMinute).padStart(2, '0')}</td>
       <td>${p.isActive ? formatNextBilling(p.nextBillingAt, p.billingDayOfMonth) : '–'}</td>
     </tr>
   `).join('');
@@ -393,7 +393,7 @@ document.getElementById('open-utility-month-btn').addEventListener('click', () =
 });
 
 // ---------- Bizonylatok tab ----------
-const propInvoiceStatusLabels = { Sent: 'Elküldve', Generated: 'Legenerálva', Failed: 'Sikertelen' };
+const propInvoiceStatusLabels = { Sent: 'Kiküldve', Generated: 'Nem küldött', Failed: 'Sikertelen' };
 
 async function loadPropertyInvoices(propertyId) {
   const res = await apiFetch(`/api/properties/${propertyId}/invoices`);

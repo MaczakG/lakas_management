@@ -108,7 +108,7 @@ public static class AuditLabels
     public static readonly Dictionary<string, string> Types = new()
     {
         [nameof(Property)] = "Ingatlan", [nameof(Tenant)] = "Bérlő", [nameof(Owner)] = "Tulajdonos", [nameof(PropertyOwner)] = "Tulajdonos az ingatlanon",
-        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsi tétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló",
+        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsitétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló",
         [nameof(Invoice)] = "Bizonylat", [nameof(TenantPayment)] = "Befizetés", [nameof(Document)] = "Dokumentum", [nameof(DocumentType)] = "Dokumentumtípus",
         [nameof(AppSettings)] = "Beállítások", [nameof(User)] = "Felhasználó",
     };
@@ -121,7 +121,7 @@ public static class AuditLabels
         ["Note"] = "Megjegyzés", ["Label"] = "Megnevezés", ["Amount"] = "Összeg", ["IsActive"] = "Aktív", ["FullName"] = "Név", ["Role"] = "Szerepkör",
         ["EmailVerifiedAt"] = "E-mail megerősítve", ["BankAccount"] = "Bankszámlaszám", ["Share"] = "Tulajdoni hányad",
         ["PropertyId"] = "Ingatlan", ["TenantId"] = "Bérlő", ["OwnerId"] = "Tulajdonos", ["InvoiceId"] = "Bizonylat", ["DocumentTypeId"] = "Dokumentumtípus",
-        ["UtilityItemId"] = "Rezsi tétel", ["UtilityCostEntryId"] = "Havi rezsi", ["CancelsInvoiceId"] = "Sztornózott bizonylat", ["CancelledByUserId"] = "Sztornózta",
+        ["UtilityItemId"] = "Rezsitétel", ["UtilityCostEntryId"] = "Havi rezsi", ["CancelsInvoiceId"] = "Sztornózott bizonylat", ["CancelledByUserId"] = "Sztornózta",
         // ingatlan
         ["RentAmount"] = "Bérleti díj", ["InvoicePrefix"] = "Bizonylat előtag", ["BillingDayOfMonth"] = "Kiállítás napja", ["BillingHour"] = "Kiküldés órája",
         ["BillingMinute"] = "Kiküldés perce", ["PropertyType"] = "Típus", ["PostalCode"] = "Irányítószám", ["City"] = "Település", ["Street"] = "Utca, házszám",
@@ -132,7 +132,7 @@ public static class AuditLabels
         ["MoveInDate"] = "Beköltözés", ["MoveOutDate"] = "Kiköltözés", ["LeaseEndDate"] = "Szerződés lejárata", ["RentPaymentTiming"] = "Lakbér fizetése",
         ["UtilityBillingTiming"] = "Rezsi a bizonylaton", ["TenantPaysSzja"] = "A bérlő vonja le az SZJA-t", ["InvoiceAttachments"] = "Mellékletek a bizonylathoz",
         ["MoveInInfoSentAt"] = "Beköltözési tudnivalók kiküldve", ["RentCurrency"] = "Díj devizája",
-        // havi rezsi, rezsi tétel, beköltözés
+        // havi rezsi, rezsitétel, beköltözés
         ["Year"] = "Év", ["Month"] = "Hónap", ["ExcludedFromBilling"] = "Nem kerül bizonylatra", ["ForwardBilled"] = "Tovább számlázandó",
         ["IsFixed"] = "Fix", ["InChecklist"] = "Jegyzőkönyvre", ["InEmail"] = "E-mailbe",
         // bizonylat, befizetés
@@ -147,7 +147,7 @@ public static class AuditLabels
         ["SmtpUsername"] = "SMTP felhasználó", ["SmtpPassword"] = "SMTP jelszó", ["SmtpFromAddress"] = "Feladó címe (SMTP)", ["SmtpFromName"] = "Feladó neve (SMTP)",
         ["UtilityContactEmail"] = "Rezsi kontakt e-mail", ["UtilityDeadlineDay"] = "Rezsi rögzítési határidő (nap)", ["LeaseExpiryEmails"] = "Szerződéslejárat-értesítés címei",
         ["LeaseExpiryNoticeDays"] = "Szerződéslejárat-értesítés (nap)", ["IssuerName"] = "Kiállító neve", ["IssuerAddress"] = "Kiállító címe",
-        ["IssuerTaxId"] = "Kiállító adószáma", ["IssuerBankAccount"] = "Kiállító bankszámlája", ["IssuerEmail"] = "Kiállító e-mail címe",
+        ["IssuerTaxId"] = "Kiállító adószáma", ["IssuerBankAccount"] = "Kiállító bankszámlája", ["IssuerEmail"] = "Kiállító e-mail-címe",
         ["InvoiceEmailSubject"] = "Bizonylat-levél tárgya", ["InvoiceEmailBody"] = "Bizonylat-levél szövege", ["InvoiceProvider"] = "Számlázó szolgáltatás",
         ["BillingoApiKey"] = "Billingo API-kulcs", ["BillingoBlockId"] = "Billingo számlatömb", ["SzamlazzAgentKey"] = "Számlázz.hu kulcs",
         ["SzamlazzInvoicePrefix"] = "Számlázz.hu előtag", ["DefaultRentVat"] = "Alapértelmezett lakbér áfa", ["DefaultUtilityVat"] = "Alapértelmezett rezsi áfa",

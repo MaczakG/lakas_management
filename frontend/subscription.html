@@ -140,8 +140,8 @@ function selectedInterval() {
 }
 
 function vatText(q) {
-  if (q.vatExemption) return 'ÁFA nélkül (alanyi adómentes)';
-  return q.unitPriceIncludesVat ? `bruttó, benne ${huf(q.vatAmount)} ÁFA (${q.vatPercent}%)` : `nettó ${huf(q.netAmount)} + ${q.vatPercent}% ÁFA`;
+  if (q.vatExemption) return 'Áfa nélkül (alanyi adómentes)';
+  return q.unitPriceIncludesVat ? `bruttó, benne ${huf(q.vatAmount)} áfa (${q.vatPercent}%)` : `nettó ${huf(q.netAmount)} + ${q.vatPercent}% áfa`;
 }
 
 function render() {
@@ -165,7 +165,7 @@ function render() {
   document.getElementById('save-yearly').textContent = data.yearlyDiscountPercent > 0 ? `−${data.yearlyDiscountPercent}%` : '';
   document.getElementById('save-yearly').hidden = !(data.yearlyDiscountPercent > 0);
   document.getElementById('calc').textContent =
-    `${data.activeProperties} aktív ingatlan${data.activeProperties < 1 ? ' (legalább 1 ingatlan díját számoljuk)' : ''} × ${huf(data.monthlyPricePerProperty)}${data.pricesIncludeVat ? '' : ' + ÁFA'} / hó.`;
+    `${data.activeProperties} aktív ingatlan${data.activeProperties < 1 ? ' (legalább 1 ingatlan díját számoljuk)' : ''} × ${huf(data.monthlyPricePerProperty)}${data.pricesIncludeVat ? '' : ' + áfa'} / hó.`;
 
   const canPay = !(st.status === 'Active' && data.cardRegistered && !st.locked);
   document.getElementById('pay-row').hidden = !canPay;
@@ -255,7 +255,7 @@ document.getElementById('pay-btn').addEventListener('click', async () => {
   }
   const btn = document.getElementById('pay-btn');
   btn.disabled = true;
-  btn.textContent = 'Átirányítás a Barionra...';
+  btn.textContent = 'Átirányítás a Barionra…';
   try {
     const res = await apiFetch('/api/subscription/checkout', { method: 'POST', body: JSON.stringify({ interval: selectedInterval(), acceptImmediatePerformance: true }) });
     const body = await readJson(res);

@@ -4,6 +4,39 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.11.30.8** — A bizonylat a teljes összegről szól; az SZJA csak tájékoztatás (B-06).
+  - Ha a bérlő vonja le az SZJA-t, a bizonylat (PDF) tételei és végösszege a teljes összeg (lakbér + rezsi), az SZJA nem
+    tételsor. A végösszeg alatt tájékoztatásul: „A bérlő által levont és befizetett SZJA” és „Átutalandó”.
+  - A bizonylat adatlapján ugyanez a bontás látszik. Az egyenleg és a befizetések továbbra is az átutalandó összeggel
+    számolnak (a bérlő ennyit utal, az SZJA-t ő fizeti be). Migráció nincs.
+  - A már elkészült és eltárolt PDF-ek nem változnak; az új bizonylatok és a tárolt PDF nélküliek már így jelennek meg.
+- **2026.11.30.7** — Egységes állapotnevek (B-05).
+  - Rezsi: minden oldalon (Ingatlanok, Rezsi felvétel, ingatlan adatlap, havi lista) ugyanazok a szavak: „Rendben”,
+    „Kitöltendő”, „Hiányzik”, valamint „Bizonylaton”, „Lezárva”, „Utólagos tétel”. Megszűnt a „Rögzítve”,
+    az „Automatikus” és a „Nincs adat”.
+  - Bizonylat: az Ingatlanok oldalon is „Kiküldve” / „Nem küldött” / „Sikertelen”, mint mindenhol máshol.
+- **2026.11.30.6** — Nyelvhelyesség a felületen és a levelekben (B-01).
+  - Adózási kimutatás: „Kedvezőbb, 174 780 Ft-tal kevesebb adó”; „Ebből … SZJA-t a bérlő von le a bérleti díjból, és ő
+    fizet be (a bizonylatokon szerepel).”
+  - Helyesírás mindenhol (felület, e-mailek, hibaüzenetek): rezsitétel, e-mail-cím, áfa (kisbetűvel),
+    szerződéslejárat-értesítő, rezsiemlékeztető; a gombokon egységesen „Mégse”; „…” a „...” helyett.
+  - Apróbb javítások: „Legenerálva” → „Elkészült”, hiányzó vessző a mellékletek állapotánál, „kerül felhasználásra”
+    helyett „használja”; az ingatlan Rezsitételek fülén a már nem létező gombra hivatkozó súgó frissült.
+- **2026.11.30.5** — Táblák kisebb képernyőn: kevesebb sortörés (B-02).
+  - 1280 px széles képernyőn az Ingatlanok és a Bérlők táblában a fejlécek, az összegek, az időpontok és az ingatlan
+    neve nem törnek több sorba; a Bérlők listában az ingatlan legfeljebb két sorba törik (eddig 3–4).
+  - A Bérlők és a Tulajdonosok listában a „Szerkesztés” / „Törlés” gombok helyett ikongombok vannak (ceruza, kuka).
+  - 1440 px alatt kisebb a cellaköz. Ennél is keskenyebb (pl. 1024 px) képernyőn a sok oszlopos tábla a saját keretén
+    belül vízszintesen görgethető, az oldal nem csúszik szét.
+- **2026.11.30.4** — Bizonylatok: a sztornó gomb X ikont kapott (B-03).
+  - A bizonylatlistákban (ingatlan, bérlő adatlap stb.) a sztornó gomb ikonja dokumentum helyett X, piros, és a többi
+    gombtól távolabb áll (teli piros gomb fehér X-szel), így nem téveszthető össze a letöltéssel. A megerősítő ablak marad: kiírja, mi történik, és
+    hogy nem vonható vissza.
+- **2026.11.30.3** — Javítás: a Rezsi oldal éves összege egyezik az ingatlan adatlapjával (B-04).
+  - A 2/16-nál az ingatlan adatlapján 409 779 Ft, a Rezsi oldalon 435 579 Ft állt: az adatlap a mai hónapig számolt, a
+    Rezsi oldal az egész évet (a decemberi 25 800 Ft-os árammal, más lakásnál az előre kitöltött hónapokkal is).
+  - A Rezsi oldal összege mostantól szintén a mai hónapig számol („összesen novemberig”), és mellette látszik az egész
+    évre várható összeg is; a következő év kiválasztásakor a tervezett éves összeg. Migráció nincs.
 - **2026.11.30.2** — Javítás: a szerződéslejárat-értesítő (B-07 / F-12).
   - A teszten nem jött értesítő, mert a Beállításokban nem volt megadva értesítési cím (cím nélkül eddig nem ment
     levél), és az ellenőrzés csak naponta egyszer, 9:00-kor futott.

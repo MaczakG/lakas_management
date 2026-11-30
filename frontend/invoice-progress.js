@@ -5,7 +5,7 @@
 // A sáv a valós lépésekhez igazodik; egy lépésen belül lassan kúszik, hogy látszódjon, hogy dolgozik.
 (function () {
   const STEP_LABELS = {
-    data: 'Adatok összegyűjtése (bérleti díj, rezsi tételek)',
+    data: 'Adatok összegyűjtése (bérleti díj, rezsitételek)',
     pdf: 'Bizonylat (PDF) elkészítése',
     provider: 'Számla kiállítása a számlázóban',
     upload: 'Mentés a tárhelyre',
@@ -200,7 +200,7 @@
               invoice = msg.invoice;
               if (invoice.status === 'Failed') finish('error', 'A bizonylat nem készült el.', invoice.errorMessage || '');
               else if (invoice.status === 'Sent') finish('ok', `${invoice.number}: elkészült, és elküldtük a bérlőnek.`, `Összeg: ${formatCurrency(invoice.amountTotal)}`);
-              else finish('warn', `${invoice.number}: elkészült, de e-mailben nem ment ki.`, 'A bérlőnek nincs e-mail címe, vagy a küldés nem sikerült. A PDF a bizonylatok listájából letölthető.');
+              else finish('warn', `${invoice.number}: elkészült, de e-mailben nem ment ki.`, 'A bérlőnek nincs e-mail-címe, vagy a küldés nem sikerült. A PDF a bizonylatok listájából letölthető.');
             } else if (msg.type === 'error') { ended = true; finish('error', msg.message || 'Hiba történt a generálás során.'); }
           };
           for (;;) {
@@ -232,7 +232,7 @@
   overlay.innerHTML = `
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ic-title">
       <div class="modal-head">
-        <div><h2 id="ic-title">Bizonylat készítése</h2><p id="ic-sub">Válaszd ki az időszakot. A bizonylatra az időszak rezsi tételei kerülnek.</p></div>
+        <div><h2 id="ic-title">Bizonylat készítése</h2><p id="ic-sub">Válaszd ki az időszakot. A bizonylatra az időszak rezsitételei kerülnek.</p></div>
         <button class="modal-close" type="button" data-ic-close aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button>
       </div>
       <div class="modal-body">
@@ -282,8 +282,8 @@
     $('ic-property').innerHTML = list.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
     $('ic-property-field').hidden = !!propertyId;
     $('ic-sub').textContent = propertyId && list[0]
-      ? `${list[0].name}: válaszd ki az időszakot. A bizonylatra az időszak rezsi tételei kerülnek.`
-      : 'Válaszd ki az ingatlant és az időszakot. A bizonylatra az időszak rezsi tételei kerülnek.';
+      ? `${list[0].name}: válaszd ki az időszakot. A bizonylatra az időszak rezsitételei kerülnek.`
+      : 'Válaszd ki az ingatlant és az időszakot. A bizonylatra az időszak rezsitételei kerülnek.';
     if (!list.length) {
       await uiAlert('Nincs aktív ingatlan, amihez bizonylat készülhetne.', { title: 'Bizonylat készítése' });
       return;
@@ -333,14 +333,14 @@ window.invoiceIsActive = (i) => !i.cancelledAt && !i.cancelsInvoiceId;
 
 // A kiállított bizonylat nem törölhető és nem archiválható, csak sztornózható: ilyenkor külön sztornó bizonylat
 // készül (negatív összegekkel, az eredetire hivatkozva). Mindkettő megmarad és a havi csomagba is bekerül; az időszak
-// rezsi tételei újra szerkeszthetők, és új bizonylat készíthető rá.
+// rezsitételei újra szerkeszthetők, és új bizonylat készíthető rá.
 window.invoiceCancel = async (id, number, sent) => {
   const ok = await uiConfirm(
     `A(z) ${number} bizonylat sztornózásakor:\n\n`
     + `• külön sztornó bizonylat készül (${number}-S) negatív összegekkel, az eredetire hivatkozva;\n`
     + '• az eredeti „sztornózott” jelölést kap, mindkettő bekerül a havi csomagba;\n'
     + (sent ? '• a bérlő e-mailben megkapja a sztornó bizonylatot;\n' : '')
-    + '• az időszak rezsi tételei újra szerkeszthetők, és új bizonylat készíthető rá.\n\n'
+    + '• az időszak rezsitételei újra szerkeszthetők, és új bizonylat készíthető rá.\n\n'
     + 'A sztornózás nem vonható vissza.',
     { title: 'Bizonylat sztornózása', confirmText: 'Sztornózás', danger: true });
   if (!ok) return false;
@@ -454,7 +454,7 @@ window.invoiceActionButtons = function (i) {
     buttons.push(`<button class="icon-btn" type="button" title="Fizetés rögzítése" aria-label="Fizetés rögzítése" onclick="invoiceMarkPaidById(${jsArg(i.id)})">${icon('check')}</button>`);
   }
   if (invoiceIsActive(i) && i.status !== 'Failed') {
-    buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('file-minus')}</button>`);
+    buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('x')}</button>`);
   }
   return `<span class="invoice-actions">${buttons.join('')}</span>`;
 };

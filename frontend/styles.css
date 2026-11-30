@@ -188,6 +188,24 @@ tr.is-archived .link{color:var(--muted);}
 .empty-row td{text-align:center;color:var(--muted);padding:44px 20px;font-weight:500;}
 /* td-n nem flex (különben kiesik a táblázatcella-elrendezésből, és megszakad a sorvonal). */
 td.row-actions{text-align:right;white-space:nowrap;}
+/* Kisebb képernyőn (pl. 1280 px) se törjenek szét a táblák: a fejléc és a rövid értékek (összeg, dátum, időpont)
+   egy sorban maradnak, a név- és ingatlanoszlop nem keskenyedik szét betűnként. */
+thead th{white-space:nowrap;}
+td.nowrap{white-space:nowrap;}
+td.cell-main,td.cell-wrap{min-width:150px;}
+/* Keskenyebb képernyőn kisebb cellaköz, hogy a sok oszlopos táblák (Bérlők, Ingatlanok) kiférjenek. */
+@media (max-width: 1440px){
+  thead th{padding-left:10px;padding-right:10px;}
+  tbody td{padding-left:10px;padding-right:10px;}
+}
+
+/* Kis ikongomb (szerkesztés, törlés, letöltés…) a táblák sorvégén és a paneleken. */
+.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);flex-shrink:0;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);transition:background .15s ease,border-color .15s ease,color .15s ease;}
+.icon-btn:not(:disabled):hover{background:var(--surface-sunken);border-color:var(--line-strong);color:var(--ink);}
+.icon-btn.danger:not(:disabled):hover{background:var(--coral-bg);border-color:var(--coral-border);color:var(--coral);}
+.icon-btn:disabled{opacity:.35;cursor:default;}
+.icon-btn svg{width:14px;height:14px;}
 td.row-actions > * + *{margin-left:6px;}
 div.row-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;}
 

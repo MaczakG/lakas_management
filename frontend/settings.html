@@ -54,7 +54,7 @@
     <div class="page-header">
       <div>
         <h1>Beállítások</h1>
-        <p>Előfizetés, rezsi-emlékeztető, a bizonylatok kiállítója, a bérlőknek küldött bizonylat-levél szövege és a felhasználói napló.</p>
+        <p>Előfizetés, rezsiemlékeztető, a bizonylatok kiállítója, a bérlőknek küldött bizonylat-levél szövege és a felhasználói napló.</p>
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       <div class="card-table">
         <table class="log-table">
           <thead><tr><th class="log-when">Időpont</th><th>Felhasználó</th><th>Művelet</th><th>Elem</th><th>Változások</th></tr></thead>
-          <tbody id="log-tbody"><tr class="empty-row"><td colspan="5">Betöltés...</td></tr></tbody>
+          <tbody id="log-tbody"><tr class="empty-row"><td colspan="5">Betöltés…</td></tr></tbody>
         </table>
       </div>
       <div class="log-more"><button class="btn btn-secondary" type="button" id="log-more" hidden>Továbbiak betöltése</button></div>
@@ -91,7 +91,7 @@
             <p>A Lakáskezelő díja és az előfizetésed állapota.</p>
           </div>
         </div>
-        <div id="sub-body"><p class="hint">Betöltés...</p></div>
+        <div id="sub-body"><p class="hint">Betöltés…</p></div>
       </section>
     </div>
 
@@ -99,8 +99,8 @@
       <section class="section">
         <div class="section-head">
           <div>
-            <h3>Rezsi emlékeztető</h3>
-            <p>Ha egy ingatlanhoz a következő bizonylat időszakára a határidőig nem kerül rezsi tétel rögzítésre, ide megy az értesítés. A határidő a kiállítás előtti utolsó ilyen sorszámú nap (pl. 25 → a december 1-jei kiállításnál november 25.).</p>
+            <h3>Rezsiemlékeztető</h3>
+            <p>Ha egy ingatlanhoz a következő bizonylat időszakára a határidőig nem rögzítenek rezsitételt, ide megy az értesítés. A határidő a kiállítás előtti utolsó ilyen sorszámú nap (pl. 25 → a december 1-jei kiállításnál november 25.).</p>
           </div>
         </div>
         <div class="field-row">
@@ -113,10 +113,10 @@
         <div class="section-head">
           <div>
             <h3>Bérleti szerződés lejárata</h3>
-            <p>A bérlő adatlapján megadott szerződés-lejárat előtt ennyi nappal értesítő megy a megadott címekre (ha nincs megadva cím, a cég adminisztrátorainak). A program napközben (9 és 20 óra között) félóránként nézi; egy lejáratról egyszer szól, ha a dátumot átírod (hosszabbítás), az újról megint.</p>
+            <p>A bérlő adatlapján megadott szerződéslejárat előtt ennyi nappal értesítő megy a megadott címekre (ha nincs megadva cím, a cég adminisztrátorainak). A program napközben (9 és 20 óra között) félóránként nézi; egy lejáratról egyszer szól, ha a dátumot átírod (hosszabbítás), az újról megint.</p>
           </div>
         </div>
-        <div class="field"><label for="lease-emails">Értesítési e-mail címek</label><input type="text" inputmode="email" id="lease-emails" autocomplete="off"><span class="hint">Több cím: vesszővel elválasztva (legfeljebb 5). Üresen hagyva az adminisztrátorok kapják.</span></div>
+        <div class="field"><label for="lease-emails">Értesítési e-mail-címek</label><input type="text" inputmode="email" id="lease-emails" autocomplete="off"><span class="hint">Több cím: vesszővel elválasztva (legfeljebb 5). Üresen hagyva az adminisztrátorok kapják.</span></div>
         <div class="field-row">
           <div class="field"><label for="lease-days">Hány nappal előtte szóljon</label><input type="number" id="lease-days" min="1" max="365"></div>
         </div>
@@ -158,7 +158,7 @@
             <div class="field"><label for="rent-vat">Bérleti díj áfája</label><select id="rent-vat"></select></div>
             <div class="field"><label for="utility-vat">Rezsi áfája</label><select id="utility-vat"></select></div>
           </div>
-          <span class="hint">Lakás bérbeadása általában tárgyi adómentes (TAM); ha bizonytalan vagy, kérdezd a könyvelődet. Ingatlanonként az adatlapon felülírható. A bérleti díj és a rezsi tételek összege bruttó, vagyis amit a bérlő fizet.</span>
+          <span class="hint">Lakás bérbeadása általában tárgyi adómentes (TAM); ha bizonytalan vagy, kérdezd a könyvelődet. Ingatlanonként az adatlapon felülírható. A bérleti díj és a rezsitételek összege bruttó, vagyis amit a bérlő fizet.</span>
         </div>
       </section>
 
@@ -287,7 +287,7 @@ $('settings-form').addEventListener('submit', async (e) => {
   const val = (id) => $(id).value.trim() || null;
   const leaseEmails = parseEmailList($('lease-emails').value);
   if (leaseEmails.error) {
-    await uiAlert(`Szerződés-lejárat értesítő: ${leaseEmails.error}`, { title: 'Mentés sikertelen' });
+    await uiAlert(`Szerződéslejárat-értesítő: ${leaseEmails.error}`, { title: 'Mentés sikertelen' });
     $('lease-emails').focus();
     return;
   }
@@ -337,7 +337,7 @@ async function loadSubscription() {
   const st = d.state;
   // „2026. 11. 17-ig” (a rag előtt nem marad pont)
   const day = (v) => (v ? new Date(v).toLocaleDateString('hu-HU').replace(/\.$/, '') : '–');
-  const unit = `${formatCurrency(d.monthlyPricePerProperty)} / aktív ingatlan / hó${d.pricesIncludeVat ? ' (bruttó)' : ' + ÁFA'}`;
+  const unit = `${formatCurrency(d.monthlyPricePerProperty)} / aktív ingatlan / hó${d.pricesIncludeVat ? ' (bruttó)' : ' + áfa'}`;
   const row = (label, value) => `<dt>${label}</dt><dd>${value}</dd>`;
   const props = `${d.activeProperties} db`;
 

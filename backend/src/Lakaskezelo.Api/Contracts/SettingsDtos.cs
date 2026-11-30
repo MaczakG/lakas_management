@@ -2,7 +2,7 @@ using Lakaskezelo.Domain.Enums;
 
 namespace Lakaskezelo.Api.Contracts;
 
-// A cég Beállítások oldala: rezsi-emlékeztető, számlakibocsátó adatai, számla e-mail szövege. (Az e-mail
+// A cég Beállítások oldala: rezsiemlékeztető, számlakibocsátó adatai, számla e-mail szövege. (Az e-mail
 // küldés és a számla-tárhely platform-szintű — PlatformDeliveryDto.)
 public record CompanySettingsDto(
     string? UtilityContactEmail, int UtilityDeadlineDay,

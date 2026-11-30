@@ -28,7 +28,7 @@
           <tr><th>Név</th><th>E-mail</th><th>Szerepkör</th><th>Státusz</th><th>Felvéve</th><th></th></tr>
         </thead>
         <tbody id="users-tbody">
-          <tr class="empty-row"><td colspan="6">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="6">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -151,7 +151,7 @@ async function withBusy(btn, label, fn) {
   try { await fn(); } finally { btn.disabled = false; btn.textContent = original; }
 }
 
-window.resendInvite = (id, btn) => withBusy(btn, 'Küldés...', async () => {
+window.resendInvite = (id, btn) => withBusy(btn, 'Küldés…', async () => {
   const res = await apiFetch(`/api/users/${id}/resend-invite`, { method: 'POST' });
   const data = await readJson(res);
   await uiAlert(errorMessage(res, data, res.ok ? 'A meghívót újra elküldtük.' : 'Nem sikerült elküldeni.'), { title: 'Meghívó' });
@@ -160,7 +160,7 @@ window.resendInvite = (id, btn) => withBusy(btn, 'Küldés...', async () => {
 window.sendPasswordReset = async (id, btn) => {
   const u = users.find((x) => x.id === id);
   if (!u || !(await uiConfirm(`Elküldjük a jelszó-visszaállító e-mailt a(z) ${u.email} címre?`, { title: 'Jelszó-visszaállítás', confirmText: 'Küldés' }))) return;
-  return withBusy(btn, 'Küldés...', async () => {
+  return withBusy(btn, 'Küldés…', async () => {
     const res = await apiFetch('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: u.email }) });
     const data = await readJson(res);
     await uiAlert(res.ok ? 'A jelszó-visszaállító e-mailt elküldtük.' : errorMessage(res, data, 'Nem sikerült elküldeni.'), { title: 'Jelszó-visszaállítás' });

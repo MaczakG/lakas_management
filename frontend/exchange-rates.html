@@ -17,7 +17,7 @@
     <div class="page-header">
       <div>
         <h1>Árfolyamok</h1>
-        <p>A követett devizák aktuális MNB-középárfolyama; a program az MNB árfolyam-szolgáltatásából (API) kérdezi le, óránként automatikusan. Az itt szereplő devizák választhatók a bérlőknél a bérleti díj devizájának. Bizonylat kiállításakor mindig az itt látható árfolyam kerül felhasználásra.</p>
+        <p>A követett devizák aktuális MNB-középárfolyama; a program az MNB árfolyam-szolgáltatásából (API) kérdezi le, óránként automatikusan. Az itt szereplő devizák választhatók a bérlőknél a bérleti díj devizájának. Bizonylat kiállításakor a program mindig az itt látható árfolyamot használja.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-secondary" id="add-currency-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Deviza hozzáadása</button>
@@ -34,7 +34,7 @@
           <tr><th>Deviza</th><th>Megnevezés</th><th class="num">Árfolyam (Ft)</th><th>MNB árfolyam napja</th><th>Utoljára frissítve</th><th></th></tr>
         </thead>
         <tbody id="rates-tbody">
-          <tr class="empty-row"><td colspan="6">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="6">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -53,7 +53,7 @@
       <div class="search-box cur-search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg><input type="text" id="cur-search" placeholder="Keresés kód vagy név alapján…" autocomplete="off"></div>
       <div class="card-table cur-list"><table>
         <thead><tr><th>Deviza</th><th>Megnevezés</th><th class="num">Árfolyam (Ft)</th><th></th></tr></thead>
-        <tbody id="cur-tbody"><tr class="empty-row"><td colspan="4">Betöltés...</td></tr></tbody>
+        <tbody id="cur-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
       </table></div>
     </div>
     <div class="modal-footer"><button class="btn btn-secondary" id="cur-cancel" type="button">Bezárás</button></div>
@@ -62,11 +62,6 @@
 
 <style>
   .page-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
-  .icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
-  .icon-btn svg{width:14px;height:14px;}
-  .icon-btn:not(:disabled):hover{background:var(--surface-sunken);border-color:var(--line-strong);color:var(--ink);}
-  .icon-btn.danger:hover{background:var(--coral-bg);border-color:var(--coral-border);color:var(--coral);}
-  .icon-btn:disabled{opacity:.35;cursor:default;}
   #rates-tbody td.row-actions{width:1%;}
   .cur-modal{max-width:640px;}
   .cur-search{max-width:none;margin-bottom:12px;}
@@ -112,7 +107,7 @@ document.getElementById('refresh-btn').addEventListener('click', async () => {
 
   const btn = document.getElementById('refresh-btn');
   btn.disabled = true;
-  btn.textContent = 'Lekérdezés...';
+  btn.textContent = 'Lekérdezés…';
 
   try {
     const res = await apiFetch('/api/exchange-rates/fetch-now', { method: 'POST' });
@@ -190,7 +185,7 @@ async function openCurrencyPicker() {
   const errorEl = document.getElementById('cur-error');
   errorEl.classList.remove('show');
   document.getElementById('cur-search').value = '';
-  document.getElementById('cur-tbody').innerHTML = '<tr class="empty-row"><td colspan="4">Betöltés...</td></tr>';
+  document.getElementById('cur-tbody').innerHTML = '<tr class="empty-row"><td colspan="4">Betöltés…</td></tr>';
   curOverlay.classList.add('open');
   try {
     const res = await apiFetch('/api/exchange-rates/available');

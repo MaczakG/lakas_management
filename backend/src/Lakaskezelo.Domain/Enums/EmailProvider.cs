@@ -1,6 +1,6 @@
 namespace Lakaskezelo.Domain.Enums;
 
-// Melyik szolgáltatón keresztül menjenek ki a rendszer e-mailjei (számlák, rezsi-emlékeztető,
+// Melyik szolgáltatón keresztül menjenek ki a rendszer e-mailjei (számlák, rezsiemlékeztető,
 // teszt e-mail) — mindkettő beállítható marad egyszerre a Beállítások oldalon, csak az egyik
 // aktív ténylegesen küldéskor (ld. Notifications/EmailSenderRouter).
 public enum EmailProvider

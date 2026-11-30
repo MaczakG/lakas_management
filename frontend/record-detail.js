@@ -51,7 +51,7 @@ function createInlineEditor({ getRecord, save }) {
     const text = raw.trim();
     if (!text) return field.required ? { error: 'Kötelező mező.' } : { value: null };
     if (field.type === 'email' && field.multiple) return parseEmailList(text);
-    if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return { error: 'Érvénytelen e-mail cím.' };
+    if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return { error: 'Érvénytelen e-mail-cím.' };
     if (field.type === 'date') {
       const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?$/.exec(text);
       if (!m) return { error: 'Dátum: ÉÉÉÉ.HH.NN.' };
@@ -67,7 +67,7 @@ function createInlineEditor({ getRecord, save }) {
   }
 
   // A mezők nem mentődnek maguktól: a módosított tábla jobb felső sarkában megjelenő Mentés gomb menti a tábla
-  // összes módosított mezőjét egyszerre, a Mégsem visszaírja őket (ld. change-guard.js).
+  // összes módosított mezőjét egyszerre, a Mégse visszaírja őket (ld. change-guard.js).
   const sheet = ChangeGuard.sheet({
     getValue: (field) => get(field.path),
     parse,
@@ -79,7 +79,7 @@ function createInlineEditor({ getRecord, save }) {
     },
   });
 
-  // A tartalmához növő mező (több e-mail cím): beíráskor, a tábla Mentés/Mégsem gombja után és átméretezéskor.
+  // A tartalmához növő mező (több e-mail-cím): beíráskor, a tábla Mentés/Mégse gombja után és átméretezéskor.
   const autosize = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`; };
   const autosizeAll = () => document.querySelectorAll('textarea.iinput-auto').forEach(autosize);
   window.addEventListener('resize', autosizeAll);

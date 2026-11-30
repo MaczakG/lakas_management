@@ -12,14 +12,14 @@ public class PlatformSettings
     // Főkapcsoló: amíg ki van kapcsolva, senki nem fizet és semmi nem zárolódik.
     public bool BillingEnabled { get; set; }
 
-    // Havi díj aktív ingatlanonként (Ft). PricesIncludeVat: a díj bruttó (az ÁFÁ-t tartalmazza) — ilyenkor
-    // a terhelt összeg pontosan ennyi × ingatlanszám, a nettó és az ÁFA ebből adódik.
+    // Havi díj aktív ingatlanonként (Ft). PricesIncludeVat: a díj bruttó (az áfát tartalmazza) — ilyenkor
+    // a terhelt összeg pontosan ennyi × ingatlanszám, a nettó és az áfa ebből adódik.
     public decimal MonthlyPricePerProperty { get; set; } = 1990m;
     public bool PricesIncludeVat { get; set; } = true;
     public decimal YearlyDiscountPercent { get; set; } = 15m;
     public int TrialDays { get; set; } = 14;
     public int GraceDays { get; set; } = 7;
-    // ÁFA-kulcs (pl. 27), vagy ha alanyi adómentes, a mentesség kódja (pl. "AAM") — utóbbi az erősebb.
+    // áfakulcs (pl. 27), vagy ha alanyi adómentes, a mentesség kódja (pl. "AAM") — utóbbi az erősebb.
     public decimal VatPercent { get; set; } = 27m;
     public string? VatExemption { get; set; }
 

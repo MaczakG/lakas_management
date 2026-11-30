@@ -46,11 +46,11 @@ public class AuthController(
     // jelszó oldal bejelentkezés nélkül elérhető, ne lehessen vele valakinek a postafiókját elárasztani).
     private static readonly TimeSpan ResetEmailCooldown = TimeSpan.FromMinutes(1);
 
-    private const string InvalidCredentialsMessage = "Hibás e-mail cím vagy jelszó.";
+    private const string InvalidCredentialsMessage = "Hibás e-mail-cím vagy jelszó.";
     private const string InvalidChallengeMessage = "A kód érvénytelen vagy lejárt. Jelentkezz be újra a jelszavaddal.";
 
     // Nem létező fióknál is lefut egy jelszó-ellenőrzés ezen a hash-en, hogy a válaszidőből ne
-    // derüljön ki, mely e-mail címekhez tartozik fiók.
+    // derüljön ki, mely e-mail-címekhez tartozik fiók.
     private static readonly string DummyPasswordHash =
         new PasswordHasher<User>().HashPassword(new User(), Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
 
@@ -106,7 +106,7 @@ public class AuthController(
             }
             return StatusCode(StatusCodes.Status403Forbidden, new
             {
-                message = "Az e-mail címed még nincs megerősítve. Elküldtük (újra) a megerősítő linket — kattints rá, és utána jelentkezz be.",
+                message = "Az e-mail-címed még nincs megerősítve. Elküldtük (újra) a megerősítő linket — kattints rá, és utána jelentkezz be.",
             });
         }
 
@@ -291,7 +291,7 @@ public class AuthController(
         var email = request.Email?.Trim().ToLowerInvariant() ?? "";
         if (companyName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a cég (vagy a saját) nevét (2–200 karakter)." });
         if (fullName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a neved (2–200 karakter)." });
-        if (!LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail cím." });
+        if (!LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail-cím." });
         if (PasswordError(request.Password) is { } passwordError) return BadRequest(new { message = passwordError });
         if (!request.AcceptTerms) return BadRequest(new { message = "A regisztrációhoz el kell fogadnod az ÁSZF-et és az adatkezelési tájékoztatót." });
 
@@ -365,7 +365,7 @@ public class AuthController(
         token.UsedAt = DateTime.UtcNow;
         user.EmailVerifiedAt ??= DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
-        return Ok(new { message = "Az e-mail címed megerősítve. Most már bejelentkezhetsz.", email = user.Email });
+        return Ok(new { message = "Az e-mail-címed megerősítve. Most már bejelentkezhetsz.", email = user.Email });
     }
 
     // A meghívó oldal ezzel mutatja meg, melyik cégbe és milyen címmel szól a meghívó.

@@ -4,7 +4,7 @@ namespace Lakaskezelo.Api.Billing;
 // mennyit tételes költségelszámolással. Becslés a programban rögzített adatokból, nem adóbevallás.
 //  - Bevétel: a kiállított bizonylatok összege (bérleti díj és a bizonylatra került rezsi; a bérlő által levont
 //    SZJA sora nélkül), a bizonylat időszakának hónapjában.
-//  - Költség (tételes): minden felvitt, összeggel rendelkező rezsi tétel, amely nem „tovább számlázandó”.
+//  - Költség (tételes): minden felvitt, összeggel rendelkező rezsitétel, amely nem „tovább számlázandó”.
 //  - 10%: jövedelem = bevétel × 90%. Tételes: jövedelem = bevétel − költség. Adó = a jövedelem 15%-a.
 // Az éves adó az éves jövedelemből számol (legalább 0): egy veszteséges hónap az éves jövedelmet csökkenti.
 public static class TaxEstimate

@@ -65,7 +65,7 @@ public class SubscriptionController(
         if (!BillingoClient.IsPostCode(postCode)) return BadRequest(new { message = "Az irányítószám négy számjegy (pl. 2890)." });
         if (tax is not null && !BillingoClient.IsHungarianTaxNumber(tax))
             return BadRequest(new { message = "Az adószám formátuma: 12345678-1-12. Magánszemélyként hagyd üresen." });
-        if (email is not null && !AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail cím." });
+        if (email is not null && !AuthController.LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail-cím." });
 
         var subscription = await service.GetOrCreateAsync(ct);
         subscription.BillingName = name;

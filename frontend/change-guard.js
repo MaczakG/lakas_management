@@ -2,7 +2,7 @@
 // adatokkal való kilépéskor.
 //
 // A mezők nem mentődnek maguktól. Amint egy tábla (panel) valamelyik mezője módosul, a tábla jobb felső sarkában
-// megjelenik a „Mégsem” és a „Mentés” gomb: a Mentés a tábla összes módosított mezőjét egyszerre menti, a Mégsem
+// megjelenik a „Mégse” és a „Mentés” gomb: a Mentés a tábla összes módosított mezőjét egyszerre menti, a Mégse
 // visszaírja az utoljára mentett értékeket.
 //
 // Ha mentetlen adat van, és a felhasználó továbblépne:
@@ -63,7 +63,7 @@ window.ChangeGuard = (function () {
     e.returnValue = '';
   });
 
-  // ---------- Mentés / Mégsem a táblák jobb felső sarkában ----------
+  // ---------- Mentés / Mégse a táblák jobb felső sarkában ----------
 
   // getValue(field): a mező utoljára mentett értéke; parse(field, szöveg): { value } vagy { error };
   // format(field, value): ahogy mentés után a mezőben áll (lista és többsoros mező kivételével);
@@ -94,7 +94,7 @@ window.ChangeGuard = (function () {
       box = document.createElement('div');
       box.className = 'panel-save';
       box.hidden = true;
-      box.innerHTML = '<button class="btn btn-secondary" type="button" data-panel-cancel>Mégsem</button>'
+      box.innerHTML = '<button class="btn btn-secondary" type="button" data-panel-cancel>Mégse</button>'
         + '<button class="btn btn-primary" type="button" data-panel-save>Mentés</button>';
       box.querySelector('[data-panel-cancel]').addEventListener('click', () => cancelPanel(panel));
       box.querySelector('[data-panel-save]').addEventListener('click', () => savePanel(panel));

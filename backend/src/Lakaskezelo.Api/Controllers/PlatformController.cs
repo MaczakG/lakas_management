@@ -34,10 +34,10 @@ public class PlatformController(
         if (r.MonthlyPricePerProperty is < 0 or > 1_000_000) return BadRequest(new { message = "Érvénytelen havi díj." });
         if (r.YearlyDiscountPercent is < 0 or > 90) return BadRequest(new { message = "Az éves kedvezmény 0–90% lehet." });
         if (r.TrialDays is < 0 or > 365 || r.GraceDays is < 0 or > 60) return BadRequest(new { message = "Érvénytelen próbaidő vagy türelmi idő." });
-        if (r.VatPercent is < 0 or > 100) return BadRequest(new { message = "Érvénytelen ÁFA-kulcs." });
+        if (r.VatPercent is < 0 or > 100) return BadRequest(new { message = "Érvénytelen áfakulcs." });
         var exemption = string.IsNullOrWhiteSpace(r.VatExemption) ? null : r.VatExemption.Trim().ToUpperInvariant();
         if (exemption is not null && exemption is not ("AAM" or "TAM" or "KBAET" or "EUFAD37" or "HO" or "ATK"))
-            return BadRequest(new { message = "Ismeretlen ÁFA-mentességi kód (pl. AAM — alanyi adómentes)." });
+            return BadRequest(new { message = "Ismeretlen áfamentességi kód (pl. AAM — alanyi adómentes)." });
         if (r.BarionEnvironment is not ("Test" or "Prod")) return BadRequest(new { message = "A Barion környezet Test vagy Prod lehet." });
 
         var s = await db.PlatformSettings.SingleOrDefaultAsync(ct);

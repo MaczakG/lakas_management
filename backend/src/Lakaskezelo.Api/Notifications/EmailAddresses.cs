@@ -2,7 +2,7 @@ using Lakaskezelo.Api.Controllers;
 
 namespace Lakaskezelo.Api.Notifications;
 
-// Egy mezőben több e-mail cím (a bérlő értesítőinek címzettjei): vesszővel, pontosvesszővel, szóközzel vagy
+// Egy mezőben több e-mail-cím (a bérlő értesítőinek címzettjei): vesszővel, pontosvesszővel, szóközzel vagy
 // új sorral elválasztva írhatók be; tárolva ", " választja el őket.
 public static class EmailAddresses
 {
@@ -23,12 +23,12 @@ public static class EmailAddresses
         if (addresses.Count == 0) return null;
         if (addresses.FirstOrDefault(a => !AuthController.LooksLikeEmail(a.ToLowerInvariant())) is { } invalid)
         {
-            error = $"Érvénytelen e-mail cím: {invalid}";
+            error = $"Érvénytelen e-mail-cím: {invalid}";
             return null;
         }
         if (addresses.Count > MaxCount)
         {
-            error = $"Legfeljebb {MaxCount} e-mail cím adható meg.";
+            error = $"Legfeljebb {MaxCount} e-mail-cím adható meg.";
             return null;
         }
         return string.Join(", ", addresses);

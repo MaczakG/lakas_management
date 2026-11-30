@@ -25,7 +25,7 @@
     <div class="toolbar">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján...">
+        <input type="text" id="search-input" placeholder="Keresés név alapján…">
       </div>
     </div>
 
@@ -35,7 +35,7 @@
           <tr><th>Név</th><th>Elérhetőség</th><th>Ingatlan</th><th class="num">Egyenleg</th><th>Díj alapja</th><th>Beköltözés</th><th>Kiköltözés</th><th></th></tr>
         </thead>
         <tbody id="tenants-tbody">
-          <tr class="empty-row"><td colspan="8">Betöltés...</td></tr>
+          <tr class="empty-row"><td colspan="8">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
@@ -136,14 +136,14 @@ function renderTenants() {
     <tr class="clickable" title="Adatlap megnyitása" onclick="location.href='tenant-detail.html?id=${encodeURIComponent(t.id)}'">
       <td class="cell-main"><a class="link" href="tenant-detail.html?id=${encodeURIComponent(t.id)}" onclick="event.stopPropagation()">${escapeHtml(t.name)}</a></td>
       <td>${escapeHtml(t.email || '–')}${t.phone ? `<div class="cell-sub">${escapeHtml(t.phone)}</div>` : ''}</td>
-      <td>${escapeHtml(t.propertyName || '–')}</td>
+      <td class="cell-wrap">${escapeHtml(t.propertyName || '–')}</td>
       <td class="num">${Number(t.balance) > 0 ? `<span class="bal-due" title="Tartozás">${formatCurrency(t.balance)}</span>` : Number(t.balance) < 0 ? `<span class="bal-over" title="Túlfizetés">${formatCurrency(t.balance)}</span>` : '<span class="dim">–</span>'}</td>
-      <td>${t.rentCurrency === 'HUF' ? 'Ft' : t.rentCurrency}</td>
+      <td class="nowrap">${t.rentCurrency === 'HUF' ? 'Ft' : t.rentCurrency}</td>
       <td>${formatDate(t.moveInDate)}${t.leaseEndDate && !t.moveOutDate ? `<div class="cell-sub">Szerződés: ${formatDate(t.leaseEndDate)} ${leaseEndTag(t.leaseEndDate, leaseNoticeDays)}</div>` : ''}</td>
-      <td>${formatDate(t.moveOutDate)}</td>
+      <td class="nowrap">${formatDate(t.moveOutDate)}</td>
       <td class="row-actions">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); editTenant('${t.id}')">Szerkesztés</button>
-        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteTenant('${t.id}')">Törlés</button>
+        <button class="icon-btn" type="button" title="Szerkesztés" aria-label="${escapeHtml(t.name)} szerkesztése" onclick="event.stopPropagation(); editTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
+        <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(t.name)} törlése" onclick="event.stopPropagation(); deleteTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>
       </td>
     </tr>
   `).join('');
