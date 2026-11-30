@@ -454,7 +454,7 @@ window.invoiceActionButtons = function (i) {
     buttons.push(`<button class="icon-btn" type="button" title="Fizetés rögzítése" aria-label="Fizetés rögzítése" onclick="invoiceMarkPaidById(${jsArg(i.id)})">${icon('check')}</button>`);
   }
   if (invoiceIsActive(i) && i.status !== 'Failed') {
-    buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('file-minus')}</button>`);
+    buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('x')}</button>`);
   }
   return `<span class="invoice-actions">${buttons.join('')}</span>`;
 };
