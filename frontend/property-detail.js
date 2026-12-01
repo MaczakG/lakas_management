@@ -763,7 +763,13 @@ function activateTab(name) {
   document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
   document.querySelectorAll('[data-tab-action]').forEach((b) => { b.hidden = b.dataset.tabAction !== name; });
   try { localStorage.setItem('propertyDetailTab', name); } catch { /* privát mód: nem baj */ }
+  // A Befizetések fül az első megnyitáskor töltődik be.
+  if (name === 'payments' && !paymentsView) {
+    paymentsView = PaymentsView.mount(document.getElementById('payments-body'), { propertyId });
+    document.getElementById('payments-body').addEventListener('payments-changed', () => load());
+  }
 }
+let paymentsView = null;
 document.querySelectorAll('.record-tab').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab)));
 // Új rezsi alapból a következő bizonylat rezsi-hónapjára (annak a bizonylatára kerül).
 document.getElementById('add-utility').addEventListener('click', () => {
@@ -917,7 +923,7 @@ async function load() {
   let tab = 'invoices';
   try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
   // #fülnév a címben (pl. a dokumentum adatlapjáról visszalépve: …#documents) elsőbbséget kap.
-  const tabs = ['invoices', 'utility', 'utilityitems', 'tenants', 'movein', 'documents'];
+  const tabs = ['invoices', 'payments', 'utility', 'utilityitems', 'tenants', 'movein', 'documents'];
   if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
   activateTab(tabs.includes(tab) ? tab : 'invoices');
   mountPropertyDocuments();

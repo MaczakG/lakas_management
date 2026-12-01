@@ -30,6 +30,7 @@
 
       <div class="nav-label">Pénzügy</div>
       ${item('invoice-bundles.html', 'file-invoice', 'Bizonylatok')}
+      ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
       ${item('exchange-rates.html', 'arrow-left-right', 'Árfolyamok')}
 
       <div class="nav-label">Kimutatás</div>

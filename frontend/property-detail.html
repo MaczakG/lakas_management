@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="detail.css">
 <link rel="stylesheet" href="documents.css">
 <link rel="stylesheet" href="charts.css">
+<link rel="stylesheet" href="payments.css">
 </head>
 <body>
 
@@ -90,6 +91,7 @@
         <div class="record-tabbar">
           <div class="record-tablist" role="tablist">
             <button class="record-tab" type="button" role="tab" data-tab="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#receipt"/></svg>Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
+            <button class="record-tab" type="button" role="tab" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#circle-dollar-sign"/></svg>Befizetések</button>
             <button class="record-tab" type="button" role="tab" data-tab="utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#zap"/></svg>Rezsi <span class="panel-count" id="count-utility"></span></button>
             <button class="record-tab" type="button" role="tab" data-tab="utilityitems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#list-checks"/></svg>Rezsitételek <span class="panel-count" id="count-utilityitems"></span></button>
             <button class="record-tab" type="button" role="tab" data-tab="tenants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#users"/></svg>Bérlők <span class="panel-count" id="count-tenants"></span></button>
@@ -105,6 +107,7 @@
         </div>
         <div class="record-tab-body">
           <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden><div class="panel-table" id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
+          <div class="record-tab-pane" data-pane="payments" role="tabpanel" hidden><div id="payments-body"></div></div>
           <div class="record-tab-pane" data-pane="utility" role="tabpanel" hidden><div class="panel-table" id="utility-body"><div class="panel-empty">Betöltés…</div></div></div>
           <!-- Rezsitételek: a havonta ismétlődő rezsi. Ezekből készül el a hónap rezsije a bizonylat előtt. -->
           <div class="record-tab-pane" data-pane="utilityitems" role="tabpanel" hidden>
@@ -198,6 +201,7 @@
 
 <script src="charts.js"></script>
 <script src="documents.js"></script>
+<script src="payments-view.js"></script>
 <script src="property-detail.js"></script>
 </body>
 </html>
