@@ -125,6 +125,8 @@ function setupTabs(storageKey, fallback) {
     document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
     document.querySelectorAll('[data-tab-action]').forEach((b) => { b.hidden = b.dataset.tabAction !== name; });
+    // A rejtett fülön a panelek nem rendezhetők oszlopokba: megjelenéskor újra.
+    if (document.querySelector(`.record-tab-pane[data-pane="${name}"] #masonry`)) layoutMasonry();
     try { localStorage.setItem(storageKey, name); } catch { /* privát mód */ }
   };
   document.querySelectorAll('.record-tab').forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab)));

@@ -4,6 +4,16 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.6** — Ingatlan adatlap fülekkel; a kiadás neve V2.0 (F-27).
+  - Az ingatlan adatlapja a minta szerinti fülekre bomlik: Áttekintés (havi bérleti díj, egyenleg, idei bevétel és
+    rezsi, a következő bizonylat tervezete, legutóbbi események), Rezsi (kattintható havi diagram, a hónap tételei, a
+    havonta ismétlődő rezsitételek), Bizonylatok, Befizetések, Bérlő és szerződés (bérlő, szerződés- és bizonylatadatok,
+    beköltözési tudnivalók, korábbi bérlők), Tulajdonosok (hányad, adószám, bevételrész), Adatok, Dokumentumok.
+  - Fent figyelmeztetés, ha a közeli bizonylathoz hiányzik a rezsi, vagy van lejárt bizonylat; „Rezsi rögzítése”,
+    „Bizonylat készítése” és „···” (inaktiválás, törlés) gomb.
+  - A bérlő és a tulajdonos adatlapja ugyanígy fülekkel (Áttekintés, Bizonylatok / Ingatlanok, Egyenleg, Adatok,
+    Dokumentumok).
+  - A menü alján a kiadás neve V2.0.
 - **2026.12.01.5** — Befizetések oldal és az ingatlan Befizetések füle (F-26).
   - Új menüpont (Pénzügy → Befizetések): ingatlanonként és havonta, kifizették-e a bizonylatot (zöld: kifizetve, ezer
     Ft-ban; kék: nyitott, még nem járt le; sárga: részben; piros: lejárt), soronként a hátralék. Fent a várt, a

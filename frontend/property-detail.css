@@ -1,0 +1,98 @@
+/* Ingatlan adatlap (property-detail.html) — a 2026.11.22-i minta szerint: fejléc, figyelmeztetés, fülek; minden fül
+   tartalma fehér kártyákban a szürke háttéren. */
+.pd .detail-head{margin-bottom:14px;}
+
+/* „···” menü */
+.pd-more{position:relative;}
+.pd-more-btn{width:34px;padding:0;justify-content:center;}
+.pd-more-btn svg{margin:0;}
+.pd-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:190px;padding:6px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-md, 0 10px 30px rgba(0,0,0,.12));}
+.pd-menu button{display:block;width:100%;padding:8px 10px;border:0;border-radius:6px;background:none;font:inherit;font-size:13px;
+  font-weight:500;color:var(--ink);text-align:left;cursor:pointer;}
+.pd-menu button:hover{background:var(--surface-2);}
+.pd-menu button.danger{color:var(--coral);}
+
+/* Figyelmeztetés */
+.pd-alert{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;margin-bottom:16px;background:#FFF8E6;border:1px solid #F3D58A;
+  border-radius:var(--radius-lg);font-size:13px;line-height:1.5;color:#6B4A00;font-weight:500;}
+.pd-alert svg{flex:none;width:16px;height:16px;margin-top:2px;color:#B7791F;}
+.pd-alert span{flex:1;}
+.pd-alert .link{flex:none;color:#6B4A00;text-decoration:underline;white-space:nowrap;}
+
+/* Fülek a lap tetején */
+.pd-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line-strong);margin-bottom:16px;}
+.pd-tabs .record-tab{padding:10px 12px 9px;}
+.pd .record-tab-pane{display:block;min-height:0;}
+.pd .record-tab-pane[hidden]{display:none;}
+.pd .record-tab-pane .panel-empty{min-height:0;padding:28px 12px;}
+.pd .record-tab-pane thead th{position:static;}
+.pd-section{margin-top:16px;}
+.pd [data-pane="data"] > .detail-hint{margin:0 0 10px;}
+
+/* Kártyák */
+.pd-card{padding:18px 20px;}
+.pd-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.pd-card-head h2,.pd-table-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
+.pd-card-tools{display:flex;align-items:center;gap:12px;}
+.pd-card-tools select{height:34px;width:100px;}
+.pd-chart-total{font-size:12.5px;color:var(--muted);font-weight:500;}
+.pd-table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.pd-table-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
+.pd-table-head .btn{height:34px;}
+.pd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+.pd-dl{margin:0;display:grid;font-size:13px;}
+.pd-dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);}
+.pd-dl div:first-child{border-top:0;}
+.pd-dl dt{color:var(--ink-soft);font-weight:500;}
+.pd-dl dd{margin:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+.pd-dl .dim{font-weight:500;}
+.neg{color:var(--coral);}
+.pos{color:var(--green);}
+
+/* Áttekintés */
+.pd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px;}
+.pd-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0;}
+.pd-kpi span{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.pd-kpi b{font-family:var(--font-display);font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
+.pd-kpi small{font-size:12px;color:var(--muted);font-weight:500;}
+.pd-kpi.is-due b,.pd-kpi.is-due small{color:var(--coral);}
+.pd-events{display:flex;flex-direction:column;}
+.pd-event{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:13px;}
+.pd-event:first-child{border-top:0;}
+.pd-event b{display:block;font-weight:600;color:var(--ink);}
+.pd-event small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px;}
+.pd-event .num{font-weight:600;color:var(--ink);white-space:nowrap;}
+.pd-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--line-strong);}
+.pd-dot.bad{background:var(--coral);}
+.pd-dot.good{background:#16A34A;}
+
+/* Rezsi fül */
+.pd-total-row td{background:var(--surface-2);}
+
+/* Bérlő és szerződés */
+.pd-tenant-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.pd-tenant-head > div{flex:1;min-width:0;}
+.pd-tenant-head b{display:block;font-size:15px;font-weight:600;color:var(--ink);}
+.pd-tenant-head small{display:block;font-size:12px;color:var(--muted);font-weight:500;}
+.pd-avatar{width:38px;height:38px;border-radius:50%;background:#EEF2FF;color:#3730A3;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;}
+.pd-prev{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.pd-prev h3{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.pd-prev-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px;}
+.pd-movein{padding:0;}
+.pd-movein > .pd-card-head{padding:14px 16px 0;margin:0;}
+
+@media (max-width: 1100px){
+  .pd-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width: 900px){
+  .pd-two{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width: 640px){
+  .pd-kpis{grid-template-columns:minmax(0,1fr);}
+  .pd-tabs{flex-wrap:nowrap;overflow-x:auto;}
+  .pd-tabs .record-tab{white-space:nowrap;}
+  .pd-dl div{grid-template-columns:120px minmax(0,1fr);}
+  .pd .card-table{overflow-x:auto;}
+}

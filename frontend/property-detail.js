@@ -15,6 +15,7 @@ let property = null;
 let invoices = [];
 let utilityEntries = [];
 let allOwners = [];
+let paymentsData = null; // GET /api/payments-overview?propertyId=… (lejárt bizonylatok, befizetések)
 
 // ---------- helyben szerkeszthető mezők ----------
 
@@ -189,18 +190,21 @@ function renderHeader() {
   document.title = `${property.name} | Lakáskezelő`;
   document.getElementById('p-name').textContent = property.name;
   document.getElementById('crumb-name').textContent = property.name;
-  document.getElementById('p-status').innerHTML = property.isActive
-    ? '<span class="status-tag ok">Aktív</span>'
-    : '<span class="status-tag inactive">Inaktív</span>';
+  const t = currentTenant();
+  document.getElementById('p-status').innerHTML = !property.isActive
+    ? '<span class="status-tag inactive">Inaktív</span>'
+    : t ? '<span class="status-tag ok">Kiadva</span>' : '<span class="status-tag inactive">Üres</span>';
   const s = property.sheet;
   const facts = [
     addressLine(),
-    s.propertyType,
+    s.propertyType?.toLowerCase(),
     s.floorArea != null ? `${formatNumber(s.floorArea, s.floorArea % 1 ? 1 : 0)} m²` : null,
-    s.rooms != null ? `${String(s.rooms).replace('.', ',')} szoba` : null,
+    t ? `Bérlő: ${t.name}` : null,
+    property.owners.length ? `Tulajdonos${property.owners.length > 1 ? 'ok' : ''}: ${property.owners.map((o) => o.ownerName).join(', ')}` : null,
   ].filter(Boolean);
-  document.getElementById('p-sub').textContent = facts.join(', ') || 'Töltsd ki az adatlapot: cím, típus, alapterület…';
+  document.getElementById('p-sub').textContent = facts.join(' · ') || 'Töltsd ki az adatlapot: cím, típus, alapterület…';
   document.getElementById('toggle-active-btn').textContent = property.isActive ? 'Inaktiválás' : 'Aktiválás';
+  document.getElementById('utility-link').href = `utility-entry.html?id=${encodeURIComponent(propertyId)}`;
 }
 
 // A nem szerkeszthető, számolt értékek: következő kiállítás, deviza-utótag, összegzés.
@@ -219,7 +223,7 @@ function renderComputed() {
     const field = Object.values(FIELDS).flat().find((f) => f.path === el.dataset.suffix);
     el.textContent = field.suffix();
   });
-  renderSummary();
+  renderOverview();
 }
 
 // Cégnél, összekötött számlázóval az ingatlan áfája is beállítható (üresen a cég alapértelmezése).
@@ -244,112 +248,153 @@ function renderPanels() {
   renderTenant();
 }
 
+function ownerShare(o, owners) {
+  const parse = (v) => {
+    const m = /^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/.exec(v || '');
+    if (m) return Number(m[1].replace(',', '.')) / Number(m[2].replace(',', '.'));
+    const n = Number(String(v || '').replace(',', '.'));
+    return v && Number.isFinite(n) && n > 0 && n <= 1 ? n : null;
+  };
+  return parse(o.share) ?? 1 / owners.length;
+}
+
 function renderOwners() {
   const owners = property.owners;
   document.getElementById('count-owners').textContent = owners.length || '';
   const body = document.getElementById('owners-body');
   if (!owners.length) {
-    body.innerHTML = '<div class="panel-empty">Nincs tulajdonos megadva.</div>';
+    body.innerHTML = '<div class="panel-empty">Nincs tulajdonos megadva. A Szerkesztés gombbal adhatsz hozzá.</div>';
     return;
   }
-  const equal = owners.every((o) => !o.share);
-  body.innerHTML = owners.map((o) => `
-    <div class="owner-line"><b><a class="link" href="owner-detail.html?id=${encodeURIComponent(o.ownerId)}">${escapeHtml(o.ownerName)}</a></b><span class="share-chip">${escapeHtml(o.share || (equal ? `1/${owners.length}` : '–'))}</span></div>
-  `).join('');
+  const year = new Date().getFullYear();
+  const income = yearIncome(year);
+  const taxIds = new Map(allOwners.map((o) => [o.id, o.taxId]));
+  body.innerHTML = `<table>
+    <thead><tr><th>Tulajdonos</th><th class="num">Tulajdoni hányad</th><th>Adószám</th><th class="num">Bevétel része ${year}</th></tr></thead>
+    <tbody>${owners.map((o) => {
+      const share = ownerShare(o, owners);
+      return `<tr>
+        <td class="cell-main"><a class="link" href="owner-detail.html?id=${encodeURIComponent(o.ownerId)}">${escapeHtml(o.ownerName)}</a></td>
+        <td class="num">${(share * 100).toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%${o.share ? ` <span class="dim">(${escapeHtml(o.share)})</span>` : ''}</td>
+        <td>${escapeHtml(taxIds.get(o.ownerId) || '–')}</td>
+        <td class="num">${formatCurrency(Math.round(income * share))}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 }
 
 function renderTenant() {
   const t = currentTenant();
-  const body = document.getElementById('tenant-body');
+  const card = document.getElementById('tenant-card');
+  const others = property.tenants.filter((x) => x !== t).sort((a, b) => (b.moveInDate || '').localeCompare(a.moveInDate || ''));
+  const prev = others.length ? `<div class="pd-prev"><h3>Korábbi bérlők</h3>${others.map((x) => `<div class="pd-prev-row"><a class="link" href="tenant-detail.html?id=${encodeURIComponent(x.id)}">${escapeHtml(x.name)}</a><span class="dim">${formatDate(x.moveInDate)} – ${formatDate(x.moveOutDate)}</span></div>`).join('')}</div>` : '';
   if (!t) {
-    body.innerHTML = '<div class="panel-empty">Nincs jelenlegi bérlő.</div>';
+    card.innerHTML = `<div class="pd-card-head"><h2>Bérlő</h2></div><div class="panel-empty">Nincs jelenlegi bérlő. A Bérlők oldalon rendelhetsz hozzá.</div>${prev}`;
     return;
   }
-  const row = (label, value) => `<div class="prop"><dt>${label}</dt><dd>${value}</dd></div>`;
-  body.innerHTML = [
-    row('Név', `<a class="link" href="tenant-detail.html?id=${encodeURIComponent(t.id)}">${escapeHtml(t.name)}</a>`),
-    row('E-mail', t.email ? splitEmails(t.email).map((a) => `<a class="link" href="mailto:${escapeHtml(a)}">${escapeHtml(a)}</a>`).join('<br>') : '<span class="dim">–</span>'),
-    row('Telefon', t.phone ? escapeHtml(t.phone) : '<span class="dim">–</span>'),
-    row('Beköltözés', t.moveInDate ? formatDate(t.moveInDate) : '<span class="dim">–</span>'),
-    ...(t.leaseEndDate ? [row('Szerződés lejárata', `${formatDate(t.leaseEndDate)} ${leaseEndTag(t.leaseEndDate, company?.leaseExpiryNoticeDays)}`)] : []),
-    row('Díj devizája', t.rentCurrency === 'HUF' ? 'Forint' : `${escapeHtml(t.rentCurrency)} <span class="dim">(MNB-árfolyamon átszámítva)</span>`),
-  ].join('');
+  const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const bal = Number(t.balance) || 0;
+  card.innerHTML = `
+    <div class="pd-tenant-head">
+      <span class="pd-avatar">${escapeHtml(initials(t.name))}</span>
+      <div><b>${escapeHtml(t.name)}</b><small>jelenlegi bérlő</small></div>
+      <a class="btn btn-secondary btn-sm" href="tenant-detail.html?id=${encodeURIComponent(t.id)}">Adatlap</a>
+    </div>
+    <dl class="pd-dl">
+      ${row('E-mail', t.email ? splitEmails(t.email).map((a) => `<a class="link" href="mailto:${escapeHtml(a)}">${escapeHtml(a)}</a>`).join('<br>') : '<span class="dim">–</span>')}
+      ${row('Telefon', t.phone ? escapeHtml(t.phone) : '<span class="dim">–</span>')}
+      ${row('Beköltözés', t.moveInDate ? formatDate(t.moveInDate) : '<span class="dim">–</span>')}
+      ${row('Szerződés lejárata', t.leaseEndDate ? `${formatDate(t.leaseEndDate)} ${leaseEndTag(t.leaseEndDate, company?.leaseExpiryNoticeDays)}` : '<span class="dim">nincs megadva</span>')}
+      ${row('Díj devizája', t.rentCurrency === 'HUF' ? 'Forint' : `${escapeHtml(t.rentCurrency)} <span class="dim">(MNB-árfolyamon átszámítva)</span>`)}
+      ${row('Egyenleg', bal > 0 ? `<span class="neg">${formatCurrency(bal)} tartozás</span>` : bal < 0 ? `<span class="pos">${formatCurrency(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>')}
+    </dl>${prev}`;
 }
 
-// Idei csempék a fejléc alatt: a rezsi megoszlása körcikk-diagramon, a bevétel (az idei időszakokra kiállított
-// bizonylatok) és a kiadások (az idén az aktuális hónapig felvett rezsi; a jövőbeli hónapok előre kitöltött rezsije
-// nem számít). A megnevezés szabad szöveg, ezért kis-nagybetűtől függetlenül csoportosítunk; a legnagyobb öt
-// tétel kap külön szeletet, a többi „Egyéb”. A jóváírás (negatív összegű tétel) nem szelet: külön sorban áll.
-const TILE_CATEGORY_LIMIT = 5;
-function renderYearTiles() {
-  const el = document.getElementById('year-tiles');
+// ---------- Áttekintés ----------
+
+const activeInvoices = () => invoices.filter((i) => i.status !== 'Failed' && !i.cancelledAt && !i.cancelsInvoiceId);
+function yearIncome(year) {
+  return activeInvoices().filter((i) => i.periodYear === year).reduce((sum, i) => sum + Number(i.amountTotal), 0);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+const daysSince = (iso) => Math.round((new Date(today()) - new Date(iso)) / 86400000);
+const monthLower = (m) => MONTH_NAMES[m - 1].toLowerCase();
+// A lejárt, rendezetlen bizonylatok a Befizetések számításából (a bizonylathoz nem kötött befizetéseket is beszámítja).
+function overdueCells() {
+  return (paymentsData?.rows[0]?.months || []).filter((c) => c.status === 'overdue');
+}
+function nextUtility() {
+  const y = property.utilityPeriodYear || property.nextPeriodYear;
+  const m = property.utilityPeriodMonth || property.nextPeriodMonth;
+  const entries = utilityEntries.filter((u) => u.year === y && u.month === m);
+  const state = entries.length ? (entries.some((u) => u.isPending) ? 'Pending' : 'Ok') : property.utilityState;
+  return { y, m, entries, state };
+}
+
+function renderOverview() {
+  if (!property) return;
   const now = new Date();
-  const year = now.getFullYear(), month = now.getMonth() + 1;
-  const issued = invoices.filter((i) => i.status !== 'Failed' && !i.cancelledAt && !i.cancelsInvoiceId && i.periodYear === year);
-  const income = issued.reduce((sum, i) => sum + Number(i.amountTotal), 0);
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const t = currentTenant();
+  const issued = activeInvoices().filter((i) => i.periodYear === year);
   const costs = utilityEntries.filter((u) => u.year === year && u.month <= month && Number(u.amount) !== 0);
-  const expense = costs.reduce((sum, u) => sum + Number(u.amount), 0);
+  const bal = Number(t?.balance) || 0;
+  const overdue = overdueCells();
+  const kpi = (label, value, sub, cls = '') => `<div class="pd-kpi${cls}"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
+  document.getElementById('pd-kpis').innerHTML = [
+    kpi('Havi bérleti díj', escapeHtml(formatMoney(property.rentAmount, t?.rentCurrency)), `díj alapja: ${escapeHtml(rentCurrencyLabel())}`),
+    kpi('Egyenleg', formatCurrency(Math.abs(bal)), !t ? 'nincs jelenlegi bérlő' : bal > 0 ? `tartozás${overdue.length ? ` · ${overdue.length} lejárt bizonylat` : ''}` : bal < 0 ? 'túlfizetés' : 'rendezett', bal > 0 ? ' is-due' : ''),
+    kpi(`Bevétel ${year}-ban`, formatCurrency(issued.reduce((s, i) => s + Number(i.amountTotal), 0)), `${issued.length} kiállított bizonylat`),
+    kpi(`Rezsi ${year}-ban`, formatCurrency(costs.reduce((s, u) => s + Number(u.amount), 0)), costs.length ? `${costs.length} tétel, ${monthLower(month)}ig` : 'még nincs rögzített rezsi'),
+  ].join('');
 
-  const groups = new Map();
-  for (const u of costs) {
-    const name = (u.label || '').trim() || 'Rezsi';
-    const key = name.toLowerCase();
-    const g = groups.get(key) || { name, value: 0 };
-    g.value += Number(u.amount);
-    groups.set(key, g);
-  }
-  const positive = [...groups.values()].filter((g) => g.value > 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'hu'));
-  const credit = [...groups.values()].filter((g) => g.value < 0).reduce((sum, g) => sum + g.value, 0);
-  const top = positive.length > TILE_CATEGORY_LIMIT + 1 ? positive.slice(0, TILE_CATEGORY_LIMIT) : positive;
-  const rest = positive.slice(top.length);
-  const slices = top.map((g, i) => ({ name: g.name, value: g.value, color: VizCharts.categoryColor(el, i, false) }));
-  if (rest.length) slices.push({ name: `Egyéb (${rest.length} tétel)`, value: rest.reduce((sum, g) => sum + g.value, 0), color: VizCharts.categoryColor(el, 0, true) });
-  const total = slices.reduce((sum, s) => sum + s.value, 0);
-  const pct = (v) => `${Math.round((v / total) * 100)}%`;
+  // Következő bizonylat (tervezet).
+  const nu = nextUtility();
+  const billed = nu.entries.filter((u) => !u.forwardBilled).reduce((s, u) => s + Number(u.amount), 0);
+  const [date, time] = String(property.nextBillingAt).split('T');
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const huf = !t || t.rentCurrency === 'HUF';
+  document.getElementById('pd-next').innerHTML = !property.isActive ? row('Állapot', '<span class="dim">Inaktív, nem állít ki bizonylatot</span>') : [
+    row('Időszak', `${property.nextPeriodYear}. ${monthLower(property.nextPeriodMonth)}`),
+    row('Kiállítás', `${formatDate(date)} ${time.slice(0, 5)}, automatikusan`),
+    row('Bérlő', t ? escapeHtml(t.name) : '<span class="dim">nincs jelenlegi bérlő</span>'),
+    row('Bérleti díj', escapeHtml(formatMoney(property.rentAmount, t?.rentCurrency))),
+    row(`Rezsi (${monthLower(nu.m)})`, `${formatCurrency(billed)} ${utilityStateTag(nu.state)}`),
+    row('Várható végösszeg', huf ? `<b>${formatCurrency(Number(property.rentAmount) + billed)}</b>` : '<span class="dim">a bérleti díj a kiállításkori árfolyamon számolódik</span>'),
+  ].join('');
 
-  const legend = slices.map((s) => `<div class="row"><span class="sw" style="background:${s.color}"></span><span class="name" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</span>`
-    + `<span class="val">${formatCurrency(s.value)}</span><span class="pct">${pct(s.value)}</span></div>`).join('')
-    + (credit < 0 ? `<div class="row credit"><span class="sw"></span><span class="name">Jóváírás</span><span class="val">${formatCurrency(credit)}</span><span class="pct"></span></div>` : '');
-  const tile = (label, value, sub) => `<div class="stat-tile"><span class="stat-tile-label">${escapeHtml(label)}</span>`
-    + `<span class="stat-tile-value">${value}</span><span class="stat-tile-sub">${sub}</span></div>`;
-  el.innerHTML = `<div class="stat-tile wide"><span class="stat-tile-label">Rezsi megoszlása (${year})</span>`
-    + `<div class="stat-tile-chart"><div class="viz-plot" id="year-donut"></div>`
-    + `<div class="donut-legend">${legend || '<span class="dim">Idén még nincs rögzített rezsi.</span>'}</div></div></div>`
-    + tile(`Bevétel (${year})`, formatCurrency(income), issued.length ? `${issued.length} db kiállított bizonylat` : 'még nincs kiállított bizonylat')
-    + tile(`Kiadások (${year})`, formatCurrency(expense), costs.length ? `rezsi ${MONTH_NAMES[month - 1].toLowerCase()}ig, ${costs.length} tétel` : 'még nincs rögzített rezsi');
-  VizCharts.renderDonut(document.getElementById('year-donut'), {
-    slices,
-    ariaLabel: `A rezsi megoszlása tételenként, ${year}`,
-    tooltip: (i) => ({ title: slices[i].name, rows: [{ color: slices[i].color, label: `${year}`, value: formatCurrency(slices[i].value) }], foot: `A rezsi ${pct(slices[i].value)}-a` }),
-  });
+  // Legutóbbi események: lejárt bizonylatok, kiállított bizonylatok, befizetések.
+  const events = [
+    ...overdue.map((c) => ({ date: c.dueDate, cls: 'bad', title: `Lejárt: ${c.number}`, sub: `Határidő ${formatDate(c.dueDate)} · ${daysSince(c.dueDate)} napja`, amount: c.total - c.paid, top: true })),
+    ...activeInvoices().slice(0, 8).map((i) => ({ date: String(i.issuedAt).slice(0, 10), cls: '', title: `Bizonylat kiállítva: ${i.number}`, sub: `${i.periodYear}. ${monthLower(i.periodMonth)}`, amount: Number(i.amountTotal) })),
+    ...(paymentsData?.payments || []).slice(0, 8).map((p) => ({ date: p.date, cls: 'good', title: 'Befizetés érkezett', sub: `${formatDate(p.date)}${p.invoiceNumber ? ` · ${p.invoiceNumber}` : ''}`, amount: Number(p.amount) })),
+  ].sort((a, b) => (b.top || 0) - (a.top || 0) || b.date.localeCompare(a.date)).slice(0, 6);
+  document.getElementById('pd-events').innerHTML = events.length ? `<div class="pd-events">${events.map((e) => `
+      <div class="pd-event"><span class="pd-dot ${e.cls}"></span><div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.sub)}</small></div><span class="num">${formatCurrency(e.amount)}</span></div>`).join('')}</div>`
+    : '<div class="panel-empty">Még nincs esemény.</div>';
+
+  renderAlert();
 }
 
-function renderSummary() {
-  renderYearTiles();
-  const year = new Date().getFullYear();
-  const issued = invoices.filter((i) => i.status !== 'Failed' && (!i.cancelledAt && !i.cancelsInvoiceId));
-  const last = issued[0];
-  const thisYear = issued.filter((i) => i.periodYear === year).reduce((sum, i) => sum + Number(i.amountTotal), 0);
-  const failed = invoices.filter((i) => i.status === 'Failed' && (!i.cancelledAt && !i.cancelsInvoiceId)).length;
-  // A következő kiküldés időszakának rezsije kerül a bizonylatra — ezt nézzük, nem az aktuális hónapot.
-  // Ha a hónapnak már vannak tételei, azokból számolunk (a rezsi ablak bezárása után is friss); különben a
-  // szerver állapota dönt (pl. csak fix rezsitételek: maguktól bekerülnek).
-  // Egy hónap csúszással fizető bérlőnél a bizonylat az előző hónap rezsijét viszi (utilityPeriod…).
-  const utilityYear = property.utilityPeriodYear || property.nextPeriodYear;
-  const utilityMonth = property.utilityPeriodMonth || property.nextPeriodMonth;
-  const lagged = utilityYear !== property.nextPeriodYear || utilityMonth !== property.nextPeriodMonth;
-  const nextEntries = utilityEntries.filter((u) => u.year === utilityYear && u.month === utilityMonth);
-  const utilityState = nextEntries.length ? (nextEntries.some((u) => u.isPending) ? 'Pending' : 'Ok') : property.utilityState;
-  const nextLabel = `${MONTH_NAMES[property.nextPeriodMonth - 1].toLowerCase()}i bizonylathoz`;
-  const row = (label, value) => `<div class="prop"><dt>${label}</dt><dd>${value}</dd></div>`;
-  document.getElementById('summary').innerHTML = [
-    row('Utolsó bizonylat', last ? `<span class="mono">${escapeHtml(last.number)}</span> <span class="dim">${formatDate(last.issuedAt)}</span>` : '<span class="dim">Még nincs</span>'),
-    row(`Kiállítva ${year}-ben`, formatCurrency(thisYear)),
-    row('Kiállított bizonylatok', `${issued.length} db${failed ? ` <span class="status-tag missing">${failed} sikertelen</span>` : ''}`),
-    row(`Rezsi a ${nextLabel}`, utilityStateTag(utilityState)
-      + (lagged ? ` <span class="dim">${MONTH_NAMES[utilityMonth - 1].toLowerCase()}i rezsi</span>` : '')),
-    row('Kaució', property.sheet.deposit != null ? formatCurrency(property.sheet.deposit) : '<span class="dim">–</span>'),
-  ].join('');
+// Figyelmeztetés a fejléc alatt: hiányzó / kitöltendő rezsi a közeli bizonylathoz, lejárt bizonylat.
+function renderAlert() {
+  const parts = [];
+  const nu = nextUtility();
+  const [date] = String(property.nextBillingAt).split('T');
+  const soon = (new Date(date) - new Date(today())) / 86400000 <= 31;
+  if (property.isActive && currentTenant() && soon && nu.state !== 'Ok') {
+    parts.push(`A ${monthLower(property.nextPeriodMonth)}i bizonylat ${formatDate(date)} készül, de a ${monthLower(nu.m)}i rezsi ${nu.state === 'Missing' ? 'még nincs rögzítve' : 'még nincs teljesen kitöltve'}.`);
+  }
+  const overdue = overdueCells();
+  if (overdue.length === 1) parts.push(`A(z) ${overdue[0].number} bizonylat (${formatCurrency(overdue[0].total - overdue[0].paid)}) ${daysSince(overdue[0].dueDate)} napja lejárt.`);
+  else if (overdue.length > 1) parts.push(`${overdue.length} bizonylat lejárt, összesen ${formatCurrency(overdue.reduce((s, c) => s + c.total - c.paid, 0))} hátralékkal.`);
+  const el = document.getElementById('pd-alert');
+  el.hidden = !parts.length;
+  el.innerHTML = parts.length ? `${ICON('triangle-alert')}<span>${escapeHtml(parts.join(' '))}</span>${nu.state !== 'Ok' && soon ? `<a class="link" href="utility-entry.html?id=${encodeURIComponent(propertyId)}">Rezsi rögzítése</a>` : '<a class="link" href="#" data-goto="payments">Befizetések</a>'}` : '';
 }
 
 function renderInvoices() {
@@ -373,33 +418,58 @@ function renderInvoices() {
       </tr>`).join('')}</tbody></table>`;
 }
 
+// ---------- Rezsi fül: havi oszlopdiagram (kattintható), alatta a kiválasztott hónap tételei ----------
+let utilityYear = new Date().getFullYear();
+let utilityMonth = null;
+
 function renderUtility() {
-  const periods = new Map();
-  utilityEntries.forEach((u) => {
-    const key = `${u.year}-${String(u.month).padStart(2, '0')}`;
-    const p = periods.get(key) || { year: u.year, month: u.month, count: 0, total: 0, entries: [] };
-    p.count += 1;
-    p.total += Number(u.amount);
-    p.entries.push(u);
-    periods.set(key, p);
-  });
-  const list = [...periods.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([, p]) => p);
-  document.getElementById('count-utility').textContent = list.length || '';
-  const body = document.getElementById('utility-body');
-  if (!list.length) {
-    body.innerHTML = '<div class="panel-empty">Még nincs rögzített rezsi.</div>';
-    return;
+  const months = new Set(utilityEntries.map((u) => `${u.year}-${u.month}`));
+  document.getElementById('count-utility').textContent = '';
+  const years = [...new Set([new Date().getFullYear(), new Date().getFullYear() + 1, ...utilityEntries.map((u) => u.year)])].sort((a, b) => b - a);
+  const sel = document.getElementById('pd-utility-year');
+  sel.innerHTML = years.map((y) => `<option value="${y}"${y === utilityYear ? ' selected' : ''}>${y}</option>`).join('');
+  if (utilityMonth == null) {
+    // Alapból a következő bizonylat rezsi-hónapja, ha ebben az évben van; különben a legutóbbi hónap tételekkel.
+    const nu = nextUtility();
+    utilityMonth = nu.y === utilityYear ? nu.m : ([...months].map((k) => k.split('-').map(Number)).filter(([y]) => y === utilityYear).map(([, m]) => m).sort((a, b) => b - a)[0] || new Date().getMonth() + 1);
   }
-  body.innerHTML = `<table>
-    <thead><tr><th>Időszak</th><th class="num">Tételek</th><th class="num">Összeg</th><th>Állapot</th></tr></thead>
-    <tbody>${list.map((p) => `
-      <tr class="clickable" onclick="openUtility(${p.year}, ${p.month})">
-        <td class="cell-main">${p.year}. ${MONTH_NAMES[p.month - 1].toLowerCase()}</td>
-        <td class="num">${p.count}</td>
-        <td class="num">${formatCurrency(p.total)}</td>
-        <td>${utilityPeriodTag(p.entries)}</td>
-      </tr>`).join('')}</tbody></table>`;
+  const totals = MONTH_NAMES.map((_, i) => utilityEntries.filter((u) => u.year === utilityYear && u.month === i + 1).reduce((s, u) => s + Number(u.amount), 0));
+  const plot = document.getElementById('pd-utility-chart');
+  const accent = getComputedStyle(plot).getPropertyValue('--viz-accent').trim() || '#2563EB';
+  const context = getComputedStyle(plot).getPropertyValue('--viz-context').trim() || '#C7CDDA';
+  document.getElementById('pd-chart-title').textContent = `Havi rezsi, ${utilityYear}`;
+  document.getElementById('pd-chart-total').textContent = `Összesen ${formatCurrency(totals.reduce((a, b) => a + b, 0))} · kattints egy hónapra`;
+  VizCharts.renderColumns(plot, {
+    series: [
+      { name: 'Kiválasztott', color: accent, values: totals.map((v, i) => (i + 1 === utilityMonth ? v : 0)) },
+      { name: 'Rezsi', color: context, values: totals.map((v, i) => (i + 1 === utilityMonth ? 0 : v)) },
+    ],
+    stacked: true,
+    emptyText: `${utilityYear}-ban még nincs rögzített rezsi.`,
+    ariaLabel: `Havi rezsi, ${utilityYear}`,
+    tooltip: (i) => ({ title: `${MONTH_NAMES[i]} ${utilityYear}`, rows: [{ color: i + 1 === utilityMonth ? accent : context, label: 'Rezsi', value: formatCurrency(totals[i]) }], foot: 'Kattints a tételekhez.' }),
+    onSelect: (i) => { utilityMonth = i + 1; renderUtility(); },
+  });
+
+  const list = utilityEntries.filter((u) => u.year === utilityYear && u.month === utilityMonth);
+  const billed = list.filter((u) => !u.forwardBilled).reduce((s, u) => s + Number(u.amount), 0);
+  const total = list.reduce((s, u) => s + Number(u.amount), 0);
+  document.getElementById('pd-month-title').textContent = `${MONTH_NAMES[utilityMonth - 1]} ${utilityYear}, rezsitételek`;
+  document.getElementById('pd-month-sub').innerHTML = list.length ? `${list.length} tétel · ${utilityPeriodTag(list)}` : 'Még nincs rögzített tétel.';
+  const body = document.getElementById('utility-body');
+  body.innerHTML = list.length ? `<table>
+    <thead><tr><th>Tétel</th><th>Megjegyzés</th><th class="num">Összeg</th><th>Bérlőre terhelve</th><th>Számla</th></tr></thead>
+    <tbody>${list.map((u) => `<tr class="clickable" onclick="openUtility(${u.year}, ${u.month})">
+        <td class="cell-main">${escapeHtml(u.label)}</td>
+        <td>${escapeHtml(u.note || '–')}</td>
+        <td class="num">${u.isPending ? '<span class="status-tag warn">Kitöltendő</span>' : formatCurrency(u.amount)}</td>
+        <td>${u.forwardBilled ? '<span class="status-tag inactive">Nem, tovább számlázandó</span>' : '<span class="status-tag paid">Igen</span>'}</td>
+        <td>${(u.attachments || []).length ? u.attachments.map((a) => `<a class="link" href="document-detail.html?id=${encodeURIComponent(a.id)}" onclick="event.stopPropagation()">${escapeHtml(a.fileName)}</a>`).join('<br>') : '<span class="dim">–</span>'}</td>
+      </tr>`).join('')}
+      <tr class="pd-total-row"><td class="cell-main">Összesen</td><td></td><td class="num cell-main">${formatCurrency(total)}</td><td colspan="2" class="dim">ebből a bérlőre terhelve: ${formatCurrency(billed)}</td></tr>
+    </tbody></table>` : '<div class="panel-empty">Ebben a hónapban még nincs rezsitétel. A „Tétel hozzáadása” gombbal rögzíthetsz.</div>';
 }
+document.getElementById('pd-utility-year').addEventListener('change', (e) => { utilityYear = Number(e.target.value); utilityMonth = null; renderUtility(); });
 
 function renderTenantsTab() {
   const tenants = [...property.tenants].sort((a, b) => (b.moveInDate || '').localeCompare(a.moveInDate || ''));
@@ -468,7 +538,7 @@ async function refreshUtilityState() {
   const res = await apiFetch(`/api/properties/${propertyId}`);
   if (!res.ok) return;
   property.utilityState = (await res.json()).utilityState;
-  renderSummary();
+  renderOverview();
 }
 
 function syncItemForm() {
@@ -761,8 +831,9 @@ async function loadMoveIn() {
 function activateTab(name) {
   document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
-  document.querySelectorAll('[data-tab-action]').forEach((b) => { b.hidden = b.dataset.tabAction !== name; });
   try { localStorage.setItem('propertyDetailTab', name); } catch { /* privát mód: nem baj */ }
+  if (name === 'data') layoutMasonry();
+  if (name === 'utility') renderUtility(); // a diagram a látható szélességhez rajzolódik
   // A Befizetések fül az első megnyitáskor töltődik be.
   if (name === 'payments' && !paymentsView) {
     paymentsView = PaymentsView.mount(document.getElementById('payments-body'), { propertyId });
@@ -771,10 +842,12 @@ function activateTab(name) {
 }
 let paymentsView = null;
 document.querySelectorAll('.record-tab').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab)));
-// Új rezsi alapból a következő bizonylat rezsi-hónapjára (annak a bizonylatára kerül).
-document.getElementById('add-utility').addEventListener('click', () => {
-  window.openUtility(property.utilityPeriodYear || property.nextPeriodYear, property.utilityPeriodMonth || property.nextPeriodMonth);
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-goto]');
+  if (go) { e.preventDefault(); activateTab(go.dataset.goto); }
 });
+// Új rezsi alapból a következő bizonylat rezsi-hónapjára (annak a bizonylatára kerül).
+document.getElementById('add-utility').addEventListener('click', () => window.openUtility(utilityYear, utilityMonth));
 
 // ---------- masonry: a panelek a mindenkori legrövidebb oszlopba kerülnek ----------
 
@@ -800,6 +873,15 @@ let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layoutMasonry, 120); });
 
 // ---------- fejléc-műveletek ----------
+
+// „···” menü: Inaktiválás / Aktiválás, Ingatlan törlése.
+const moreBtn = document.getElementById('more-btn');
+const moreMenu = document.getElementById('more-menu');
+const setMenu = (open) => { moreMenu.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); };
+moreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(moreMenu.hidden); });
+document.addEventListener('click', (e) => { if (!moreMenu.hidden && !e.target.closest('.pd-more')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+moreMenu.addEventListener('click', () => setMenu(false));
 
 document.getElementById('create-invoice-btn').addEventListener('click', () => openInvoiceCreateDialog({ propertyId }));
 // Bizonylat készítése / újrapróbálás / törlés után az adatlap (bizonylatok, összegzés, rezsi-zárolás) frissül.
@@ -892,17 +974,21 @@ async function loadUtility() {
   const res = await apiFetch(`/api/properties/${propertyId}/utility-costs`);
   utilityEntries = res.ok ? await res.json() : [];
   renderUtility();
-  renderSummary();
+  renderOverview();
 }
 
 async function load() {
-  const [pRes, iRes, uRes, cRes] = await Promise.all([
+  const [pRes, iRes, uRes, cRes, payRes, oRes] = await Promise.all([
     apiFetch(`/api/properties/${propertyId}`),
     apiFetch(`/api/properties/${propertyId}/invoices`),
     apiFetch(`/api/properties/${propertyId}/utility-costs`),
     company ? null : apiFetch('/api/company'),
+    apiFetch(`/api/payments-overview?propertyId=${encodeURIComponent(propertyId)}`),
+    allOwners.length ? null : apiFetch('/api/owners'),
   ]);
   if (cRes?.ok) company = await cRes.json();
+  if (oRes?.ok) allOwners = await oRes.json();
+  paymentsData = payRes.ok ? await payRes.json() : null;
   if (pRes.status === 404) {
     document.getElementById('p-name').textContent = 'Nincs ilyen ingatlan';
     showError('Az ingatlan nem található. Lehet, hogy törölték.');
@@ -910,22 +996,30 @@ async function load() {
   }
   property = await pRes.json();
   invoices = iRes.ok ? await iRes.json() : [];
+  // A jelenlegi bérlő egyenlege a bérlők végpontjáról jön (az ingatlan adatlapja nem számolja).
+  const tenantNow = currentTenant();
+  if (tenantNow) {
+    const tRes = await apiFetch(`/api/tenants/${tenantNow.id}`);
+    if (tRes.ok) tenantNow.balance = (await tRes.json()).balance;
+  }
   utilityEntries = uRes.ok ? await uRes.json() : [];
 
   renderHeader();
   renderPanels();
   renderComputed();
   renderInvoices();
-  renderUtility();
   renderTenantsTab();
-  layoutMasonry();
 
-  let tab = 'invoices';
-  try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
-  // #fülnév a címben (pl. a dokumentum adatlapjáról visszalépve: …#documents) elsőbbséget kap.
-  const tabs = ['invoices', 'payments', 'utility', 'utilityitems', 'tenants', 'movein', 'documents'];
-  if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
-  activateTab(tabs.includes(tab) ? tab : 'invoices');
+  // Első betöltéskor a megjegyzett (vagy a címben #fülnév alakban megadott) fül nyílik; újratöltéskor a mostani marad.
+  const current = document.querySelector('.record-tab.active')?.dataset.tab;
+  let tab = current || 'overview';
+  if (!current) {
+    try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
+    const tabs = ['overview', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents'];
+    if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
+    if (!tabs.includes(tab)) tab = 'overview';
+  }
+  activateTab(tab);
   mountPropertyDocuments();
   loadMoveIn();
   loadUtilityItems();
