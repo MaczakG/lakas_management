@@ -17,8 +17,8 @@
   <main class="main">
     <div class="page-header">
       <div>
-        <h1>Adó és éves kimutatás</h1>
-        <p>Becsült SZJA (15%) tulajdonosonként, a kiállított bizonylatok és a rögzített rezsi alapján.</p>
+        <div class="title-row"><h1>Adó és éves kimutatás</h1><span class="status-tag warn">Tájékoztató jellegű</span></div>
+        <p>Becsült SZJA (15%) tulajdonosonként, a kiállított bizonylatok, a rögzített rezsi és az egyéb költségek alapján. Nem adóbevallás.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-secondary" type="button" id="xlsx-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-excel"/></svg>Excel letöltése</button>
@@ -57,7 +57,21 @@
         </table>
       </section>
 
-      <p class="report-note"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#triangle-alert"/></svg><span>Költségként minden rögzített, nem továbbszámlázott rezsitétel számít; a továbbszámlázott tétel nem vonható le. Ez becslés, nem adótanácsadás.</span></p>
+      <section class="card-table report-table">
+        <div class="report-table-head report-table-head-row">
+          <div>
+            <h2>Egyéb levonható költségek</h2>
+            <p>A tételes elszámoláshoz: biztosítási díj, szerződéssel kapcsolatos díjak, amortizáció, javítás (csak számlával igazolva), egyéb.</p>
+          </div>
+          <button class="btn btn-secondary" type="button" id="expense-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Költség rögzítése</button>
+        </div>
+        <table>
+          <thead><tr><th>Dátum</th><th>Ingatlan</th><th>Kategória</th><th>Megjegyzés</th><th class="num">Összeg</th><th></th></tr></thead>
+          <tbody id="expense-rows"><tr class="empty-row"><td colspan="6">Betöltés…</td></tr></tbody>
+        </table>
+      </section>
+
+      <p class="report-note"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#triangle-alert"/></svg><span>Tájékoztató jellegű becslés, nem adótanácsadás és nem adóbevallás. Költségként minden rögzített, nem továbbszámlázott rezsitétel és a fenti egyéb költségek számítanak; a továbbszámlázott tétel nem vonható le, a javítás csak számlával igazolva.</span></p>
     </div>
   </main>
 </div>

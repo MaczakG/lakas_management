@@ -108,7 +108,7 @@ public static class AuditLabels
     public static readonly Dictionary<string, string> Types = new()
     {
         [nameof(Property)] = "Ingatlan", [nameof(Tenant)] = "Bérlő", [nameof(Owner)] = "Tulajdonos", [nameof(PropertyOwner)] = "Tulajdonos az ingatlanon",
-        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsitétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló",
+        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsitétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló", [nameof(Expense)] = "Költség",
         [nameof(Invoice)] = "Bizonylat", [nameof(TenantPayment)] = "Befizetés", [nameof(Document)] = "Dokumentum", [nameof(DocumentType)] = "Dokumentumtípus",
         [nameof(AppSettings)] = "Beállítások", [nameof(User)] = "Felhasználó",
     };
@@ -121,7 +121,7 @@ public static class AuditLabels
         ["Note"] = "Megjegyzés", ["Label"] = "Megnevezés", ["Amount"] = "Összeg", ["IsActive"] = "Aktív", ["FullName"] = "Név", ["Role"] = "Szerepkör",
         ["EmailVerifiedAt"] = "E-mail megerősítve", ["BankAccount"] = "Bankszámlaszám", ["Share"] = "Tulajdoni hányad",
         ["PropertyId"] = "Ingatlan", ["TenantId"] = "Bérlő", ["OwnerId"] = "Tulajdonos", ["InvoiceId"] = "Bizonylat", ["DocumentTypeId"] = "Dokumentumtípus",
-        ["UtilityItemId"] = "Rezsitétel", ["UtilityCostEntryId"] = "Havi rezsi", ["CancelsInvoiceId"] = "Sztornózott bizonylat", ["CancelledByUserId"] = "Sztornózta",
+        ["Category"] = "Kategória", ["InvoiceBacked"] = "Számlával igazolt", ["UtilityItemId"] = "Rezsitétel", ["UtilityCostEntryId"] = "Havi rezsi", ["CancelsInvoiceId"] = "Sztornózott bizonylat", ["CancelledByUserId"] = "Sztornózta",
         // ingatlan
         ["RentAmount"] = "Bérleti díj", ["InvoicePrefix"] = "Bizonylat előtag", ["BillingDayOfMonth"] = "Kiállítás napja", ["BillingHour"] = "Kiküldés órája",
         ["BillingMinute"] = "Kiküldés perce", ["PropertyType"] = "Típus", ["PostalCode"] = "Irányítószám", ["City"] = "Település", ["Street"] = "Utca, házszám",

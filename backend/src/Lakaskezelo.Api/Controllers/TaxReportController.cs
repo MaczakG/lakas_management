@@ -17,7 +17,8 @@ public class TaxReportController(LakaskezeloDbContext db, ICompanyContext compan
     public record OwnerOption(Guid Id, string Name);
 
     public record TaxReportDto(int Year, List<int> Years, List<OwnerOption> Owners, Guid? OwnerId, bool IsBusiness,
-        TaxEstimate.Result? Tax, List<TaxReport.PropertyRow> Properties);
+        TaxEstimate.Result? Tax, List<TaxReport.PropertyRow> Properties, decimal UtilityCosts = 0, decimal OtherCosts = 0,
+        List<string>? ExpenseCategories = null);
 
     [HttpGet]
     public async Task<ActionResult<TaxReportDto>> Get([FromQuery] int? year, [FromQuery] Guid? ownerId, CancellationToken ct)
@@ -31,7 +32,7 @@ public class TaxReportController(LakaskezeloDbContext db, ICompanyContext compan
         var isBusiness = await IsBusinessAsync(ct);
         var report = isBusiness ? null : await TaxReport.BuildAsync(db, y, ownerId, ct);
         return Ok(new TaxReportDto(y, [.. years.Distinct().OrderByDescending(v => v)], owners, ownerId, isBusiness,
-            report?.Tax, report?.Properties ?? []));
+            report?.Tax, report?.Properties ?? [], report?.UtilityCosts ?? 0, report?.OtherCosts ?? 0, [.. Domain.Entities.Expense.Categories]));
     }
 
     [HttpGet("xlsx")]

@@ -40,7 +40,8 @@ requireAuth();
     ]);
     tile($('tax-itemized'), 'Tételes költségelszámolással', t.itemizedTax, diff > 0 && t.itemizedTax < t.flatTax, diff, [
       ['Bevétel', huf(t.income)],
-      ['Elszámolható költségek', signed(-t.costs)],
+      ['Rezsi költségek', signed(-d.utilityCosts)],
+      ['Egyéb költségek', signed(-d.otherCosts)],
       ['Jövedelem', t.itemizedProfit < 0 ? `${signed(t.itemizedProfit)} (veszteség)` : huf(t.itemizedProfit)],
     ]);
     $('tax-withheld').hidden = !(t.withheld > 0);
@@ -64,6 +65,91 @@ requireAuth();
       + `<tr class="total"><td>Összesen</td><td></td><td class="num">${huf(sum('income'))}</td><td class="num">${huf(sum('costs'))}</td><td class="num">${huf(sum('withheld'))}</td></tr>`;
   }
 
+  // ---------- egyéb levonható költségek ----------
+  let properties = null;
+  const isoDate = (iso) => { const [y, m, d] = iso.split('-'); return `${y}. ${m}. ${d}.`; };
+  async function loadExpenses() {
+    if (!data || data.isBusiness) return;
+    const p = new URLSearchParams({ year: data.year });
+    if (data.ownerId) p.set('ownerId', data.ownerId);
+    const res = await apiFetch(`/api/expenses?${p}`);
+    const list = res.ok ? await res.json() : [];
+    $('expense-rows').innerHTML = list.length ? list.map((e) => `<tr${e.deductible ? '' : ' class="is-excluded" title="Javítás számla nélkül: nem számít bele"'}>
+        <td class="nowrap">${isoDate(e.date)}</td>
+        <td>${escapeHtml(e.propertyName)}</td>
+        <td>${escapeHtml(e.category)}${e.category === 'Javítás' ? (e.invoiceBacked ? ' <span class="status-tag paid">számlával</span>' : ' <span class="status-tag inactive">számla nélkül, nem számít</span>') : ''}</td>
+        <td>${escapeHtml(e.note || '')}</td>
+        <td class="num">${huf(e.amount)}</td>
+        <td class="num"><button class="icon-btn" type="button" title="Törlés" aria-label="Költség törlése" data-del-expense="${escapeHtml(e.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button></td>
+      </tr>`).join('') : `<tr class="empty-row"><td colspan="6">${data.year}-ban még nincs rögzített egyéb költség.</td></tr>`;
+  }
+
+  async function openExpense() {
+    properties ??= (await (await apiFetch('/api/properties')).json()).filter((p) => p.isActive);
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    const today = new Date();
+    overlay.innerHTML = `
+      <form class="modal" novalidate>
+        <div class="modal-head"><div><h2>Költség rögzítése</h2><p>A tételes költségelszámolásban számít (tájékoztató becslés).</p></div>
+          <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
+        <div class="modal-body">
+          <div class="form-error" data-err></div>
+          <div class="field"><label for="ex-property">Ingatlan</label><select id="ex-property">${properties.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label for="ex-category">Kategória</label><select id="ex-category">${data.expenseCategories.map((c) => `<option>${escapeHtml(c)}</option>`).join('')}</select></div>
+          <div class="expense-form-row">
+            <div class="field"><label for="ex-date">Dátum</label><input id="ex-date" type="text" inputmode="numeric" autocomplete="off" value="${today.getFullYear()}. ${String(today.getMonth() + 1).padStart(2, '0')}. ${String(today.getDate()).padStart(2, '0')}."></div>
+            <div class="field"><label for="ex-amount">Összeg (Ft)</label><input id="ex-amount" type="text" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="ex-note">Megjegyzés</label><input id="ex-note" type="text" maxlength="500" placeholder="pl. biztosító, számlaszám, mi készült"></div>
+          <label class="checkbox-row" id="ex-backed-row" hidden><input type="checkbox" id="ex-backed">Számlával igazolt <span class="dim">(javítás csak így számít költségnek)</span></label>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" type="button" data-x>Mégse</button><button class="btn btn-primary" type="submit">Rögzítés</button></div>
+      </form>`;
+    document.body.appendChild(overlay);
+    const $o = (sel) => overlay.querySelector(sel);
+    const sync = () => { $o('#ex-backed-row').hidden = $o('#ex-category').value !== 'Javítás'; };
+    $o('#ex-category').addEventListener('change', sync);
+    sync();
+    requestAnimationFrame(() => overlay.classList.add('open'));
+    const close = () => { overlay.classList.remove('open'); setTimeout(() => overlay.remove(), 200); };
+    overlay.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', close));
+    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+    overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    $o('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fail = (m) => { $o('[data-err]').textContent = m; $o('[data-err]').classList.add('show'); };
+      const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?$/.exec($o('#ex-date').value.trim());
+      if (!m) { fail('A dátumot ÉÉÉÉ. HH. NN. alakban add meg.'); return; }
+      const amount = Number($o('#ex-amount').value.replace(/[\s\u00A0]/g, '').replace(',', '.'));
+      if (!Number.isFinite(amount) || amount <= 0) { fail('Adj meg nullánál nagyobb összeget.'); return; }
+      const res = await apiFetch('/api/expenses', {
+        method: 'POST',
+        body: JSON.stringify({
+          propertyId: $o('#ex-property').value,
+          date: `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`,
+          category: $o('#ex-category').value,
+          amount,
+          note: $o('#ex-note').value.trim() || null,
+          invoiceBacked: $o('#ex-category').value === 'Javítás' && $o('#ex-backed').checked,
+        }),
+      });
+      if (!res.ok) { fail(errorMessage(res, await readJson(res), 'Nem sikerült rögzíteni.')); return; }
+      close();
+      await load();
+    });
+  }
+
+  $('expense-add').addEventListener('click', openExpense);
+  $('expense-rows').addEventListener('click', async (e) => {
+    const id = e.target.closest('[data-del-expense]')?.dataset.delExpense;
+    if (!id) return;
+    if (!(await uiConfirm('Biztosan törlöd ezt a költséget?', { title: 'Költség törlése', confirmText: 'Törlés', danger: true }))) return;
+    const res = await apiFetch(`/api/expenses/${id}`, { method: 'DELETE' });
+    if (!res.ok && res.status !== 204) { await uiAlert(errorMessage(res, await readJson(res), 'Nem sikerült törölni.'), { title: 'Törlés sikertelen' }); return; }
+    await load();
+  });
+
   async function load(q = query()) {
     $('report').classList.add('loading');
     try {
@@ -76,6 +162,7 @@ requireAuth();
         + `<option value="${ALL}"${data.ownerId ? '' : ' selected'}>Minden ingatlan (hányad nélkül)</option>`;
       $('page-error').classList.remove('show');
       render();
+      loadExpenses();
     } catch (e) {
       $('page-error').textContent = e.message;
       $('page-error').classList.add('show');

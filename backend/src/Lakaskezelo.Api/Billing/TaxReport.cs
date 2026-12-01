@@ -8,14 +8,17 @@ namespace Lakaskezelo.Api.Billing;
 // tulajdonos nélkül — az összes ingatlanra, egy évre. A számítás a TaxEstimate-é; itt csak az adatok gyűjtése:
 //  - Bevétel: az érvényes (nem sikertelen, nem sztornózott, nem sztornó) bizonylatok összege a bizonylat időszakának
 //    hónapjában, a bérlő által levont SZJA-val együtt (a bizonylat végösszege abból már levonta).
-//  - Költség: a nem „tovább számlázandó”, összeggel rendelkező rezsitételek; a folyó évben csak az aktuális hónapig
-//    (az előre kitöltött jövőbeli hónapok még nem tényadatok).
+//  - Költség: a nem „tovább számlázandó”, összeggel rendelkező rezsitételek (a folyó évben csak az aktuális hónapig: az
+//    előre kitöltött jövőbeli hónapok még nem tényadatok), és az egyéb levonható költségek (Expense; a javítás csak
+//    számlával igazolva).
 //  - Hányad: a PropertyOwner.Share tört (pl. „1/2”); üresen egyenlő arány (1/n) — ugyanígy, mint a bizonylaton.
 public static class TaxReport
 {
     public record PropertyRow(Guid PropertyId, string Name, string ShareLabel, decimal Share, decimal Income, decimal Costs, decimal Withheld);
 
-    public record Report(int Year, Guid? OwnerId, string? OwnerName, TaxEstimate.Result Tax, List<PropertyRow> Properties);
+    // UtilityCosts / OtherCosts: a tételes költség két része (rezsi, egyéb levonható költség), a hányaddal arányosan.
+    public record Report(int Year, Guid? OwnerId, string? OwnerName, TaxEstimate.Result Tax, List<PropertyRow> Properties,
+        decimal UtilityCosts = 0, decimal OtherCosts = 0);
 
     public static async Task<Report> BuildAsync(LakaskezeloDbContext db, int year, Guid? ownerId, CancellationToken ct)
     {
@@ -60,6 +63,15 @@ public static class TaxReport
             .Select(g => new { g.Key.PropertyId, g.Key.Month, Sum = g.Sum(u => u.Amount) })
             .ToListAsync(ct);
 
+        var expenses = (await db.Expenses
+                .Where(e => ids.Contains(e.PropertyId) && e.Date.Year == year)
+                .Select(e => new { e.PropertyId, e.Date, e.Amount, e.Category, e.InvoiceBacked })
+                .ToListAsync(ct))
+            .Where(e => e.Category != Domain.Entities.Expense.Repair || e.InvoiceBacked)
+            .GroupBy(e => new { e.PropertyId, e.Date.Month })
+            .Select(g => (g.Key.PropertyId, g.Key.Month, Sum: g.Sum(e => e.Amount)))
+            .ToList();
+
         decimal Scaled(Guid propertyId, decimal amount) => Math.Round(amount * shares[propertyId].Value, 2, MidpointRounding.AwayFromZero);
         Dictionary<int, decimal> ByMonth(IEnumerable<(Guid PropertyId, int Month, decimal Sum)> rows) =>
             rows.GroupBy(r => r.Month).ToDictionary(g => g.Key, g => g.Sum(r => Scaled(r.PropertyId, r.Sum)));
@@ -68,7 +80,8 @@ public static class TaxReport
         // A bevétel a bizonylat végösszege + a bérlő által levont SZJA.
         var incomeRows = invoices.Select(i => (i.PropertyId, i.Month, i.Sum))
             .Concat(withheldRows).ToList();
-        var costRows = costs.Select(c => (c.PropertyId, c.Month, c.Sum)).ToList();
+        var utilityCostRows = costs.Select(c => (c.PropertyId, c.Month, c.Sum)).ToList();
+        var costRows = utilityCostRows.Concat(expenses).ToList();
 
         var tax = TaxEstimate.Calculate(ByMonth(incomeRows), ByMonth(costRows), ByMonth(withheldRows));
 
@@ -81,7 +94,8 @@ public static class TaxReport
             .Where(r => ownerId != null || r.Income != 0 || r.Costs != 0)
             .OrderBy(r => r.Name)
             .ToList();
-        return new Report(year, ownerId, ownerName, tax, rows);
+        return new Report(year, ownerId, ownerName, tax, rows,
+            utilityCostRows.Sum(r => Scaled(r.PropertyId, r.Sum)), expenses.Sum(r => Scaled(r.PropertyId, r.Sum)));
     }
 
     // „1/2”, „1 / 3”, „0,5” → 0,5; értelmetlen vagy üres → null.
