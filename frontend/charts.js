@@ -1,4 +1,4 @@
-// Közös, függőség nélküli SVG-diagramok (Vezérlőpult, Rezsi felvétel) — a CSP csak saját szkriptet enged,
+// Közös, függőség nélküli SVG-diagramok (Vezérlőpult, ingatlan adatlap) — a CSP csak saját szkriptet enged,
 // build lépés nincs. Szabályok: egy y-tengely; vékony oszlopok (max. 24 px) lekerekített véggel, alul
 // szögletesen; 2 px rés az egymás melletti / egymásra rakott elemek közt; minden érték elérhető a buborékban,
 // a feliratban vagy a táblázatban is. A színek a legközelebbi .viz-root CSS-változóiból jönnek (charts.css).

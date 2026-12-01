@@ -1,0 +1,92 @@
+/* Befizetések nézet (payments-view.js): a Befizetések oldalon és az ingatlan adatlapjának Befizetések fülén. */
+.record-tab-pane > .pv{padding:16px;}
+.pv-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:6px;}
+.pv-toolbar .field{width:260px;max-width:100%;}
+.pv-toolbar .pv-year{width:120px;}
+.pv-toggle{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;margin-bottom:16px;border:1px solid var(--line-strong);
+  border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;}
+.pv-toggle input{accent-color:var(--accent);width:15px;height:15px;}
+
+.pv-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px;}
+.pv-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
+.pv-kpi span{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.pv-kpi b{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
+.pv-kpi.is-due b{color:var(--coral);}
+
+/* Rács (minden ingatlan) */
+.pv-grid-card{overflow:hidden;margin-bottom:16px;}
+.pv-scroll{overflow-x:auto;}
+.pv-table{min-width:980px;table-layout:fixed;}
+.pv-table thead th{white-space:nowrap;}
+.pv-table th.pv-m{text-align:center;width:62px;padding-left:2px;padding-right:2px;}
+.pv-table .pv-name-col{width:210px;}
+.pv-table th.num{width:110px;}
+.pv-table thead th + th,.pv-table tbody td + td{border-left:0;}
+.pv-table td.pv-td{padding:6px 3px;text-align:center;}
+.pv-table td.pv-name-col .link{font-weight:600;}
+.pv-arrears{font-weight:600;color:var(--ink);white-space:nowrap;}
+.pv-arrears.is-due{color:var(--coral);}
+
+.pv-cell,.pv-chip{display:flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid transparent;font:inherit;font-weight:600;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pv-cell{width:100%;height:30px;padding:0 2px;font-size:11.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;}
+.pv-cell:disabled{cursor:default;}
+.pv-chip{display:inline-flex;min-width:34px;height:20px;padding:0 6px;border-radius:5px;font-size:11px;}
+.pv-cell.paid,.pv-chip.paid{background:#E6F6EC;color:#15803D;}
+.pv-cell.open,.pv-chip.open{background:var(--violet-bg);color:var(--violet);}
+.pv-cell.partial,.pv-chip.partial{background:#FFF4D6;color:#8A5A00;}
+.pv-cell.overdue,.pv-chip.overdue{background:#FDECEC;color:var(--coral);border-color:#F5B5AE;}
+.pv-cell.vacant,.pv-chip.vacant{background:var(--surface-sunken);color:var(--muted);}
+.pv-cell.none{background:var(--surface);border-color:var(--line);}
+.pv-cell:not(:disabled):hover{border-color:var(--line-strong);}
+.pv-cell.selected,.pv-tile.selected{box-shadow:0 0 0 2px #2563EB;border-color:#2563EB;}
+.pv-legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:500;}
+.pv-legend > span{display:inline-flex;align-items:center;gap:6px;}
+
+/* Csempék (egy ingatlan) */
+.pv-tiles-card{margin-bottom:16px;}
+.pv-tiles-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.pv-tiles-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
+.pv-tiles-head p{font-size:12.5px;color:var(--muted);font-weight:500;}
+.pv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;}
+.pv-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+  font:inherit;cursor:pointer;color:var(--ink);}
+.pv-tile:disabled{cursor:default;}
+.pv-tile .pv-tile-m{font-size:11.5px;color:var(--muted);font-weight:500;}
+.pv-tile b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.pv-tile .pv-tile-s{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;}
+.pv-tile.paid .pv-tile-s{background:#E6F6EC;color:#15803D;}
+.pv-tile.open .pv-tile-s{background:var(--violet-bg);color:var(--violet);}
+.pv-tile.partial .pv-tile-s{background:#FFF4D6;color:#8A5A00;}
+.pv-tile.overdue .pv-tile-s{background:#FDECEC;color:var(--coral);}
+.pv-tile.vacant .pv-tile-s,.pv-tile.none .pv-tile-s{background:var(--surface-sunken);color:var(--muted);}
+
+/* Részletek */
+.pv-detail{margin-bottom:16px;}
+.pv-detail-card{max-width:620px;}
+.pv-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.pv-detail-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
+.pv-detail-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
+.pv-dl{margin:0 0 14px;display:grid;font-size:13px;}
+.pv-dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);}
+.pv-dl dt{color:var(--ink-soft);font-weight:500;}
+.pv-dl dd{margin:0;font-weight:600;color:var(--ink);}
+.pv-dl .dim{font-weight:500;}
+.pv-detail-actions{display:flex;flex-wrap:wrap;gap:8px;}
+
+/* Lista */
+.pv-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.pv-list-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
+.pv-list-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
+.pv-inv{display:inline-block;padding:1px 7px;border-radius:5px;background:#E6F6EC;color:#15803D;font-size:11.5px;font-weight:600;}
+.pv-inv:hover{text-decoration:underline;}
+.icon-btn.danger-ghost{color:var(--muted);}
+.icon-btn.danger-ghost:hover{color:var(--coral);border-color:var(--coral-border);}
+.pv-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+@media (max-width: 720px){
+  .pv-kpis{grid-template-columns:minmax(0,1fr);}
+  .pv-toolbar .field,.pv-toolbar .pv-year{width:100%;}
+  .pv-list{overflow-x:auto;}
+  .pv-dl div{grid-template-columns:120px 1fr;}
+}

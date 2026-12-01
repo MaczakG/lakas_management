@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="detail.css">
 <link rel="stylesheet" href="documents.css">
 <link rel="stylesheet" href="charts.css">
+<link rel="stylesheet" href="payments.css">
+<link rel="stylesheet" href="property-detail.css">
 </head>
 <body>
 
@@ -20,10 +22,9 @@
   <script src="utility-modal.js"></script>
 
   <main class="main">
-    <!-- Minden ingatlannak saját adatlapja van, a Yardly jármű-adatlapjának mintájára: fent a helyben
-         szerkeszthető adatai panelekben, alatta minden, ami hozzá tartozik (bizonylatok, rezsi, bérlők)
-         egy füles listában. -->
-    <div class="detail-page">
+    <!-- Ingatlan adatlap a 2026.11.22-i minta szerint: fent a fejléc és a figyelmeztetés, alatta fülek. Az Adatok és a
+         Szerződés panel értékei helyben szerkeszthetők (a tábla Mentés gombjával). -->
+    <div class="detail-page pd">
       <div class="detail-head">
         <div class="detail-head-text">
           <ol class="crumbs">
@@ -35,121 +36,167 @@
             <span id="p-status"></span>
           </div>
           <p class="detail-sub" id="p-sub"></p>
-          <p class="detail-hint">Kattints egy adatra, és írd át, majd nyomd meg a tábla jobb felső sarkában megjelenő Mentés gombot.</p>
         </div>
         <div class="detail-actions">
+          <a class="btn btn-secondary btn-sm" id="utility-link" href="utility-entry.html">Rezsi rögzítése</a>
           <button class="btn btn-primary btn-sm" type="button" id="create-invoice-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-plus"/></svg>Bizonylat készítése</button>
-          <button class="btn btn-secondary btn-sm" type="button" id="toggle-active-btn"></button>
-          <button class="btn btn-danger btn-sm" type="button" id="delete-btn">Ingatlan törlése</button>
+          <div class="pd-more">
+            <button class="btn btn-secondary btn-sm pd-more-btn" type="button" id="more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="További műveletek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#ellipsis"/></svg></button>
+            <div class="pd-menu" id="more-menu" role="menu" hidden>
+              <button type="button" role="menuitem" id="toggle-active-btn"></button>
+              <button type="button" role="menuitem" class="danger" id="delete-btn">Ingatlan törlése</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="form-error" id="load-error"></div>
+      <div class="pd-alert" id="pd-alert" hidden></div>
 
-      <!-- Idei számok: a rezsi megoszlása, a bevétel és a kiadások -->
-      <section class="stat-tiles has-chart viz-root" id="year-tiles"></section>
+      <nav class="pd-tabs" role="tablist">
+        <button class="record-tab" type="button" role="tab" data-tab="overview">Áttekintés</button>
+        <button class="record-tab" type="button" role="tab" data-tab="utility">Rezsi <span class="panel-count" id="count-utility"></span></button>
+        <button class="record-tab" type="button" role="tab" data-tab="invoices">Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
+        <button class="record-tab" type="button" role="tab" data-tab="payments">Befizetések</button>
+        <button class="record-tab" type="button" role="tab" data-tab="tenant">Bérlő és szerződés</button>
+        <button class="record-tab" type="button" role="tab" data-tab="owners">Tulajdonosok <span class="panel-count" id="count-owners"></span></button>
+        <button class="record-tab" type="button" role="tab" data-tab="data">Adatok</button>
+        <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
+      </nav>
 
-      <div class="masonry" id="masonry">
-        <section class="panel">
-          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#house"/></svg>Alapadatok</h2></div>
-          <dl class="panel-body props" id="props-basic"></dl>
-        </section>
-        <section class="panel">
-          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#receipt"/></svg>Bérlés és bizonylatok</h2></div>
-          <dl class="panel-body props" id="props-billing"></dl>
-        </section>
-        <section class="panel">
-          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#chart-column"/></svg>Összegzés</h2></div>
-          <dl class="panel-body props" id="summary"></dl>
-        </section>
-        <section class="panel">
-          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#zap"/></svg>Műszaki adatok és mérőórák</h2></div>
-          <dl class="panel-body props" id="props-tech"></dl>
-        </section>
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#key-round"/></svg>Tulajdonosok <span class="panel-count" id="count-owners"></span></h2>
-            <button class="btn btn-secondary" type="button" id="edit-owners-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#pen-line"/></svg>Szerkesztés</button>
+      <!-- Áttekintés -->
+      <div class="record-tab-pane" data-pane="overview" role="tabpanel" hidden>
+        <div class="pd-kpis" id="pd-kpis"></div>
+        <div class="pd-two">
+          <section class="card pd-card"><div class="pd-card-head"><h2>Következő bizonylat</h2><span class="status-tag warn">Tervezet</span></div><dl class="pd-dl" id="pd-next"></dl></section>
+          <section class="card pd-card"><div class="pd-card-head"><h2>Legutóbbi események</h2></div><div id="pd-events"></div></section>
+        </div>
+      </div>
+
+      <!-- Rezsi -->
+      <div class="record-tab-pane" data-pane="utility" role="tabpanel" hidden>
+        <section class="card pd-card viz-root">
+          <div class="pd-card-head">
+            <h2 id="pd-chart-title">Havi rezsi</h2>
+            <div class="pd-card-tools"><span class="pd-chart-total" id="pd-chart-total"></span><select id="pd-utility-year" aria-label="Év"></select></div>
           </div>
-          <div class="panel-body owner-list" id="owners-body"></div>
+          <div class="viz-plot" id="pd-utility-chart"></div>
         </section>
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#users"/></svg>Jelenlegi bérlő</h2>
-            <a class="btn btn-secondary" href="tenants.html">Bérlők</a>
+        <section class="card-table pd-section">
+          <div class="pd-table-head">
+            <div><h2 id="pd-month-title">Rezsitételek</h2><p id="pd-month-sub"></p></div>
+            <button class="btn btn-primary" type="button" id="add-utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Tétel hozzáadása</button>
           </div>
-          <dl class="panel-body props" id="tenant-body"></dl>
+          <div id="utility-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
-        <section class="panel">
-          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#file-text"/></svg>Megjegyzés</h2></div>
-          <dl class="panel-body props" id="props-notes"></dl>
+        <!-- Rezsitételek: a havi rezsi, amelyből a hónapok rezsije készül -->
+        <section class="card-table pd-section">
+          <div class="pd-table-head">
+            <div><h2>Havonta ismétlődő rezsitételek <span class="panel-count" id="count-utilityitems"></span></h2>
+              <p>Ezekből készül el a hónapok rezsije: a fix tétel a megadott összeggel, a nem fix kitöltendőként.</p></div>
+            <button class="btn btn-secondary" type="button" id="add-utility-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új rezsitétel</button>
+          </div>
+          <div id="utilityitems-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
       </div>
 
-      <section class="record-tabs">
-        <div class="record-tabbar">
-          <div class="record-tablist" role="tablist">
-            <button class="record-tab" type="button" role="tab" data-tab="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#receipt"/></svg>Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
-            <button class="record-tab" type="button" role="tab" data-tab="utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#zap"/></svg>Rezsi <span class="panel-count" id="count-utility"></span></button>
-            <button class="record-tab" type="button" role="tab" data-tab="utilityitems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#list-checks"/></svg>Rezsitételek <span class="panel-count" id="count-utilityitems"></span></button>
-            <button class="record-tab" type="button" role="tab" data-tab="tenants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#users"/></svg>Bérlők <span class="panel-count" id="count-tenants"></span></button>
-            <button class="record-tab" type="button" role="tab" data-tab="movein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#mail"/></svg>Beköltözés</button>
-            <button class="record-tab" type="button" role="tab" data-tab="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#paperclip"/></svg>Dokumentumok <span class="panel-count" id="count-documents"></span></button>
-          </div>
-          <div class="record-tab-actions">
-            <button class="btn btn-secondary" type="button" id="add-utility-item" data-tab-action="utilityitems" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#plus"/></svg>Új rezsitétel</button>
-            <button class="btn btn-secondary" type="button" id="add-utility" data-tab-action="utility" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#plus"/></svg>Rezsi a következő bizonylathoz</button>
-            <div data-tab-action="movein" hidden><div class="panel-save" id="mi-save" hidden><button class="btn btn-secondary" type="button" id="mi-cancel-btn">Mégse</button><button class="btn btn-primary" type="button" id="mi-save-btn">Mentés</button></div></div>
-            <button class="btn btn-secondary" type="button" id="upload-doc" data-tab-action="documents" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="assets/icons/icons.svg#upload"/></svg>Feltöltés</button>
-          </div>
+      <!-- Bizonylatok -->
+      <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden>
+        <div class="card-table"><div id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
+      </div>
+
+      <!-- Befizetések -->
+      <div class="record-tab-pane" data-pane="payments" role="tabpanel" hidden><div id="payments-body"></div></div>
+
+      <!-- Bérlő és szerződés -->
+      <div class="record-tab-pane" data-pane="tenant" role="tabpanel" hidden>
+        <div class="pd-two">
+          <section class="card pd-card" id="tenant-card"></section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#receipt"/></svg>Szerződés és bizonylat</h2></div>
+            <dl class="panel-body props" id="props-billing"></dl>
+          </section>
         </div>
-        <div class="record-tab-body">
-          <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden><div class="panel-table" id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
-          <div class="record-tab-pane" data-pane="utility" role="tabpanel" hidden><div class="panel-table" id="utility-body"><div class="panel-empty">Betöltés…</div></div></div>
-          <!-- Rezsitételek: a havonta ismétlődő rezsi. Ezekből készül el a hónap rezsije a bizonylat előtt. -->
-          <div class="record-tab-pane" data-pane="utilityitems" role="tabpanel" hidden>
-            <p class="tab-note">A havonta ismétlődő rezsi. Ezekből készül el a hónapok rezsije: a fix tétel a megadott összeggel, a nem fix kitöltendőként. Az aktuális és a következő év hónapjaiba magától bekerülnek.</p>
-            <div class="panel-table" id="utilityitems-body"><div class="panel-empty">Betöltés…</div></div>
+        <section class="card pd-section pd-movein">
+          <div class="pd-card-head">
+            <h2>Beköltözési tudnivalók</h2>
+            <div class="panel-save" id="mi-save" hidden><button class="btn btn-secondary" type="button" id="mi-cancel-btn">Mégse</button><button class="btn btn-primary" type="button" id="mi-save-btn">Mentés</button></div>
           </div>
-          <div class="record-tab-pane" data-pane="tenants" role="tabpanel" hidden><div class="panel-table" id="tenants-body"><div class="panel-empty">Betöltés…</div></div></div>
-          <!-- Beköltözési tudnivalók: sorok (megnevezés, megjegyzés), egy gombbal kiküldhetők a bérlőnek; a bepipált sorok
-               az átadás-átvételi jegyzőkönyvre is rákerülnek. -->
-          <div class="record-tab-pane" data-pane="movein" role="tabpanel" hidden>
-            <div class="movein">
-              <div class="movein-main">
-                <span class="movein-label">Beköltözési tudnivalók</span>
-                <div class="movein-table">
-                  <table>
-                    <thead><tr><th class="mi-check-col" title="Kerüljön a bérlőnek küldött e-mailbe">E-mail</th><th class="mi-check-col" title="Kerüljön az átadás-átvételi jegyzőkönyvre">Jegyzőkönyv</th><th>Megnevezés</th><th>Megjegyzés</th><th class="mi-del-col" aria-label="Törlés"></th></tr></thead>
-                    <tbody id="mi-rows"></tbody>
-                  </table>
-                </div>
-                <div class="movein-foot">
-                  <button class="btn btn-secondary btn-sm" type="button" id="mi-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új sor</button>
-                  <label class="checkbox-row"><input type="checkbox" id="mi-sendable">A bérlőnek kiküldhető</label>
-                  <span class="movein-state" id="mi-state" role="status"></span>
-                </div>
-                <p class="movein-hint">Pl. kapukód, wifi név és jelszó, mérőórák helye, kulcsok. Az „E-mail” oszlopban bepipált sorok mennek ki a bérlőnek, a „Jegyzőkönyv” oszlopban bepipáltak kerülnek az átadás-átvételi jegyzőkönyvre; egy sor lehet mindkettőben, vagy egyikben sem (belső feljegyzés). Ha a „kiküldhető” pipát kiveszed, semmi sem küldhető ki.</p>
+          <div class="movein">
+            <div class="movein-main">
+              <div class="movein-table">
+                <table>
+                  <thead><tr><th class="mi-check-col" title="Kerüljön a bérlőnek küldött e-mailbe">E-mail</th><th class="mi-check-col" title="Kerüljön az átadás-átvételi jegyzőkönyvre">Jegyzőkönyv</th><th>Megnevezés</th><th>Megjegyzés</th><th class="mi-del-col" aria-label="Törlés"></th></tr></thead>
+                  <tbody id="mi-rows"></tbody>
+                </table>
               </div>
-              <div class="movein-side">
-                <h3>Kiküldés e-mailben</h3>
-                <div class="field" id="mi-recipient-field">
-                  <label for="mi-recipient">Címzett</label>
-                  <select id="mi-recipient"></select>
-                </div>
-                <p class="movein-recipient" id="mi-recipient-info"></p>
-                <button class="btn btn-primary" type="button" id="mi-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#send"/></svg>Kiküldés a bérlőnek</button>
-                <p class="movein-hint" id="mi-send-hint"></p>
-                <h3 class="movein-side-gap">Átadás-átvételi jegyzőkönyv</h3>
-                <p class="movein-hint">A „Jegyzőkönyv” oszlopban bepipált sorokból PDF készül a címzett bérlőre, a dokumentumok közé.</p>
-                <button class="btn btn-secondary" type="button" id="mi-protocol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#clipboard-list"/></svg>Jegyzőkönyv készítése</button>
-                <p class="movein-hint" id="mi-protocol-hint"></p>
+              <div class="movein-foot">
+                <button class="btn btn-secondary btn-sm" type="button" id="mi-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új sor</button>
+                <label class="checkbox-row"><input type="checkbox" id="mi-sendable">A bérlőnek kiküldhető</label>
+                <span class="movein-state" id="mi-state" role="status"></span>
               </div>
+              <p class="movein-hint">Pl. kapukód, wifi név és jelszó, mérőórák helye, kulcsok. Az „E-mail” oszlopban bepipált sorok mennek ki a bérlőnek, a „Jegyzőkönyv” oszlopban bepipáltak kerülnek az átadás-átvételi jegyzőkönyvre; egy sor lehet mindkettőben, vagy egyikben sem (belső feljegyzés). Ha a „kiküldhető” pipát kiveszed, semmi sem küldhető ki.</p>
+            </div>
+            <div class="movein-side">
+              <h3>Kiküldés e-mailben</h3>
+              <div class="field" id="mi-recipient-field">
+                <label for="mi-recipient">Címzett</label>
+                <select id="mi-recipient"></select>
+              </div>
+              <p class="movein-recipient" id="mi-recipient-info"></p>
+              <button class="btn btn-primary" type="button" id="mi-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#send"/></svg>Kiküldés a bérlőnek</button>
+              <p class="movein-hint" id="mi-send-hint"></p>
+              <h3 class="movein-side-gap">Átadás-átvételi jegyzőkönyv</h3>
+              <p class="movein-hint">A „Jegyzőkönyv” oszlopban bepipált sorokból PDF készül a címzett bérlőre, a dokumentumok közé.</p>
+              <button class="btn btn-secondary" type="button" id="mi-protocol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#clipboard-list"/></svg>Jegyzőkönyv készítése</button>
+              <p class="movein-hint" id="mi-protocol-hint"></p>
             </div>
           </div>
-          <div class="record-tab-pane" data-pane="documents" role="tabpanel" hidden><div id="documents-body"></div></div>
+        </section>
+        <section class="card-table pd-section">
+          <div class="pd-table-head"><div><h2>Bérlők <span class="panel-count" id="count-tenants"></span></h2><p>Az ingatlan összes bérlője, a jelenlegi és a korábbiak.</p></div></div>
+          <div id="tenants-body"><div class="panel-empty">Betöltés…</div></div>
+        </section>
+      </div>
+
+      <!-- Tulajdonosok -->
+      <div class="record-tab-pane" data-pane="owners" role="tabpanel" hidden>
+        <section class="card-table">
+          <div class="pd-table-head">
+            <div><h2>Tulajdonosok</h2><p>A tulajdonosok adatai a Tulajdonosok menüpontban szerkeszthetők; itt a hányad módosítható.</p></div>
+            <button class="btn btn-secondary" type="button" id="edit-owners-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg>Szerkesztés</button>
+          </div>
+          <div id="owners-body"></div>
+        </section>
+      </div>
+
+      <!-- Adatok -->
+      <div class="record-tab-pane" data-pane="data" role="tabpanel" hidden>
+        <p class="detail-hint">Kattints egy adatra, és írd át, majd nyomd meg a tábla jobb felső sarkában megjelenő Mentés gombot.</p>
+        <div class="masonry" id="masonry">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#house"/></svg>Alapadatok</h2></div>
+            <dl class="panel-body props" id="props-basic"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#zap"/></svg>Műszaki adatok és mérőórák</h2></div>
+            <dl class="panel-body props" id="props-tech"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-text"/></svg>Megjegyzés</h2></div>
+            <dl class="panel-body props" id="props-notes"></dl>
+          </section>
         </div>
-      </section>
+      </div>
+
+      <!-- Dokumentumok -->
+      <div class="record-tab-pane" data-pane="documents" role="tabpanel" hidden>
+        <section class="card-table">
+          <div class="pd-table-head"><div><h2>Dokumentumok</h2><p>Szerződések, számlák, jegyzőkönyvek és egyéb fájlok az ingatlanhoz.</p></div>
+            <button class="btn btn-secondary" type="button" id="upload-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#upload"/></svg>Feltöltés</button></div>
+          <div id="documents-body"></div>
+        </section>
+      </div>
     </div>
   </main>
 </div>
@@ -198,6 +245,7 @@
 
 <script src="charts.js"></script>
 <script src="documents.js"></script>
+<script src="payments-view.js"></script>
 <script src="property-detail.js"></script>
 </body>
 </html>

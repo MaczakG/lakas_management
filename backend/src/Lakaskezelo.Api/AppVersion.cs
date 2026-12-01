@@ -6,9 +6,9 @@ namespace Lakaskezelo.Api;
 // EC2-re tar-ral másolt forrásnak nincs .git előzménye a build kontextusban (ld. deploy/README.md).
 public static class AppVersion
 {
-    public const string Current = "2026.12.01.3";
+    public const string Current = "2026.12.01.6";
 
     // A kiadás neve (pl. „1.1”): ez látszik a menü alján „V1.1” alakban. A fenti, dátum-alapú jelző a pontos
     // változatot azonosítja (a menüben a kiadás fölé állva, és a tesztkörnyezet sávjában látszik).
-    public const string Release = "1.1";
+    public const string Release = "2.0";
 }
