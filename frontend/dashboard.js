@@ -10,56 +10,169 @@ requireAuth();
 
   const { MONTH_SHORT, huf, inYear, showTip, hideTip, renderColumns, legend, categoryColor } = VizCharts;
 
-  // ---------- szakaszok ----------
+  const MONTH_LOWER = MONTH_NAMES.map((m) => m.toLowerCase());
+  const dayDiff = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
+  const shortDate = (iso) => { const d = new Date(`${iso}T00:00:00`); return `${MONTH_SHORT[d.getMonth()]}. ${d.getDate()}.`; };
+  const link = (href, text) => `<a class="dash-link" href="${href}">${escapeHtml(text)}</a>`;
+  const names = (list, max = 2) => list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} és még ${list.length - max}`;
+
+  // ---------- fejléc ----------
+  function renderLead() {
+    const d = data;
+    const today = new Date().toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }); // „2026. december 1., kedd”
+    let what;
+    if (d.propertyId) {
+      const selected = d.properties.find((p) => p.id === d.propertyId);
+      what = `${selected?.name ?? ''} · ${!selected?.isActive ? 'inaktív' : d.rentedProperties ? `kiadva${d.currentTenantName ? `, ${d.currentTenantName}` : ''}` : 'üres'}`;
+    } else {
+      what = d.activeProperties ? `${d.activeProperties} ingatlan, ebből ${d.rentedProperties} kiadva` : 'Még nincs aktív ingatlan.';
+    }
+    $('dash-lead').textContent = `${today} · ${what}`;
+    $('go-utility').href = d.propertyId ? `utility-entry.html?id=${encodeURIComponent(d.propertyId)}` : 'utility-entry.html';
+  }
+
+  // ---------- mutatók ----------
   function renderKpis() {
     const d = data;
     $('kpi-invoiced-label').textContent = `Kiállítva ${inYear(d.year)}`;
     $('kpi-invoiced').textContent = huf(d.invoicedTotal);
-    $('kpi-invoiced-sub').textContent = `${d.invoiceCount} db bizonylat${d.failed.count ? `, ${d.failed.count} sikertelen nélkül` : ''}`;
-    const range = d.compareUntilMonth === 12 ? 'teljes év' : `jan–${MONTH_SHORT[d.compareUntilMonth - 1]}`;
-    if (d.previousYearToDate > 0) {
-      const pct = ((d.invoicedTotal - d.previousYearToDate) / d.previousYearToDate) * 100;
-      const up = pct >= 0;
-      const pctText = `${up ? '+' : '−'}${Math.abs(pct).toLocaleString('hu-HU', { maximumFractionDigits: 1 })}%`;
-      $('kpi-delta').innerHTML = `<span class="${up ? 'up' : 'down'}">${ICON(up ? 'arrow-up' : 'arrow-down')}</span>
-        <span class="${up ? 'up' : 'down'}">${pctText}</span>
-        <span class="vs">${d.year - 1} azonos időszakához képest (${range}: ${escapeHtml(huf(d.previousYearToDate))})</span>`;
-    } else {
-      $('kpi-delta').innerHTML = `<span class="vs">${inYear(d.year - 1)} ugyanebben az időszakban nem volt bizonylat.</span>`;
-    }
+    $('kpi-invoiced-sub').textContent = `${d.invoiceCount} bizonylat`;
+    $('kpi-paid-label').textContent = `Befizetve ${inYear(d.year)}`;
+    $('kpi-paid').textContent = huf(d.paidInYear);
+    $('kpi-paid-sub').textContent = d.invoicedTotal > 0
+      ? `${(d.paidInYear / d.invoicedTotal * 100).toLocaleString('hu-HU', { maximumFractionDigits: 1 })}% a kiállítottból`
+      : 'Nincs kiállított bizonylat.';
+    $('kpi-outstanding-card').classList.toggle('is-due', d.outstandingTotal > 0);
+    $('kpi-outstanding').textContent = huf(d.outstandingTotal);
+    $('kpi-outstanding-sub').innerHTML = d.outstandingTenants
+      ? `${d.outstandingTenants} bérlő · ${link('tenants.html', 'részletek')}`
+      : 'Minden bérlő rendezett.';
     $('kpi-utility-label').textContent = `Rezsi ${inYear(d.year)}`;
     $('kpi-utility').textContent = huf(d.utilityTotal);
-    // Egy kiválasztott ingatlannál a kihasználtság helyett az ingatlan állapota és a mai bérlő látszik.
-    $('occupancy-meter').hidden = !!d.propertyId;
-    if (d.propertyId) {
-      const selected = d.properties.find((p) => p.id === d.propertyId);
-      $('kpi-occupancy-label').textContent = 'Ingatlan állapota';
-      $('kpi-occupancy').textContent = !selected?.isActive ? 'Inaktív' : d.rentedProperties ? 'Kiadva' : 'Üres';
-      $('kpi-occupancy-sub').textContent = d.currentTenantName ? `Bérlő: ${d.currentTenantName}` : 'Nincs jelenlegi bérlő.';
+    $('kpi-utility-sub').textContent = `${d.utilityEntryCount} rögzített tétel`;
+  }
+
+  // ---------- teendők ----------
+  function todoHtml(t) {
+    const tenantLink = t.tenantId ? `tenant-detail.html?id=${encodeURIComponent(t.tenantId)}` : null;
+    const monthName = t.month ? MONTH_LOWER[t.month - 1] : '';
+    let title; let sub; let action;
+    switch (t.kind) {
+      case 'utilityMissing':
+      case 'utilityPending':
+        title = t.kind === 'utilityMissing' ? `Hiányzik a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsi` : `Kitöltendő tétel a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsiben`;
+        sub = `${t.propertyName} · a bizonylat ${shortDate(t.date)} készül`;
+        action = link(`utility-entry.html?id=${encodeURIComponent(t.propertyId)}`, 'Rögzítés');
+        break;
+      case 'overdue': {
+        const days = -dayDiff(t.date);
+        title = `Lejárt fizetés: ${huf(t.amount)}`;
+        sub = t.count > 1
+          ? `${t.tenantName} · ${t.count} bizonylat, a legrégebbi (${t.reference}) ${days} napja lejárt`
+          : `${t.tenantName} · ${t.reference}, ${days} napja lejárt`;
+        action = link(`${tenantLink}#balance`, 'Egyenleg');
+        break;
+      }
+      case 'failed':
+      case 'unsent':
+        title = t.kind === 'failed' ? `${t.count} bizonylat kiküldése sikertelen` : `${t.count} bizonylat kiküldésre vár`;
+        sub = names(t.names);
+        action = link('invoice-bundles.html', 'Megnyitás');
+        break;
+      case 'leaseExpired':
+      case 'leaseEnding':
+        title = t.kind === 'leaseExpired' ? 'Lejárt szerződés' : 'Lejáró szerződés';
+        sub = `${t.tenantName} · ${t.propertyName} · ${formatDate(t.date)}`;
+        action = link(tenantLink, 'Szerződés');
+        break;
+      default:
+        return '';
+    }
+    return `<div class="todo">
+      <span class="todo-dot ${t.severity}" aria-hidden="true"></span>
+      <div class="todo-main"><div class="todo-title">${escapeHtml(title)}</div><div class="todo-sub">${escapeHtml(sub)}</div></div>
+      <div class="todo-action">${action}</div>
+    </div>`;
+  }
+
+  function renderTodos() {
+    const list = data.todos;
+    const urgent = list.filter((t) => t.severity === 'urgent').length;
+    $('todo-urgent').hidden = !urgent;
+    $('todo-urgent').textContent = `${urgent} sürgős`;
+    if (!list.length) {
+      $('todos').innerHTML = '<div class="panel-empty">Nincs teendő, minden rendben.</div>';
       return;
     }
-    $('kpi-occupancy-label').textContent = 'Kiadott ingatlanok';
-    $('kpi-occupancy').textContent = `${d.rentedProperties} / ${d.activeProperties}`;
-    const pct = d.activeProperties ? Math.round((d.rentedProperties / d.activeProperties) * 100) : 0;
-    $('occupancy-meter').querySelector('span').style.width = `${pct}%`;
-    $('occupancy-meter').setAttribute('aria-valuenow', pct);
-    const vacant = d.activeProperties - d.rentedProperties;
-    $('kpi-occupancy-sub').textContent = d.activeProperties
-      ? `${pct}% kiadva, ${vacant ? `${vacant} üres` : 'nincs üres'}`
-      : 'Még nincs aktív ingatlan.';
+    const limit = 6;
+    $('todos').innerHTML = `<div class="todo-list">${list.slice(0, limit).map(todoHtml).join('')}</div>
+      ${list.length > limit ? `<details class="more-details"><summary>+ ${list.length - limit} további teendő</summary><div class="todo-list">${list.slice(limit).map(todoHtml).join('')}</div></details>` : ''}`;
+  }
+
+  // ---------- közelgő határidők ----------
+  function deadlineHtml(e) {
+    const date = new Date(`${e.date}T00:00:00`);
+    const tenant = e.tenantName ?? '';
+    const [title, sub] = {
+      billing: [e.count > 1 ? 'Bizonylatok kiállítása' : 'Bizonylat kiállítása', names(e.names)],
+      paymentDue: ['Fizetési határidő', `${e.count} bizonylat, ${huf(e.amount)}`],
+      leaseEnd: ['Szerződés lejár', `${tenant} · ${e.names[0]}`],
+      moveIn: ['Beköltözés', `${tenant} · ${e.names[0]}`],
+      moveOut: ['Kiköltözés', `${tenant} · ${e.names[0]}`],
+    }[e.kind] || ['', ''];
+    const href = e.tenantId ? `tenant-detail.html?id=${encodeURIComponent(e.tenantId)}`
+      : e.propertyId ? `property-detail.html?id=${encodeURIComponent(e.propertyId)}`
+        : e.kind === 'paymentDue' ? 'tenants.html' : null;
+    const body = `<div class="date"><small>${MONTH_SHORT[date.getMonth()].toUpperCase()}</small><b>${date.getDate()}</b></div>
+      <div class="what"><div class="t">${escapeHtml(title)}</div><div class="d">${escapeHtml(sub)}</div></div>`;
+    return href ? `<a class="event" href="${href}">${body}</a>` : `<div class="event">${body}</div>`;
+  }
+
+  function renderDeadlines() {
+    const list = data.deadlines;
+    if (!list.length) {
+      $('deadlines').innerHTML = '<div class="panel-empty">A következő hetekben nincs határidő.</div>';
+      return;
+    }
+    const limit = 5;
+    $('deadlines').innerHTML = `<div class="events">${list.slice(0, limit).map(deadlineHtml).join('')}</div>
+      ${list.length > limit ? `<details class="more-details"><summary>+ ${list.length - limit} további határidő</summary><div class="events">${list.slice(limit).map(deadlineHtml).join('')}</div></details>` : ''}`;
+  }
+
+  // ---------- ingatlanok ----------
+  function renderPropertyCards() {
+    const balances = new Map((data.balanceByProperty || []).map((b) => [b.propertyId, b.expected - b.paid]));
+    const list = propertyList.filter((p) => p.isActive && (!data.propertyId || p.id === data.propertyId));
+    if (!list.length) {
+      $('prop-cards').innerHTML = `<div class="panel-empty">Még nincs aktív ingatlan. ${link('properties.html', 'Ingatlan felvétele')}</div>`;
+      return;
+    }
+    $('prop-cards').innerHTML = list.map((p) => {
+      const rented = !!p.tenantNames;
+      const bal = balances.get(p.id) ?? 0;
+      const balHtml = !rented && bal === 0 ? '–'
+        : bal > 0 ? `<span class="neg">${huf(bal)} tartozás</span>`
+          : bal < 0 ? `<span class="pos">${huf(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>';
+      const uMonth = MONTH_NAMES[(p.utilityPeriodMonth || p.nextPeriodMonth) - 1];
+      const next = new Date(p.nextBillingAt);
+      return `<a class="prop-card" href="property-detail.html?id=${encodeURIComponent(p.id)}">
+        <div class="prop-card-head">
+          <div class="prop-card-name"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.tenantNames || 'Nincs bérlő')}</small></div>
+          <span class="status-tag ${rented ? 'ok' : 'inactive'}">${rented ? 'Kiadva' : 'Üres'}</span>
+        </div>
+        <dl class="prop-card-rows">
+          <div><dt>Bérleti díj</dt><dd>${rented && p.rentAmount ? escapeHtml(formatMoney(p.rentAmount, p.rentCurrency)) : '–'}</dd></div>
+          <div><dt>Egyenleg</dt><dd>${balHtml}</dd></div>
+          <div><dt>${escapeHtml(uMonth)}i rezsi</dt><dd>${utilityStateTag(p.utilityState)}</dd></div>
+          <div><dt>Következő bizonylat</dt><dd>${next.toLocaleDateString('hu-HU')}</dd></div>
+        </dl>
+      </a>`;
+    }).join('');
   }
 
   // Egyenleg (teljes időszak): várt − kifizetett. Pozitív = tartozás, negatív = túlfizetés.
   function renderBalance() {
     const d = data;
-    const balance = d.balanceExpected - d.balancePaid;
-    const state = balance > 0 ? 'due' : balance < 0 ? 'over' : 'settled';
-    $('kpi-balance-card').className = `viz-card kpi is-${state}`;
-    $('kpi-balance-label').textContent = d.propertyId ? 'Egyenleg' : 'Összesített egyenleg';
-    $('kpi-balance').textContent = huf(Math.abs(balance));
-    $('kpi-balance-state').textContent = { due: 'tartozás', over: 'túlfizetés', settled: 'rendezett' }[state];
-    $('kpi-balance-sub').textContent = `Várt ${huf(d.balanceExpected)}, kifizetve ${huf(d.balancePaid)}`;
-
     const rows = d.balanceByProperty || [];
     const expected = { name: 'Várt', color: css('--viz-context'), values: rows.map((r) => r.expected) };
     const paid = { name: 'Kifizetett', color: css('--viz-accent'), values: rows.map((r) => r.paid) };
@@ -153,10 +266,10 @@ requireAuth();
   }
 
   function renderProperties() {
-    // Egy ingatlannál az ingatlanonkénti bontásnak nincs értelme: a kártya eltűnik, a közelgő események teljes szélességet kapnak.
+    // Egy ingatlannál az ingatlanonkénti bontásnak nincs értelme.
     $('property-card').hidden = !!data.propertyId;
-    $('upcoming-card').classList.toggle('span-3', !!data.propertyId);
     if (data.propertyId) return;
+    $('property-chart-title').textContent = `Kiállított összeg ingatlanonként (${data.year})`;
     const list = data.byProperty;
     if (!list.length) {
       $('property-chart').innerHTML = `<div class="panel-empty">${inYear(data.year)} még nincs kiállított bizonylat.</div>`;
@@ -170,33 +283,6 @@ requireAuth();
         <div class="hbar-line"><span class="hbar" style="width:calc((100% - 120px) * ${(p.amount / max).toFixed(4)})"></span><span class="hbar-val">${huf(p.amount)}</span></div>
       </div>`).join('')}</div>
       ${list.length > limit ? `<div class="more-note">+ ${list.length - limit} további ingatlan, összesen ${huf(list.slice(limit).reduce((s, p) => s + p.amount, 0))}</div>` : ''}`;
-  }
-
-  function renderUpcoming() {
-    const events = data.upcoming;
-    if (!events.length) {
-      $('upcoming').innerHTML = '<div class="panel-empty">A következő 30 napban nincs esemény.</div>';
-      return;
-    }
-    const KIND = {
-      billing: { icon: 'receipt', label: 'Bizonylat kiküldése' },
-      moveIn: { icon: 'arrow-right', label: 'Beköltözés' },
-      moveOut: { icon: 'arrow-left', label: 'Kiköltözés' },
-    };
-    const limit = 8;
-    $('upcoming').innerHTML = `<div class="events">${events.slice(0, limit).map((e) => {
-      const date = new Date(`${e.date}T00:00:00`);
-      const k = KIND[e.kind] || KIND.billing;
-      const prop = `<a href="property-detail.html?id=${encodeURIComponent(e.propertyId)}">${escapeHtml(e.propertyName)}</a>`;
-      const what = e.tenantName
-        ? `<a href="tenant-detail.html?id=${encodeURIComponent(e.tenantId)}">${escapeHtml(e.tenantName)}</a>, ${prop}`
-        : prop;
-      return `<div class="event">
-        <div class="date"><b>${date.getDate()}</b><small>${MONTH_SHORT[date.getMonth()]}.</small></div>
-        <div class="what"><div class="k">${ICON(k.icon)}${k.label}</div><div class="d">${what}</div></div>
-      </div>`;
-    }).join('')}</div>
-    ${events.length > limit ? `<div class="more-note">+ ${events.length - limit} további esemény</div>` : ''}`;
   }
 
   function renderUtility() {
@@ -266,17 +352,21 @@ requireAuth();
 
   function renderAll() {
     if (!data) return;
+    renderLead();
+    renderTodos();
+    renderDeadlines();
     renderKpis();
+    renderPropertyCards();
     renderTax();
     renderBalance();
     renderMonthly();
     renderStatus();
     renderProperties();
-    renderUpcoming();
     renderUtility();
   }
 
   let propertyId = ''; // '' = összes ingatlan
+  let propertyList = []; // az ingatlan-kártyákhoz (GET /api/properties)
 
   async function load(year) {
     $('dash').classList.add('loading'); // újratöltés közben a régi kép marad, halványítva
@@ -284,9 +374,13 @@ requireAuth();
       const query = new URLSearchParams();
       if (year) query.set('year', year);
       if (propertyId) query.set('propertyId', propertyId);
-      const res = await apiFetch(`/api/dashboard${query.size ? `?${query}` : ''}`);
+      const [res, propsRes] = await Promise.all([
+        apiFetch(`/api/dashboard${query.size ? `?${query}` : ''}`),
+        apiFetch('/api/properties'),
+      ]);
       const body = await readJson(res);
       if (!res.ok) throw new Error(errorMessage(res, body, 'Nem sikerült betölteni a vezérlőpultot.'));
+      if (propsRes.ok) propertyList = await propsRes.json();
       data = body;
       const select = $('year-select');
       select.innerHTML = data.years.map((y) => `<option value="${y}"${y === data.year ? ' selected' : ''}>${y}</option>`).join('');
@@ -302,8 +396,61 @@ requireAuth();
     }
   }
 
+  // Magyar névsorrend: a keresztnév a név végén.
   const name = (getAuth()?.user?.fullName || '').trim().split(/\s+/).pop();
-  if (name) $('greeting').textContent = `Szia, ${name}!`;
+  const hour = new Date().getHours();
+  const hello = hour < 9 ? 'Jó reggelt' : hour < 18 ? 'Jó napot' : 'Jó estét';
+  $('greeting').textContent = name ? `${hello}, ${name}!` : `${hello}!`;
+
+  // ---------- mentés képként ----------
+  // A html-to-image (assets/html-to-image) SVG-be ágyazva rajzolja újra az oldalt; a külső ikon-sprite hivatkozásait
+  // (<use href="…icons.svg#…">) ott nem tudja feloldani, ezért mentés előtt az ikonok tartalma a helyükre kerül.
+  let sprite = null;
+  async function inlineIcons(root) {
+    const uses = [...root.querySelectorAll('svg use')].filter((u) => (u.getAttribute('href') || '').includes('icons.svg#'));
+    if (!uses.length) return;
+    sprite ??= new DOMParser().parseFromString(await (await fetch('assets/icons/icons.svg')).text(), 'image/svg+xml');
+    uses.forEach((u) => {
+      const symbol = sprite.getElementById(u.getAttribute('href').split('#')[1]);
+      if (!symbol) return;
+      const svg = u.ownerSVGElement;
+      if (symbol.getAttribute('viewBox')) svg.setAttribute('viewBox', symbol.getAttribute('viewBox'));
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      [...symbol.childNodes].forEach((n) => g.appendChild(document.importNode(n, true)));
+      u.replaceWith(g);
+    });
+  }
+
+  $('export-btn').addEventListener('click', async () => {
+    const btn = $('export-btn');
+    btn.disabled = true;
+    try {
+      const node = $('dash-export');
+      await inlineIcons(node);
+      await document.fonts.ready;
+      const padX = 28;
+      const padY = 24;
+      const width = node.offsetWidth + padX * 2;
+      const height = node.offsetHeight + padY * 2;
+      const url = await htmlToImage.toPng(node, {
+        pixelRatio: 2,
+        width,
+        height,
+        backgroundColor: getComputedStyle(document.querySelector('.main')).backgroundColor,
+        style: { padding: `${padY}px ${padX}px`, width: `${width}px`, height: `${height}px`, boxSizing: 'border-box', margin: '0' },
+        filter: (n) => !(n.classList && n.classList.contains('no-export')),
+      });
+      const a = document.createElement('a');
+      const d = new Date();
+      a.download = `vezerlopult-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.png`;
+      a.href = url;
+      a.click();
+    } catch {
+      uiDialog('alert', 'Nem sikerült elmenteni a képet. Próbáld újra.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $('year-select').addEventListener('change', (e) => load(Number(e.target.value)));
   $('property-select').addEventListener('change', (e) => { propertyId = e.target.value; load(data?.year); });
