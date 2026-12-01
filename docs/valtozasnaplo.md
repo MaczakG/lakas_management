@@ -4,6 +4,13 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.4** — Rezsi: havi rács ingatlanonként (F-25).
+  - A Rezsi oldal (a menüben „Rezsi felvétel” helyett „Rezsi”) egy táblában mutatja az összes ingatlan havi rezsijét
+    (ezer Ft-ban): zöld a rögzített, sárga a kitöltendő, piros a következő bizonylathoz hiányzó hónap, szürke, ha nem
+    lakott ott bérlő; a jövőbeli hónapok üresek. Fent: hány ingatlan rezsije kész a következő bizonylatokhoz.
+  - Egy cellára kattintva alul a hónap tételei látszanak (a kitöltendők összege ott beírható), és új tétel rögzíthető
+    számlacsatolással; mellette az előző hónap tételei egy kattintással (vagy mind egyszerre) átmásolhatók.
+  - A részletes szerkesztés (módosítás, törlés, csatolmányok) a megszokott rezsi-ablakban maradt.
 - **2026.12.01.3** — Adó és éves kimutatás külön menüpontban (F-24).
   - Új oldal (Kimutatás → Adó és éves kimutatás) a 11.22-i minta szerint: tulajdonos- és évválasztó, a két számítás
     (10% költséghányad / tételes, a kedvezőbb zöld kerettel), ingatlanonkénti bontás (hányad, bevétel, költség, a bérlő

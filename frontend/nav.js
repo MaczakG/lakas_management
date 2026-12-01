@@ -22,7 +22,7 @@
 
       <div class="nav-label">Ingatlanok</div>
       ${item('properties.html', 'house', 'Ingatlanok')}
-      ${item('utility-entry.html', 'zap', 'Rezsi felvétel')}
+      ${item('utility-entry.html', 'zap', 'Rezsi')}
 
       <div class="nav-label">Partnerek</div>
       ${item('owners.html', 'key-round', 'Tulajdonosok')}
