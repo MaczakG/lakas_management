@@ -10,5 +10,5 @@ public static class AppVersion
 
     // A kiadás neve (pl. „1.1”): ez látszik a menü alján „V1.1” alakban. A fenti, dátum-alapú jelző a pontos
     // változatot azonosítja (a menüben a kiadás fölé állva, és a tesztkörnyezet sávjában látszik).
-    public const string Release = "1.1";
+    public const string Release = "2.0";
 }
