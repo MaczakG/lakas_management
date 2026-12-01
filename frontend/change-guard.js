@@ -180,7 +180,8 @@ window.ChangeGuard = (function () {
           }
         });
         input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); if (panel) savePanel(panel); }
+          // Enter: mentés; a több sorba törő, de egysoros mezőben (pl. cím) sem kezd új sort.
+          if (e.key === 'Enter' && (input.tagName === 'INPUT' || input.classList.contains('iinput-oneline'))) { e.preventDefault(); if (panel) savePanel(panel); }
           if (e.key === 'Escape' && input.value !== item.saved) { e.stopPropagation(); input.value = item.saved; changed(); }
         });
       });

@@ -13,10 +13,10 @@ const editor = createInlineEditor({ getRecord: () => owner, save });
 
 const FIELDS = {
   basic: [
-    { path: 'name', label: 'Név', required: true },
+    { path: 'name', label: 'Név', required: true, wrap: true },
     { path: 'email', label: 'E-mail', type: 'email' },
     { path: 'phone', label: 'Telefon' },
-    { path: 'address', label: 'Cím' },
+    { path: 'address', label: 'Cím', wrap: true },
   ],
   finance: [
     { path: 'taxId', label: 'Adószám / adóazonosító' },

@@ -23,11 +23,11 @@ let paymentsData = null; // GET /api/payments-overview?propertyId=… (lejárt b
 // path: 'name' | 'sheet.city' | 'billingTime' (különleges: óra+perc egy mezőben)
 const FIELDS = {
   basic: [
-    { path: 'name', label: 'Megnevezés', required: true, placeholder: 'pl. Tata, Kocsi u. 17. A22' },
+    { path: 'name', label: 'Megnevezés', required: true, placeholder: 'pl. Tata, Kocsi u. 17. A22', wrap: true },
     { path: 'sheet.propertyType', label: 'Típus', type: 'select', options: PROPERTY_TYPES },
     { path: 'sheet.postalCode', label: 'Irányítószám', placeholder: 'pl. 2890' },
     { path: 'sheet.city', label: 'Település', placeholder: 'pl. Tata' },
-    { path: 'sheet.street', label: 'Utca, házszám', placeholder: 'pl. Kocsi utca 17–19.' },
+    { path: 'sheet.street', label: 'Utca, házszám', placeholder: 'pl. Kocsi utca 17–19.', wrap: true },
     { path: 'sheet.floorDoor', label: 'Emelet, ajtó', placeholder: 'pl. 4. em. 22.' },
     { path: 'sheet.hrsz', label: 'Helyrajzi szám', placeholder: 'pl. 1234/5/A/22' },
   ],
@@ -78,6 +78,9 @@ function renderField(field) {
     const opts = (typeof field.options === 'function' ? field.options() : field.options).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
     control = `<select class="iinput" id="${id}"><option value="">${escapeHtml(field.emptyLabel ? field.emptyLabel() : 'Nincs megadva')}</option>${opts
       .map((o) => `<option value="${escapeHtml(o.value)}"${o.value === value ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`;
+  } else if (field.wrap) {
+    // Egysoros érték, ami keskeny oszlopban több sorba törik (nem vágódik le).
+    control = `<textarea class="iinput iinput-auto iinput-oneline" id="${id}" rows="1" placeholder="${escapeHtml(field.placeholder || (field.required ? '' : '–'))}" autocomplete="off">${escapeHtml(value ?? '')}</textarea>`;
   } else if (field.type === 'textarea') {
     control = `<textarea class="iinput" id="${id}" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(value ?? '')}</textarea>`;
   } else {
@@ -117,7 +120,8 @@ function parseInput(field, raw) {
     if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return { error: 'Óra:perc alakban, pl. 08:00.' };
     return { value: `${m[1].padStart(2, '0')}:${m[2]}` };
   }
-  return { value: field.upper ? text.toUpperCase() : text };
+  const value = field.wrap ? text.replace(/\s*\n\s*/g, ' ') : text;
+  return { value: field.upper ? value.toUpperCase() : value };
 }
 
 // A mezők nem mentődnek maguktól: a módosított tábla jobb felső sarkában megjelenő Mentés gomb menti a tábla
@@ -207,12 +211,25 @@ function renderHeader() {
   document.getElementById('utility-link').href = `utility-entry.html?id=${encodeURIComponent(propertyId)}`;
 }
 
+// A több sorba törő mezők a tartalmukhoz nőnek (beíráskor, mentés / Mégse után és átméretezéskor).
+const autosize = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`; };
+function bindAutosize() {
+  document.querySelectorAll('textarea.iinput-auto').forEach((el) => {
+    autosize(el);
+    el.addEventListener('input', () => autosize(el));
+    el.closest('.panel')?.addEventListener('click', () => setTimeout(() => autosize(el), 0));
+  });
+}
+window.addEventListener('resize', () => document.querySelectorAll('textarea.iinput-auto').forEach(autosize));
+
 // A nem szerkeszthető, számolt értékek: következő kiállítás, deviza-utótag, összegzés.
 function renderComputed() {
   const next = String(property.nextBillingAt);
   const [date, time] = next.split('T');
   const [y, m, d] = date.split('-');
   const shifted = Number(d) !== property.billingDayOfMonth;
+  const full = document.getElementById('full-address');
+  if (full) full.innerHTML = addressLine() ? escapeHtml(addressLine()) : '<span class="dim">Töltsd ki az irányítószámot, a települést és az utcát.</span>';
   const nextEl = document.getElementById('next-billing');
   if (nextEl) {
     nextEl.innerHTML = property.isActive
@@ -238,12 +255,14 @@ const VAT_FIELDS = [
 function renderPanels() {
   FIELDS.billing = FIELDS.billing.filter((f) => !VAT_FIELDS.includes(f));
   if (company?.invoiceProvider) FIELDS.billing.push(...VAT_FIELDS);
-  document.getElementById('props-basic').innerHTML = FIELDS.basic.map(renderField).join('');
+  document.getElementById('props-basic').innerHTML = '<div class="prop"><dt>Teljes cím</dt><dd id="full-address" class="full-address"></dd></div>'
+    + FIELDS.basic.map(renderField).join('');
   document.getElementById('props-billing').innerHTML = FIELDS.billing.map(renderField).join('')
     + '<div class="prop"><dt>Következő kiállítás</dt><dd id="next-billing"></dd></div>';
   document.getElementById('props-tech').innerHTML = FIELDS.tech.map(renderField).join('');
   document.getElementById('props-notes').innerHTML = FIELDS.notes.map(renderField).join('');
   sheet.bind(Object.values(FIELDS).flat());
+  bindAutosize();
   renderOwners();
   renderTenant();
 }
@@ -833,6 +852,7 @@ function activateTab(name) {
   document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
   try { localStorage.setItem('propertyDetailTab', name); } catch { /* privát mód: nem baj */ }
   if (name === 'data') layoutMasonry();
+  document.querySelectorAll('textarea.iinput-auto').forEach(autosize); // a rejtett fülön nem mérhető
   if (name === 'utility') renderUtility(); // a diagram a látható szélességhez rajzolódik
   // A Befizetések fül az első megnyitáskor töltődik be.
   if (name === 'payments' && !paymentsView) {
