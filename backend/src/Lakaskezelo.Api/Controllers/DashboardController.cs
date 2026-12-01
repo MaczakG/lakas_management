@@ -41,6 +41,14 @@ public class DashboardController(LakaskezeloDbContext db) : ControllerBase
         var counted = await db.Invoices.Where(i => i.PeriodYear == y && i.Status != InvoiceStatus.Failed && i.CancelledAt == null
                 && i.CancelsInvoiceId == null && (propertyId == null || i.PropertyId == propertyId))
             .Select(i => i.AmountTotal).ToListAsync(ct);
+        // A bizonylatok sorai: lakbér (a „Bérleti díj” sorok) és rezsi (a többi, az SZJA-levonás sora nélkül).
+        var lineSums = await db.InvoiceLines
+            .Where(l => l.Invoice!.PeriodYear == y && l.Invoice.Status != InvoiceStatus.Failed && l.Invoice.CancelledAt == null
+                && l.Invoice.CancelsInvoiceId == null && (propertyId == null || l.Invoice.PropertyId == propertyId)
+                && l.Label != InvoiceGenerationService.SzjaLabel)
+            .GroupBy(l => l.Label.StartsWith(Domain.Entities.InvoiceLine.RentLabel))
+            .Select(g => new { Rent = g.Key, Sum = g.Sum(l => l.Amount) })
+            .ToListAsync(ct);
 
         // Rezsi az évben: a jövőbeli hónapok előre kitöltött rezsije még nem tényadat, ezért csak az aktuális hónapig.
         var lastMonth = y < now.Year ? 12 : y == now.Year ? now.Month : 0;
@@ -196,6 +204,8 @@ public class DashboardController(LakaskezeloDbContext db) : ControllerBase
             years.Distinct().OrderByDescending(v => v).ToList(),
             counted.Sum(),
             counted.Count,
+            lineSums.Where(x => x.Rent).Sum(x => x.Sum),
+            lineSums.Where(x => !x.Rent).Sum(x => x.Sum),
             utilityAmounts.Sum(),
             properties.Count,
             rented,

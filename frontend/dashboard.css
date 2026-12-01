@@ -21,7 +21,7 @@
 .dash-link:hover{text-decoration:underline;text-underline-offset:2px;}
 
 /* Teendők és közelgő határidők */
-.dash-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:start;}
+.dash-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:stretch;}
 .dash-list-card .viz-head{align-items:center;margin-bottom:6px;padding-bottom:10px;border-bottom:1px solid var(--line);}
 .todo-list{display:flex;flex-direction:column;}
 .todo{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line);}
