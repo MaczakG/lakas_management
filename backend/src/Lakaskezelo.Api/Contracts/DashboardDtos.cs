@@ -18,7 +18,8 @@ public record DashboardDeadline(DateOnly Date, string Kind, List<string> Names,
 
 public record DashboardDto(
     int Year, List<int> Years,
-    decimal InvoicedTotal, int InvoiceCount, decimal UtilityTotal,
+    // A kiállított bizonylatok összege és darabszáma, ebből a lakbér és a bizonylatra került rezsi (az SZJA-levonás nélkül).
+    decimal InvoicedTotal, int InvoiceCount, decimal InvoicedRent, decimal InvoicedUtility, decimal UtilityTotal,
     int ActiveProperties, int RentedProperties,
     List<DashboardTodo> Todos, List<DashboardDeadline> Deadlines,
     // Az évben rögzített befizetések (a befizetés napja szerint), a rögzített (összeggel bíró) rezsitételek száma, és a

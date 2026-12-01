@@ -16,11 +16,11 @@ const editor = createInlineEditor({ getRecord: () => tenant, save });
 
 const FIELDS = {
   basic: [
-    { path: 'name', label: 'Név', required: true },
+    { path: 'name', label: 'Név', required: true, wrap: true },
     { path: 'email', label: 'E-mail', type: 'email', multiple: true, placeholder: 'ide megy a bizonylat; több cím vesszővel' },
     { path: 'phone', label: 'Telefon' },
     { path: 'taxId', label: 'Adószám' },
-    { path: 'address', label: 'Cím a bizonylaton', placeholder: 'ha eltér az ingatlan címétől' },
+    { path: 'address', label: 'Cím a bizonylaton', placeholder: 'ha eltér az ingatlan címétől', wrap: true },
   ],
   lease: () => [
     { path: 'propertyId', label: 'Ingatlan', type: 'select', options: properties.map((p) => ({ value: p.id, label: p.name })) },

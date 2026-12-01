@@ -7,7 +7,8 @@ const DETAIL_INVOICE_STATUS = { Sent: 'Kiküldve', Generated: 'Nem küldött', F
 // Helyben szerkeszthető mezők egy rekordon. getRecord(): az aktuális rekord; save(draft): elmenti a módosított
 // másolatot, és hibánál az üzenetet adja vissza (különben null).
 // Mező: { path, label, type?: 'text'|'email'|'textarea'|'select'|'date'|'number', options?: [{value,label}],
-//         required?, placeholder?, wide?, multiple? (e-mail: több cím vesszővel elválasztva) }
+//         required?, placeholder?, wide?, multiple? (e-mail: több cím vesszővel elválasztva),
+//         wrap? (egysoros szöveg, ami keskeny oszlopban több sorba törik, pl. cím) }
 function createInlineEditor({ getRecord, save }) {
   const idOf = (field) => `f-${field.path.replace(/\./g, '-')}`;
   const get = (path) => path.split('.').reduce((o, k) => o?.[k], getRecord());
@@ -34,6 +35,9 @@ function createInlineEditor({ getRecord, save }) {
     } else if (field.type === 'email' && field.multiple) {
       // Több cím nem fér ki egy sorban: a mező a tartalmához nő (ld. autosize).
       control = `<textarea class="iinput iinput-auto" id="${id}" rows="1" inputmode="email" spellcheck="false" autocomplete="off" placeholder="${escapeHtml(field.placeholder || '–')}">${escapeHtml(shown(field, value))}</textarea>`;
+    } else if (field.wrap) {
+      // Hosszabb szöveg (pl. cím): egysoros érték, de keskeny oszlopban több sorba törik, hogy ne vágódjon le.
+      control = `<textarea class="iinput iinput-auto iinput-oneline" id="${id}" rows="1" placeholder="${escapeHtml(field.placeholder || (field.required ? '' : '–'))}" autocomplete="off">${escapeHtml(shown(field, value))}</textarea>`;
     } else if (field.type === 'textarea') {
       control = `<textarea class="iinput" id="${id}" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(value ?? '')}</textarea>`;
     } else {
@@ -63,7 +67,7 @@ function createInlineEditor({ getRecord, save }) {
       const n = Number(text.replace(/[\s\u00A0]/g, '').replace(',', '.'));
       return Number.isFinite(n) ? { value: n } : { error: 'Számot adj meg.' };
     }
-    return { value: text };
+    return { value: field.wrap ? text.replace(/\s*\n\s*/g, ' ') : text };
   }
 
   // A mezők nem mentődnek maguktól: a módosított tábla jobb felső sarkában megjelenő Mentés gomb menti a tábla
@@ -127,6 +131,8 @@ function setupTabs(storageKey, fallback) {
     document.querySelectorAll('[data-tab-action]').forEach((b) => { b.hidden = b.dataset.tabAction !== name; });
     // A rejtett fülön a panelek nem rendezhetők oszlopokba: megjelenéskor újra.
     if (document.querySelector(`.record-tab-pane[data-pane="${name}"] #masonry`)) layoutMasonry();
+    // A több sorba törő mezők magassága is csak láthatóan mérhető.
+    window.dispatchEvent(new Event('resize'));
     try { localStorage.setItem(storageKey, name); } catch { /* privát mód */ }
   };
   document.querySelectorAll('.record-tab').forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab)));

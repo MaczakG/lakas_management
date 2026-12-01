@@ -4,6 +4,16 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.7** — Bizonylat PDF, Vezérlőpult, címek, adókimutatás (F-28, F-29, F-31, F-34).
+  - Bizonylat PDF: ha sok a rezsitétel, a fő táblában csak a lakbér és egy „Rezsi (N tétel)” összesítő sor áll; a
+    tételek külön „Melléklet: rezsitételek” táblában, összesen sorral (F-28).
+  - Vezérlőpult: a „Kiállítva” mutató alatt a lakbér és a rezsi külön; a Teendők és a Közelgő határidők kártya
+    egymagas (F-29).
+  - Adó és éves kimutatás: „Tájékoztató jellegű” jelölés (oldal, Excel, PDF); új „Egyéb levonható költségek” rész
+    (biztosítási díj, szerződéssel kapcsolatos díj, amortizáció, javítás, egyéb), a javítás csak számlával igazolva
+    számít; a tételes elszámolásban a rezsi és az egyéb költség külön sorban (F-31).
+  - A bérlő, a tulajdonos és az ingatlan neve, címe hosszú szövegnél tördelődik, Enterrel ment; az ingatlan Adatok
+    fülén „Teljes cím” sor (F-34).
 - **2026.12.01.6** — Ingatlan adatlap fülekkel; a kiadás neve V2.0 (F-27).
   - Az ingatlan adatlapja a minta szerinti fülekre bomlik: Áttekintés (havi bérleti díj, egyenleg, idei bevétel és
     rezsi, a következő bizonylat tervezete, legutóbbi események), Rezsi (kattintható havi diagram, a hónap tételei, a

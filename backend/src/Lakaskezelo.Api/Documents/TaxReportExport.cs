@@ -10,7 +10,7 @@ namespace Lakaskezelo.Api.Documents;
 // ingatlanonkénti bontás), a tájékoztató megjegyzéssel.
 public static class TaxReportExport
 {
-    public const string Note = "Költségként minden rögzített, nem továbbszámlázott rezsitétel számít; a továbbszámlázott tétel nem vonható le. Ez becslés, nem adótanácsadás.";
+    public const string Note = "Tájékoztató jellegű becslés, nem adótanácsadás és nem adóbevallás. Költségként minden rögzített, nem továbbszámlázott rezsitétel és a rögzített egyéb költség (biztosítás, szerződéses díj, amortizáció, számlával igazolt javítás) számít; a továbbszámlázott tétel nem vonható le.";
 
     public static string Subject(TaxReport.Report r) => r.OwnerName is null
         ? "Minden ingatlan (teljes összeggel)"
@@ -34,13 +34,15 @@ public static class TaxReportExport
     {
         var t = r.Tax;
         var x = new SimpleXlsx("Kimutatás", 34, 14, 18, 18, 22);
-        x.Row(new X.Cell($"Adó és éves kimutatás – {r.Year}", X.Style.Title));
+        x.Row(new X.Cell($"Adó és éves kimutatás – {r.Year} (tájékoztató)", X.Style.Title));
         x.Row(new X.Cell(Subject(r)));
         x.Row(new X.Cell($"Becsült SZJA (15%), a kiállított bizonylatok és a rögzített rezsi alapján. Készült: {BudapestClock.Now:yyyy.MM.dd.}", X.Style.Muted));
         x.Empty();
         x.Row(new X.Cell(""), new X.Cell(null), new X.Cell("10% költséghányaddal", X.Style.Bold), new X.Cell("Tételes költségelszámolással", X.Style.Bold));
         x.Row(new X.Cell("Bevétel"), new X.Cell(null), new X.Cell(t.Income, X.Style.Number), new X.Cell(t.Income, X.Style.Number));
         x.Row(new X.Cell("Költség"), new X.Cell(null), new X.Cell(-(t.Income - t.FlatProfit), X.Style.Number), new X.Cell(-t.Costs, X.Style.Number));
+        x.Row(new X.Cell("  ebből rezsi", X.Style.Muted), new X.Cell(null), new X.Cell(null), new X.Cell(-r.UtilityCosts, X.Style.Number));
+        x.Row(new X.Cell("  ebből egyéb költség", X.Style.Muted), new X.Cell(null), new X.Cell(null), new X.Cell(-r.OtherCosts, X.Style.Number));
         x.Row(new X.Cell("Jövedelem", X.Style.Bold), new X.Cell(null), new X.Cell(t.FlatProfit, X.Style.BoldNumber), new X.Cell(t.ItemizedProfit, X.Style.BoldNumber));
         x.Row(new X.Cell("Becsült SZJA (15%)", X.Style.Bold), new X.Cell(null), new X.Cell(t.FlatTax, X.Style.BoldNumber), new X.Cell(t.ItemizedTax, X.Style.BoldNumber));
         if (t.Withheld > 0) x.Row(new X.Cell("Ebből a bérlő által levont és befizetett SZJA"), new X.Cell(null), new X.Cell(t.Withheld, X.Style.Number), new X.Cell(t.Withheld, X.Style.Number));
@@ -87,6 +89,7 @@ public static class TaxReportExport
                     {
                         head.Item().Height(3).Background(Accent);
                         head.Item().PaddingTop(14).Text($"ADÓ ÉS ÉVES KIMUTATÁS – {r.Year}").FontSize(18).Bold();
+                        head.Item().PaddingTop(2).Text("TÁJÉKOZTATÓ JELLEGŰ, NEM ADÓBEVALLÁS").FontSize(8).Bold().FontColor(Muted).LetterSpacing(0.06f);
                         head.Item().PaddingTop(3).Text(Subject(r)).FontSize(11);
                         head.Item().PaddingTop(2).Text($"Becsült SZJA (15%), a kiállított bizonylatok és a rögzített rezsi alapján. Készült: {BudapestClock.Now:yyyy.MM.dd.}")
                             .FontSize(9).FontColor(Muted);
@@ -120,7 +123,7 @@ public static class TaxReportExport
                         Tile("10% költséghányaddal", t.FlatTax, diff > 0 && t.FlatTax < t.ItemizedTax,
                             [("Bevétel", Ft(t.Income)), ("Költséghányad (10%)", Ft(-(t.Income - t.FlatProfit))), ("Jövedelem", Ft(t.FlatProfit))]);
                         Tile("Tételes költségelszámolással", t.ItemizedTax, diff > 0 && t.ItemizedTax < t.FlatTax,
-                            [("Bevétel", Ft(t.Income)), ("Elszámolható költségek", Ft(-t.Costs)), ("Jövedelem", Ft(t.ItemizedProfit))]);
+                            [("Bevétel", Ft(t.Income)), ("Rezsi költségek", Ft(-r.UtilityCosts)), ("Egyéb költségek", Ft(-r.OtherCosts)), ("Jövedelem", Ft(t.ItemizedProfit))]);
                     });
 
                     if (t.Withheld > 0)

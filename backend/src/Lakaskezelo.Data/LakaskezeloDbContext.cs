@@ -24,6 +24,7 @@ public class LakaskezeloDbContext(DbContextOptions<LakaskezeloDbContext> options
     public DbSet<UtilityReminderLog> UtilityReminderLogs => Set<UtilityReminderLog>();
     public DbSet<UtilityItem> UtilityItems => Set<UtilityItem>();
     public DbSet<MoveInItem> MoveInItems => Set<MoveInItem>();
+    public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<UtilityPeriod> UtilityPeriods => Set<UtilityPeriod>();
     public DbSet<Invoice> Invoices => Set<Invoice>();

@@ -39,3 +39,9 @@
   .report-table{overflow-x:auto;}
 }
 @media (prefers-reduced-motion: reduce){ .report{transition:none;} }
+
+.page-header .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.report-table-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.report-table-head-row .btn{height:34px;}
+tr.is-excluded td{color:var(--muted);}
+.expense-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}

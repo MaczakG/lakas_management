@@ -22,6 +22,14 @@ public class TaxReportTests
     [InlineData("fél")]
     public void ParseShare_rejects_invalid(string? share) => Assert.Null(TaxReport.ParseShare(share));
 
+    [Theory]
+    [InlineData("Biztosítási díj", false, true)]
+    [InlineData("Amortizáció", false, true)]
+    [InlineData("Javítás", false, false)]
+    [InlineData("Javítás", true, true)]
+    public void Expense_repair_counts_only_with_invoice(string category, bool invoiceBacked, bool deductible) =>
+        Assert.Equal(deductible, new Lakaskezelo.Domain.Entities.Expense { Category = category, InvoiceBacked = invoiceBacked }.Deductible);
+
     [Fact]
     public void SimpleXlsx_writes_a_valid_package()
     {

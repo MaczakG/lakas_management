@@ -35,7 +35,9 @@ requireAuth();
     const d = data;
     $('kpi-invoiced-label').textContent = `Kiállítva ${inYear(d.year)}`;
     $('kpi-invoiced').textContent = huf(d.invoicedTotal);
-    $('kpi-invoiced-sub').textContent = `${d.invoiceCount} bizonylat`;
+    $('kpi-invoiced-sub').textContent = d.invoiceCount
+      ? `${d.invoiceCount} bizonylat · lakbér ${huf(d.invoicedRent)} · rezsi ${huf(d.invoicedUtility)}`
+      : 'Még nincs kiállított bizonylat.';
     $('kpi-paid-label').textContent = `Befizetve ${inYear(d.year)}`;
     $('kpi-paid').textContent = huf(d.paidInYear);
     $('kpi-paid-sub').textContent = d.invoicedTotal > 0
