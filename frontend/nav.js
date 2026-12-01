@@ -32,6 +32,9 @@
       ${item('invoice-bundles.html', 'file-invoice', 'Bizonylatok')}
       ${item('exchange-rates.html', 'arrow-left-right', 'Árfolyamok')}
 
+      <div class="nav-label">Kimutatás</div>
+      ${item('tax-report.html', 'chart-column', 'Adó és éves kimutatás')}
+
       <div class="nav-label">Fiók</div>
       ${item('users.html', 'user-check', 'Felhasználók')}
       ${item('subscription.html', 'circle-dollar-sign', 'Előfizetés', 'billing')}
