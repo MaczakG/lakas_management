@@ -1,14 +1,13 @@
-// Vezérlőpult — a diagramok a közös charts.js-ből (VizCharts) jönnek.
+// Vezérlőpult — a 2026.11.22-i minta szerint: teendők, határidők, négy mutató, ingatlan-kártyák. A formázók a közös
+// charts.js-ből (VizCharts) jönnek.
 requireAuth();
 
 (function () {
   const $ = (id) => document.getElementById(id);
-  const ICON = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${id}"/></svg>`;
-  const css = (name) => getComputedStyle($('dash')).getPropertyValue(name).trim();
 
   let data = null;
 
-  const { MONTH_SHORT, huf, inYear, showTip, hideTip, renderColumns, legend, categoryColor } = VizCharts;
+  const { MONTH_SHORT, huf, inYear } = VizCharts;
 
   const MONTH_LOWER = MONTH_NAMES.map((m) => m.toLowerCase());
   const dayDiff = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
@@ -170,186 +169,6 @@ requireAuth();
     }).join('');
   }
 
-  // Egyenleg (teljes időszak): várt − kifizetett. Pozitív = tartozás, negatív = túlfizetés.
-  function renderBalance() {
-    const d = data;
-    const rows = d.balanceByProperty || [];
-    const expected = { name: 'Várt', color: css('--viz-context'), values: rows.map((r) => r.expected) };
-    const paid = { name: 'Kifizetett', color: css('--viz-accent'), values: rows.map((r) => r.paid) };
-    $('balance-title').textContent = d.propertyId ? 'Várt és kifizetett összeg' : 'Várt és kifizetett összeg ingatlanonként';
-    legend($('balance-legend'), [expected, paid]);
-    const diff = (r) => {
-      const b = r.expected - r.paid;
-      return b > 0 ? `${huf(b)} tartozás` : b < 0 ? `${huf(-b)} túlfizetés` : 'rendezett';
-    };
-    renderColumns($('balance-chart'), {
-      series: [expected, paid],
-      stacked: false,
-      labels: rows.map((r) => r.name),
-      emptyText: 'Még nincs kiállított bizonylat vagy befizetés.',
-      ariaLabel: 'Várt és kifizetett összeg ingatlanonként',
-      tooltip: (i) => ({
-        title: rows[i].name,
-        rows: [
-          { color: expected.color, label: 'Várt', value: huf(rows[i].expected) },
-          { color: paid.color, label: 'Kifizetett', value: huf(rows[i].paid) },
-        ],
-        foot: `Egyenleg: ${diff(rows[i])}`,
-      }),
-    });
-    $('balance-table').innerHTML = `<table><thead><tr><th>Ingatlan</th><th class="num">Várt</th><th class="num">Kifizetett</th><th class="num">Egyenleg</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td><a href="property-detail.html?id=${encodeURIComponent(r.propertyId)}">${escapeHtml(r.name)}</a></td><td class="num">${huf(r.expected)}</td><td class="num">${huf(r.paid)}</td><td class="num">${escapeHtml(diff(r))}</td></tr>`).join('')}
-    </tbody></table>`;
-  }
-
-  function renderMonthly() {
-    const d = data;
-    const cur = { name: String(d.year), color: css('--viz-accent'), values: d.monthly.map((m) => m.amount) };
-    const prev = { name: String(d.year - 1), color: css('--viz-context'), values: d.monthly.map((m) => m.previousAmount) };
-    $('monthly-title').textContent = `Kiállított összeg havonta (${d.year})`;
-    legend($('monthly-legend'), [cur, prev]);
-    renderColumns($('monthly-chart'), {
-      series: [prev, cur],
-      stacked: false,
-      capSeries: 1,
-      emptyText: 'Ebben az évben még nincs bizonylat.',
-      ariaLabel: `Kiállított összeg havonta, ${d.year} és ${d.year - 1}`,
-      tooltip: (i) => ({
-        title: `${MONTH_NAMES[i]}`,
-        rows: [
-          { color: cur.color, label: cur.name, value: huf(cur.values[i]) },
-          { color: prev.color, label: prev.name, value: huf(prev.values[i]) },
-        ],
-        foot: `${d.monthly[i].count} db bizonylat ${inYear(d.year)}`,
-      }),
-    });
-    $('monthly-table').innerHTML = `<table><thead><tr><th>Hónap</th><th class="num">${d.year}</th><th class="num">Bizonylatok</th><th class="num">${d.year - 1}</th></tr></thead><tbody>
-      ${d.monthly.map((m, i) => `<tr><td>${MONTH_NAMES[i]}</td><td class="num">${huf(m.amount)}</td><td class="num">${m.count} db</td><td class="num">${huf(m.previousAmount)}</td></tr>`).join('')}
-      <tr><td class="cell-main">Összesen</td><td class="num cell-main">${huf(d.invoicedTotal)}</td><td class="num">${d.invoiceCount} db</td><td class="num">${huf(d.monthly.reduce((s, m) => s + m.previousAmount, 0))}</td></tr>
-    </tbody></table>`;
-  }
-
-  function renderStatus() {
-    const d = data;
-    const parts = [
-      { key: 'sent', name: 'Kiküldve', tone: 'good', color: css('--status-good'), icon: 'check', ...d.sent },
-      { key: 'generated', name: 'Nem küldött', tone: 'warning', color: css('--status-warning'), icon: 'hourglass', ...d.generated, darkInk: true },
-      { key: 'failed', name: 'Sikertelen', tone: 'critical', color: css('--status-critical'), icon: 'triangle-alert', ...d.failed },
-    ];
-    const total = parts.reduce((s, p) => s + p.count, 0);
-    $('status-sub').textContent = total ? `${total} bizonylat` : `${inYear(d.year)} még nincs bizonylat.`;
-    const bar = total
-      ? `<div class="segbar" role="img" aria-label="${escapeHtml(parts.map((p) => `${p.name}: ${p.count} db (${Math.round((p.count / total) * 100)}%)`).join(', '))}">
-          ${parts.filter((p) => p.count > 0).map((p) => {
-            const share = Math.round((p.count / total) * 100);
-            return `<span class="seg${p.darkInk ? ' dark-ink' : ''}" data-key="${p.key}" style="flex:${p.count} 1 0;background:${p.color}">${share}%</span>`;
-          }).join('')}
-        </div>`
-      : '<div class="segbar empty"></div>';
-    $('status-chart').innerHTML = `${bar}
-      <div class="status-list">
-        ${parts.map((p) => `<div class="status-item${p.count ? '' : ' zero'}">
-          <span class="ico ${p.tone}">${ICON(p.icon)}</span>
-          <div><div class="name"><span class="sw" style="background:${p.color}"></span>${p.name}</div><div class="amt">${huf(p.amount)}</div></div>
-          <span class="num">${p.count} db</span>
-        </div>`).join('')}
-      </div>
-      ${d.failed.count || d.generated.count ? '<a class="link status-link" href="invoice-bundles.html">Megnyitás a Bizonylatok között<svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#arrow-right"/></svg></a>' : ''}`;
-    // A túl keskeny szelet nem kap feliratot (nem vágjuk le) — az értéke a listában és a buborékban van.
-    $('status-chart').querySelectorAll('.seg').forEach((seg) => {
-      if (seg.scrollWidth > seg.clientWidth) seg.textContent = '';
-      const p = parts.find((x) => x.key === seg.dataset.key);
-      const content = { title: p.name, rows: [{ color: p.color, label: `${Math.round((p.count / total) * 100)}%`, value: `${p.count} db` }], foot: huf(p.amount) };
-      seg.addEventListener('pointermove', (e) => showTip(content, e.clientX, e.clientY));
-      seg.addEventListener('pointerleave', hideTip);
-    });
-  }
-
-  function renderProperties() {
-    // Egy ingatlannál az ingatlanonkénti bontásnak nincs értelme.
-    $('property-card').hidden = !!data.propertyId;
-    if (data.propertyId) return;
-    $('property-chart-title').textContent = `Kiállított összeg ingatlanonként (${data.year})`;
-    const list = data.byProperty;
-    if (!list.length) {
-      $('property-chart').innerHTML = `<div class="panel-empty">${inYear(data.year)} még nincs kiállított bizonylat.</div>`;
-      return;
-    }
-    const limit = 10;
-    const max = list[0].amount || 1;
-    $('property-chart').innerHTML = `<div class="hbars">${list.slice(0, limit).map((p) => `
-      <div class="hbar-row">
-        <div class="hbar-name"><a href="property-detail.html?id=${encodeURIComponent(p.propertyId)}">${escapeHtml(p.name)}</a><span class="cnt">${p.count} db</span></div>
-        <div class="hbar-line"><span class="hbar" style="width:calc((100% - 120px) * ${(p.amount / max).toFixed(4)})"></span><span class="hbar-val">${huf(p.amount)}</span></div>
-      </div>`).join('')}</div>
-      ${list.length > limit ? `<div class="more-note">+ ${list.length - limit} további ingatlan, összesen ${huf(list.slice(limit).reduce((s, p) => s + p.amount, 0))}</div>` : ''}`;
-  }
-
-  function renderUtility() {
-    const d = data;
-    const series = d.utilityCategories.map((name, i) => ({
-      name,
-      color: categoryColor($('dash'), i, name === 'Egyéb' && i === d.utilityCategories.length - 1),
-      values: d.utilityMonthly.map((m) => m.values[i]),
-    }));
-    legend($('utility-legend'), series);
-    const totals = d.utilityMonthly.map((m) => m.values.reduce((s, v) => s + v, 0));
-    renderColumns($('utility-chart'), {
-      series,
-      stacked: true,
-      emptyText: `${inYear(d.year)} még nincs felvett rezsi.`,
-      ariaLabel: `Rezsi havonta kategóriánként, ${d.year}`,
-      tooltip: (i) => ({
-        title: MONTH_NAMES[i],
-        rows: series.slice().reverse().map((s) => ({ color: s.color, label: s.name, value: huf(s.values[i]) })),
-        foot: `Összesen: ${huf(totals[i])}`,
-      }),
-    });
-    $('utility-table').innerHTML = series.length
-      ? `<table><thead><tr><th>Hónap</th>${series.map((s) => `<th class="num">${escapeHtml(s.name)}</th>`).join('')}<th class="num">Összesen</th></tr></thead><tbody>
-        ${MONTH_NAMES.map((m, i) => `<tr><td>${m}</td>${series.map((s) => `<td class="num">${huf(s.values[i])}</td>`).join('')}<td class="num cell-main">${huf(totals[i])}</td></tr>`).join('')}
-      </tbody></table>`
-      : '<div class="panel-empty">Nincs adat.</div>';
-  }
-
-  // Adózási kimutatás: SZJA 10% költséghányaddal és tételes költségelszámolással (ld. a szerveren: TaxEstimate).
-  function renderTax() {
-    const t = data.tax;
-    $('tax-card').hidden = !t;
-    if (!t) return;
-    $('tax-title').textContent = `Adózási kimutatás ${inYear(data.year)}`;
-    $('tax-sub').textContent = `Becsült SZJA (15%) a kiállított bizonylatok alapján. Bevétel: ${huf(t.income)}.`;
-    const diff = Math.abs(t.flatTax - t.itemizedTax);
-    const tile = (title, tax, better, rows) => `
-      <div class="tax-tile-head"><span class="kpi-label">${title}</span>${better ? `<span class="tax-better">Kedvezőbb, ${huf(diff)}-tal kevesebb adó</span>` : ''}</div>
-      <div class="kpi-value">${huf(tax)}</div>
-      <dl class="tax-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-    $('tax-flat').className = `tax-tile${diff && t.flatTax < t.itemizedTax ? ' is-better' : ''}`;
-    $('tax-flat').innerHTML = tile('Adó 10% költséghányaddal', t.flatTax, diff > 0 && t.flatTax < t.itemizedTax, [
-      ['Bevétel', huf(t.income)],
-      ['Költséghányad (10%)', `− ${huf(t.income - t.flatProfit)}`],
-      ['Jövedelem', huf(t.flatProfit)],
-    ]);
-    $('tax-itemized').className = `tax-tile${diff && t.itemizedTax < t.flatTax ? ' is-better' : ''}`;
-    $('tax-itemized').innerHTML = tile('Adó tételes költségelszámolással', t.itemizedTax, diff > 0 && t.itemizedTax < t.flatTax, [
-      ['Bevétel', huf(t.income)],
-      ['Felvett költségek', `− ${huf(t.costs)}`],
-      ['Jövedelem', t.itemizedProfit < 0 ? `− ${huf(-t.itemizedProfit)} (veszteség)` : huf(t.itemizedProfit)],
-    ]);
-    $('tax-withheld').hidden = !(t.withheld > 0);
-    $('tax-withheld').textContent = t.withheld > 0 ? `Ebből ${huf(t.withheld)} SZJA-t a bérlő von le a bérleti díjból, és ő fizet be (a bizonylatokon szerepel).` : '';
-    const signed = (n) => (n < 0 ? `− ${huf(-n)}` : huf(n));
-    // Veszteséges hónapnál az éves tételes adó kisebb a havi adók összegénél (az éves jövedelemből számol).
-    const lossMonth = t.months.some((m) => m.itemizedProfit < 0);
-    $('tax-table').innerHTML = `<table><thead>
-        <tr><th rowspan="2">Hónap</th><th class="num" rowspan="2">Bevétel</th><th class="num" rowspan="2">Költség</th><th class="num" colspan="2">10% költséghányad</th><th class="num" colspan="2">Tételes</th></tr>
-        <tr><th class="num">Jövedelem</th><th class="num">Adó</th><th class="num">Jövedelem</th><th class="num">Adó</th></tr>
-      </thead><tbody>
-      ${t.months.map((m, i) => `<tr><td>${MONTH_NAMES[i]}</td><td class="num">${huf(m.income)}</td><td class="num">${huf(m.costs)}</td><td class="num">${huf(m.flatProfit)}</td><td class="num">${huf(m.flatTax)}</td><td class="num">${signed(m.itemizedProfit)}</td><td class="num">${huf(m.itemizedTax)}</td></tr>`).join('')}
-      <tr><td class="cell-main">Összesen</td><td class="num cell-main">${huf(t.income)}</td><td class="num cell-main">${huf(t.costs)}</td><td class="num cell-main">${huf(t.flatProfit)}</td><td class="num cell-main">${huf(t.flatTax)}</td><td class="num cell-main">${signed(t.itemizedProfit)}</td><td class="num cell-main">${huf(t.itemizedTax)}</td></tr>
-    </tbody></table>${lossMonth ? '<p class="tax-table-note">A veszteséges hónap az éves jövedelmet csökkenti, ezért az éves tételes adó kisebb lehet a havi adók összegénél.</p>' : ''}`;
-  }
-
   function renderAll() {
     if (!data) return;
     renderLead();
@@ -357,12 +176,6 @@ requireAuth();
     renderDeadlines();
     renderKpis();
     renderPropertyCards();
-    renderTax();
-    renderBalance();
-    renderMonthly();
-    renderStatus();
-    renderProperties();
-    renderUtility();
   }
 
   let propertyId = ''; // '' = összes ingatlan
@@ -454,18 +267,5 @@ requireAuth();
 
   $('year-select').addEventListener('change', (e) => load(Number(e.target.value)));
   $('property-select').addEventListener('change', (e) => { propertyId = e.target.value; load(data?.year); });
-  let resizeTimer;
-  let lastWidth = $('dash').clientWidth;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if ($('dash').clientWidth === lastWidth) return;
-      lastWidth = $('dash').clientWidth;
-      hideTip();
-      renderBalance();
-      renderMonthly();
-      renderUtility();
-    }, 120);
-  });
   load();
 })();
