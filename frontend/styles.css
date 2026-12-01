@@ -19,7 +19,7 @@
   --bg:#F4F4F5;            /* az app háttere — ezen ül az oldalsáv és a fehér tartalom-lap */
   --surface:#FFFFFF;
   --surface-2:#FAFAFA;     /* táblázatfej, rámutatás */
-  --surface-sunken:#F4F4F5;--surface-head:#F0F5FE;
+  --surface-sunken:#F4F4F5;--surface-head:#FAFAFA;
   --line:#EAEAEC;          /* hajszálvonal a dolgok között */
   --line-strong:#D9D9DE;   /* vezérlő (mező, másodlagos gomb) széle */
 
@@ -292,10 +292,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* ============================================================
    Alkalmazás-váz — oldalsáv + tartalom
    ============================================================ */
-.app{display:flex;height:100vh;overflow:hidden;background:var(--bg);}
-/* Az oldalsáv a háttéren ül (keret és saját háttér nélkül); a márkajel és az aktív menüpont fehér kártya. */
-.sidebar{width:256px;flex-shrink:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);
-  display:flex;flex-direction:column;padding:12px;}
+.app{display:flex;height:100vh;overflow:hidden;background:var(--surface);}
+/* Fehér oldalsáv, mellette a szürke tartalom-háttér, azon a fehér kártyák és táblák (a 2026.11.22-i minta szerint). */
+.sidebar{width:256px;flex-shrink:0;height:100vh;overflow:hidden;background:var(--surface);color:var(--ink);
+  display:flex;flex-direction:column;padding:12px;border-right:1px solid var(--line);}
 .brand{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;flex-shrink:0;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);}
 .brand-mark{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--grad-brand);color:#fff;
@@ -313,8 +313,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .nav-item .ico{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
 .nav-item .ico svg{width:16px;height:16px;}
 .nav-item:hover{background:rgba(24,24,27,0.05);color:var(--ink);}
-/* Az aktív menüpont fehér kártya; a kiemelő színű jelölő az oldalsáv bal szélén ül. */
-.nav-item.active{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-xs);color:var(--ink);font-weight:600;}
+/* Az aktív menüpont szürke kitöltést kap; a kiemelő színű jelölő az oldalsáv bal szélén ül. */
+.nav-item.active{background:var(--surface-sunken);color:var(--ink);font-weight:600;}
 .nav-item.active .ico{color:var(--ink);}
 .nav-item.active::before{content:"";position:absolute;left:-13px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);}
 .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
@@ -336,11 +336,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .sidebar-version a{color:var(--muted);}
 .sidebar-version a:hover{color:var(--ink);text-decoration:underline;}
 
-/* A tartalom egy nagy fehér, lekerekített lapon ül a szürke háttéren. */
+/* A tartalom szürke háttéren ül; a kártyák és a táblák fehérek. */
 /* position:relative: a panelen belüli abszolút pozicionált elemek a panelhez tartoznak (vele görögnek, és nem
    nyújtják meg a teljes oldalt). */
-.main{position:relative;flex:1;min-width:0;height:calc(100vh - 16px);margin:8px 8px 8px 0;overflow-y:auto;padding:24px 28px 40px;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);}
+.main{position:relative;flex:1;min-width:0;height:100vh;overflow-y:auto;padding:24px 28px 40px;background:var(--bg);}
 
 /* ============================================================
    Oldalfejléc — tájékoztat (melyik rész vagyok, mi a lista állapota), nem magyaráz.
@@ -363,7 +362,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
   background:var(--amber-solid);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.04em;}
 .has-env-ribbon body{padding-top:26px;}
 .has-env-ribbon .app,.has-env-ribbon .sidebar{height:calc(100vh - 26px);}
-.has-env-ribbon .main{height:calc(100vh - 42px);}
+.has-env-ribbon .main{height:calc(100vh - 26px);}
 @media (max-width:768px){
   .has-env-ribbon .app,.has-env-ribbon .main{height:auto;}
   .has-env-ribbon .sidebar{top:26px;height:calc(100dvh - 26px);}

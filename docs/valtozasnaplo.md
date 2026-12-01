@@ -4,10 +4,11 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
-- **2026.12.01.2** — Vezérlőpult: csak a minta elemei (F-19).
+- **2026.12.01.2** — Vezérlőpult: csak a minta elemei; új háttérszínek (F-19).
   - Lekerültek a diagramok és az adózási kimutatás; a Vezérlőpulton csak a teendők, a határidők, a négy mutató és az
     ingatlan-kártyák maradtak (a kimutatások az F-24-nél külön oldalra kerülnek).
-  - A lap háttere halványszürke, a kártyák fehérek, így jól elválnak egymástól.
+  - Minden oldalon (a minta szerint): fehér oldalsáv, szürke tartalom-háttér, fehér kártyák és táblák; az aktív menüpont
+    szürke kitöltést kap. A panelek fejléce kék helyett semleges világosszürke.
 - **2026.12.01.1** — Új Vezérlőpult a minta szerint, mentés képként (F-19).
   - Fejléc: köszönés, a mai dátum és hogy hány ingatlan van kiadva; „Rezsi rögzítése” (a Rezsi felvételre, egy
     kiválasztott ingatlannál annak a rezsijére) és „Bizonylat készítése” (a Bizonylatokra) gomb.
