@@ -4,6 +4,18 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.3** — Adó és éves kimutatás külön menüpontban (F-24).
+  - Új oldal (Kimutatás → Adó és éves kimutatás) a 11.22-i minta szerint: tulajdonos- és évválasztó, a két számítás
+    (10% költséghányad / tételes, a kedvezőbb zöld kerettel), ingatlanonkénti bontás (hányad, bevétel, költség, a bérlő
+    által levont SZJA) és a tájékoztató megjegyzés.
+  - Tulajdonosonként a tulajdoni hányaddal arányosan számol (üres hányadnál egyenlő arányban); „Minden ingatlan”
+    választással hányad nélkül, teljes összeggel.
+  - Letölthető Excelben és PDF-ben. Cégnél (nem magánszemély bérbeadó) az oldal csak tájékoztat.
+- **2026.12.01.2** — Vezérlőpult: csak a minta elemei; új háttérszínek (F-19).
+  - Lekerültek a diagramok és az adózási kimutatás; a Vezérlőpulton csak a teendők, a határidők, a négy mutató és az
+    ingatlan-kártyák maradtak (a kimutatások az F-24-nél külön oldalra kerülnek).
+  - Minden oldalon (a minta szerint): fehér oldalsáv, szürke tartalom-háttér, fehér kártyák és táblák; az aktív menüpont
+    szürke kitöltést kap. A panelek fejléce kék helyett semleges világosszürke.
 - **2026.12.01.1** — Új Vezérlőpult a minta szerint, mentés képként (F-19).
   - Fejléc: köszönés, a mai dátum és hogy hány ingatlan van kiadva; „Rezsi rögzítése” (a Rezsi felvételre, egy
     kiválasztott ingatlannál annak a rezsijére) és „Bizonylat készítése” (a Bizonylatokra) gomb.

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adó és éves kimutatás | Lakáskezelő</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tax-report.css">
+</head>
+<body>
+
+<div class="app">
+  <script src="app.js"></script>
+  <script src="nav.js"></script>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Adó és éves kimutatás</h1>
+        <p>Becsült SZJA (15%) tulajdonosonként, a kiállított bizonylatok és a rögzített rezsi alapján.</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" type="button" id="xlsx-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-excel"/></svg>Excel letöltése</button>
+        <button class="btn btn-secondary" type="button" id="pdf-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-pdf"/></svg>PDF</button>
+      </div>
+    </div>
+
+    <div class="report-filter">
+      <div class="field"><label for="owner-select">Tulajdonos</label><select id="owner-select"></select></div>
+      <div class="field"><label for="year-select">Év</label><select id="year-select"></select></div>
+    </div>
+
+    <div class="form-error" id="page-error"></div>
+
+    <div class="card" id="business-note" hidden>
+      <p>Az adókimutatás magánszemély bérbeadóra készül (SZJA). Cégként a bérbeadás bevétele a társasági adóban számít, azt a könyvelő állítja össze.</p>
+    </div>
+
+    <div id="report" class="report">
+      <div class="tax-tiles">
+        <div class="tax-tile" id="tax-flat"></div>
+        <div class="tax-tile" id="tax-itemized"></div>
+      </div>
+      <p class="tax-note" id="tax-withheld" hidden></p>
+
+      <section class="card-table report-table">
+        <div class="report-table-head">
+          <h2>Ingatlanonként</h2>
+          <p id="table-sub">A tulajdoni hányaddal arányosan</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Ingatlan</th><th class="num">Hányad</th><th class="num">Bevétel része</th><th class="num">Költség része</th><th class="num">Bérlő által levont SZJA</th></tr>
+          </thead>
+          <tbody id="rows"><tr class="empty-row"><td colspan="5">Betöltés…</td></tr></tbody>
+        </table>
+      </section>
+
+      <p class="report-note"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#triangle-alert"/></svg><span>Költségként minden rögzített, nem továbbszámlázott rezsitétel számít; a továbbszámlázott tétel nem vonható le. Ez becslés, nem adótanácsadás.</span></p>
+    </div>
+  </main>
+</div>
+
+<script src="tax-report.js"></script>
+</body>
+</html>
