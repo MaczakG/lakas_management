@@ -500,3 +500,13 @@ function utilityStateTag(state) {
   if (state === 'Missing') return '<span class="status-tag missing">Hiányzik</span>';
   return '<span class="status-tag ok">Rendben</span>';
 }
+
+// F-42: a havi rácsok (Rezsi, Befizetések) keskeny képernyőn vízszintesen görgethetők; betöltéskor az aktuális hónap
+// oszlopa látszódjon (ne kelljen odagörgetni). headCells: a 12 hónap fejléccellája, month: 1–12.
+function scrollToMonth(scroller, headCells, month) {
+  if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+  const th = headCells[Math.min(Math.max(month, 1), 12) - 1];
+  if (!th) return;
+  // A kiválasztott hónap után még két hónap (vagy a sor vége) látszódjon.
+  scroller.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth * 3 - scroller.clientWidth);
+}

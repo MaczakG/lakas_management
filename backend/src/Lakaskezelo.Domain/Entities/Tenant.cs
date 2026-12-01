@@ -37,6 +37,8 @@ public class Tenant : ICompanyOwned
     public DateTime CreatedAt { get; set; }
     // Mikor kapta meg utoljára e-mailben az ingatlan beköltözési tudnivalóit (ld. MoveInItem).
     public DateTime? MoveInInfoSentAt { get; set; }
+    // Az utolsó fizetési felszólítás (lejárt bizonylatokról) kiküldésének ideje (UTC).
+    public DateTime? PaymentReminderSentAt { get; set; }
 
     // Milyen devizanemben van megadva az ingatlan bérleti díja ennél a bérlőnél — a számlán
     // mindig HUF-ra átváltva jelenik meg az aktuális MNB árfolyamon (ld. InvoiceGenerationService).

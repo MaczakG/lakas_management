@@ -74,6 +74,8 @@
             <td class="num pv-arrears${r.arrears > 0 ? ' is-due' : ''}">${r.arrears > 0 ? formatCurrency(r.arrears) : r.expected ? '0 Ft' : '–'}</td>
           </tr>`).join('') : `<tr class="empty-row"><td colspan="14">${owingOnly ? 'Nincs hátralékkal rendelkező ingatlan.' : 'Nincs aktív ingatlan.'}</td></tr>`}</tbody>
         </table></div>${legend()}</div>`;
+      const now = new Date();
+      scrollToMonth(q('.pv-scroll'), q('[data-pv="months"]').querySelectorAll('.pv-m'), data.year === now.getFullYear() ? now.getMonth() + 1 : 12);
     }
 
     function renderTiles() {

@@ -35,6 +35,8 @@
         </div>
       </div>
       <div class="form-error" id="load-error"></div>
+      <!-- F-48: az egyenleg a lap tetején, minden fülön látszik -->
+      <section class="balance-band" id="balance-band" hidden aria-label="Egyenleg"></section>
       <nav class="pd-tabs" role="tablist">
         <button class="record-tab" type="button" role="tab" data-tab="overview">Áttekintés</button>
         <button class="record-tab" type="button" role="tab" data-tab="invoices">Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
@@ -43,7 +45,6 @@
         <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
       </nav>
       <div class="record-tab-pane" data-pane="overview" role="tabpanel" hidden>
-      <section class="balance-band" id="balance-band" hidden aria-label="Egyenleg"></section>
       <section class="stat-tiles" id="summary" aria-label="Összegzés"></section>
       </div>
       <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden>

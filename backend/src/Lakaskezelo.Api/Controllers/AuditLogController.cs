@@ -108,7 +108,7 @@ public static class AuditLabels
     public static readonly Dictionary<string, string> Types = new()
     {
         [nameof(Property)] = "Ingatlan", [nameof(Tenant)] = "Bérlő", [nameof(Owner)] = "Tulajdonos", [nameof(PropertyOwner)] = "Tulajdonos az ingatlanon",
-        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsitétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló", [nameof(Expense)] = "Költség",
+        [nameof(UtilityCostEntry)] = "Havi rezsi", [nameof(UtilityItem)] = "Rezsitétel", [nameof(MoveInItem)] = "Beköltözési tudnivaló", [nameof(Expense)] = "Költség", [nameof(PropertyLogEntry)] = "Napló-bejegyzés",
         [nameof(Invoice)] = "Bizonylat", [nameof(TenantPayment)] = "Befizetés", [nameof(Document)] = "Dokumentum", [nameof(DocumentType)] = "Dokumentumtípus",
         [nameof(AppSettings)] = "Beállítások", [nameof(User)] = "Felhasználó",
     };
@@ -131,7 +131,7 @@ public static class AuditLabels
         // bérlő
         ["MoveInDate"] = "Beköltözés", ["MoveOutDate"] = "Kiköltözés", ["LeaseEndDate"] = "Szerződés lejárata", ["RentPaymentTiming"] = "Lakbér fizetése",
         ["UtilityBillingTiming"] = "Rezsi a bizonylaton", ["TenantPaysSzja"] = "A bérlő vonja le az SZJA-t", ["InvoiceAttachments"] = "Mellékletek a bizonylathoz",
-        ["MoveInInfoSentAt"] = "Beköltözési tudnivalók kiküldve", ["RentCurrency"] = "Díj devizája",
+        ["MoveInInfoSentAt"] = "Beköltözési tudnivalók kiküldve", ["PaymentReminderSentAt"] = "Fizetési felszólítás kiküldve", ["HandoverInventory"] = "Jegyzőkönyv leltára", ["Title"] = "Megnevezés", ["RentCurrency"] = "Díj devizája",
         // havi rezsi, rezsitétel, beköltözés
         ["Year"] = "Év", ["Month"] = "Hónap", ["ExcludedFromBilling"] = "Nem kerül bizonylatra", ["ForwardBilled"] = "Tovább számlázandó",
         ["IsFixed"] = "Fix", ["InChecklist"] = "Jegyzőkönyvre", ["InEmail"] = "E-mailbe",

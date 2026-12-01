@@ -96,3 +96,27 @@
   .pd-dl div{grid-template-columns:120px minmax(0,1fr);}
   .pd .card-table{overflow-x:auto;}
 }
+
+/* F-23: átadás-átvételi jegyzőkönyv ablak */
+.modal.modal-wide{max-width:760px;width:calc(100vw - 32px);}
+.pr-body{max-height:72vh;overflow:auto;}
+.pr-grid3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;}
+.pr-h{font-size:13.5px;font-weight:600;color:var(--ink);margin:14px 0 6px;}
+.pr-table{width:100%;border-collapse:collapse;margin-bottom:6px;}
+.pr-table th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 6px 4px 0;}
+.pr-table td{padding:3px 6px 3px 0;}
+.pr-table input{width:100%;height:34px;}
+.pr-table td.pr-unit{width:70px;}
+.pr-table td.pr-del{width:36px;}
+.pr-gap{margin-top:14px;}
+@media (max-width:640px){ .pr-grid3{grid-template-columns:1fr;} }
+
+/* F-21: ingatlannapló */
+.log-list{display:flex;flex-direction:column;}
+.log-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto 36px;gap:14px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);font-size:13px;}
+.log-row:first-child{border-top:0;}
+.log-date{color:var(--ink-soft);font-weight:500;font-variant-numeric:tabular-nums;}
+.log-title{font-weight:600;color:var(--ink);}
+.log-title .link{font-weight:600;}
+.log-note{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px;white-space:pre-line;}
+@media (max-width:640px){ .log-row{grid-template-columns:1fr auto;} .log-date{grid-column:1/-1;} }

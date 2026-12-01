@@ -17,8 +17,15 @@ public static class HandoverProtocolPdf
     private const string Surface = "#F4F4F5";
     private const string Accent = "#3F3F46";
 
-    public static byte[] Generate(Property property, Tenant tenant, AppSettings settings, IReadOnlyList<MoveInItem> checklist, DateOnly date)
+    // F-23: be- vagy kiköltözés, mérőóra-állások, leltár, kulcsok, észrevételek (mind elhagyható).
+    public record Details(bool MoveOut, IReadOnlyList<Contracts.HandoverMeterReading> Meters, IReadOnlyList<Contracts.HandoverInventoryRow> Inventory,
+        string? Keys, string? Notes);
+
+    public static byte[] Generate(Property property, Tenant tenant, AppSettings settings, IReadOnlyList<MoveInItem> checklist, DateOnly date,
+        Details? details = null)
     {
+        details ??= new Details(false, [], [], null, null);
+        var moveOut = details.MoveOut;
         static string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
         var dateLabel = $"{date:yyyy.MM.dd.}";
         var street = string.Join(" ", new[] { property.Street, property.FloorDoor }.Where(x => !string.IsNullOrWhiteSpace(x)));
@@ -50,11 +57,12 @@ public static class HandoverProtocolPdf
                             row.RelativeItem().Column(c =>
                             {
                                 c.Item().Text("ÁTADÁS-ÁTVÉTELI JEGYZŐKÖNYV").FontSize(19).Bold().LetterSpacing(-0.01f);
+                                c.Item().PaddingTop(2).Text(moveOut ? "KIKÖLTÖZÉS (az ingatlan visszaadása)" : "BEKÖLTÖZÉS (az ingatlan átadása)").FontSize(8.5f).Bold().FontColor(Muted).LetterSpacing(0.06f);
                                 c.Item().PaddingTop(3).Text(property.Name).FontSize(11).FontColor(Muted);
                             });
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
-                                c.Item().AlignRight().Element(x => Label(x, "Átadás napja"));
+                                c.Item().AlignRight().Element(x => Label(x, moveOut ? "Visszaadás napja" : "Átadás napja"));
                                 c.Item().AlignRight().Text(dateLabel).FontSize(12).Bold();
                             });
                         });
@@ -70,8 +78,16 @@ public static class HandoverProtocolPdf
                                 c.Item().PaddingTop(5).Text(OrDash(name)).FontSize(12).Bold();
                                 c.Item().PaddingTop(2).Text(OrDash(addr));
                             });
-                        Party("Átadó", settings.IssuerName, settings.IssuerAddress);
-                        Party("Átvevő (bérlő)", tenant.Name, tenant.Address);
+                        if (moveOut)
+                        {
+                            Party("Átadó (bérlő)", tenant.Name, tenant.Address);
+                            Party("Átvevő", settings.IssuerName, settings.IssuerAddress);
+                        }
+                        else
+                        {
+                            Party("Átadó", settings.IssuerName, settings.IssuerAddress);
+                            Party("Átvevő (bérlő)", tenant.Name, tenant.Address);
+                        }
                     });
 
                     col.Item().Column(c =>
@@ -80,7 +96,43 @@ public static class HandoverProtocolPdf
                         c.Item().PaddingTop(3).Text(string.IsNullOrEmpty(address) ? property.Name : $"{property.Name} — {address}").FontSize(11);
                     });
 
-                    col.Item().Column(section =>
+                    void Table(string title, string[] heads, float[] widths, IEnumerable<string?[]> rows)
+                    {
+                        col.Item().Column(section =>
+                        {
+                            section.Item().Text(title).FontSize(11).Bold();
+                            section.Item().PaddingTop(5).Table(table =>
+                            {
+                                table.ColumnsDefinition(columns => { foreach (var w in widths) columns.RelativeColumn(w); });
+                                table.Header(header =>
+                                {
+                                    IContainer Head(IContainer c) => c.BorderBottom(1).BorderColor(Ink).PaddingBottom(5);
+                                    foreach (var h in heads) header.Cell().Element(Head).PaddingRight(10).Element(c => Label(c, h));
+                                });
+                                foreach (var r in rows)
+                                    for (var i = 0; i < r.Length; i++)
+                                    {
+                                        var text = table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(6).PaddingRight(10).Text(r[i] ?? "");
+                                        if (i == 0) text.Bold();
+                                    }
+                            });
+                        });
+                    }
+
+                    if (details.Meters.Count > 0)
+                        Table("Mérőóra-állások", ["Mérőóra", "Gyári szám", "Állás"], [2.2f, 2f, 1.6f],
+                            details.Meters.Select(m => new[] { m.Name, m.Serial, m.Reading is null ? null : $"{m.Reading} {m.Unit}".Trim() }));
+                    if (details.Inventory.Count > 0)
+                        Table("Leltár (bútorok, eszközök)", ["Megnevezés", "Darab", "Állapot, megjegyzés"], [2.4f, 0.8f, 3f],
+                            details.Inventory.Select(r => new[] { r.Name, r.Quantity, r.Condition }));
+                    if (details.Keys is not null)
+                        col.Item().Column(c =>
+                        {
+                            c.Item().Text("Kulcsok, belépők").FontSize(11).Bold();
+                            c.Item().PaddingTop(4).Text(details.Keys);
+                        });
+
+                    if (checklist.Count > 0) col.Item().Column(section =>
                     {
                         section.Item().Text("Ellenőrzőlista").FontSize(11).Bold();
                         section.Item().PaddingTop(5).Table(table =>
@@ -111,7 +163,8 @@ public static class HandoverProtocolPdf
                     col.Item().ShowEntire().Column(c =>
                     {
                         c.Item().Element(x => Label(x, "Egyéb észrevételek"));
-                        for (var i = 0; i < 4; i++) c.Item().Height(22).BorderBottom(0.5f).BorderColor(Line);
+                        if (details.Notes is not null) c.Item().PaddingTop(4).Text(details.Notes);
+                        for (var i = 0; i < (details.Notes is null ? 4 : 2); i++) c.Item().Height(22).BorderBottom(0.5f).BorderColor(Line);
                     });
 
                     col.Item().ShowEntire().PaddingTop(10).Column(c =>
@@ -126,15 +179,23 @@ public static class HandoverProtocolPdf
                                 s.Item().PaddingTop(5).AlignCenter().Text(OrDash(name));
                                 s.Item().AlignCenter().Text(role).FontSize(8.5f).FontColor(Muted);
                             });
-                            Signature("átadó", settings.IssuerName);
-                            Signature("átvevő", tenant.Name);
+                            if (moveOut)
+                            {
+                                Signature("átadó (bérlő)", tenant.Name);
+                                Signature("átvevő", settings.IssuerName);
+                            }
+                            else
+                            {
+                                Signature("átadó", settings.IssuerName);
+                                Signature("átvevő (bérlő)", tenant.Name);
+                            }
                         });
                     });
                 });
 
                 page.Footer().PaddingTop(8).Row(row =>
                 {
-                    row.RelativeItem().Text($"Átadás-átvételi jegyzőkönyv — {property.Name}").FontSize(8).FontColor(Muted);
+                    row.RelativeItem().Text($"Átadás-átvételi jegyzőkönyv ({(moveOut ? "kiköltözés" : "beköltözés")}) — {property.Name}").FontSize(8).FontColor(Muted);
                     row.AutoItem().AlignRight().Text(text =>
                     {
                         text.DefaultTextStyle(x => x.FontSize(8).FontColor(Muted));

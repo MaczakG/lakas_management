@@ -33,13 +33,17 @@ requireAuth();
     if (d.isBusiness) return;
     const t = d.tax;
     const diff = Math.abs(t.flatTax - t.itemizedTax);
+    // F-45: a bevétel tartalmazza a bérlő által levont SZJA-t (a kiállított bizonylatok végösszege ennyivel kevesebb).
+    const income = t.withheld > 0
+      ? [['Bevétel', huf(t.income)], ['<span class="tax-sub">ebből a bérlő által levont SZJA</span>', `<span class="tax-sub">${huf(t.withheld)}</span>`]]
+      : [['Bevétel', huf(t.income)]];
     tile($('tax-flat'), '10% költséghányaddal', t.flatTax, diff > 0 && t.flatTax < t.itemizedTax, diff, [
-      ['Bevétel', huf(t.income)],
+      ...income,
       ['Költséghányad (10%)', signed(-(t.income - t.flatProfit))],
       ['Jövedelem', huf(t.flatProfit)],
     ]);
     tile($('tax-itemized'), 'Tételes költségelszámolással', t.itemizedTax, diff > 0 && t.itemizedTax < t.flatTax, diff, [
-      ['Bevétel', huf(t.income)],
+      ...income,
       ['Rezsi költségek', signed(-d.utilityCosts)],
       ['Egyéb költségek', signed(-d.otherCosts)],
       ['Jövedelem', t.itemizedProfit < 0 ? `${signed(t.itemizedProfit)} (veszteség)` : huf(t.itemizedProfit)],

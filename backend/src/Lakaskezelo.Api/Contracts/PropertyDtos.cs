@@ -13,7 +13,11 @@ public record PropertyListItemDto(
     string UtilityState = "Ok",
     // A következő bizonylat rezsi-hónapja: alapból a bizonylat időszaka, egy hónap csúszással fizető bérlőnél az előző
     // hónap. A UtilityState erre a hónapra vonatkozik.
-    int UtilityPeriodYear = 0, int UtilityPeriodMonth = 0);
+    int UtilityPeriodYear = 0, int UtilityPeriodMonth = 0,
+    // Az ingatlanlistához (F-55): cím, típus, alapterület, a bérlők egyenlege (pozitív: tartozás) és a jelenlegi
+    // bérlő azonosítója.
+    string? City = null, string? PostalCode = null, string? Street = null, string? PropertyType = null, decimal? FloorArea = null,
+    decimal Balance = 0, Guid? TenantId = null);
 
 public record PropertyDetailDto(
     Guid Id, string Name, decimal RentAmount, string? InvoicePrefix,
@@ -64,7 +68,9 @@ public record PrepareUtilityPeriodResponse(int Created);
 
 // Beköltözési tudnivalók (az ingatlan adatlapjának „Beköltözés” füle): sorok megnevezéssel és megjegyzéssel; az InEmail
 // sorok mennek ki e-mailben, az InChecklist sorok kerülnek az átadás-átvételi jegyzőkönyvre.
-public record MoveInInfoDto(List<MoveInItemDto> Items, bool Sendable, bool EmailConfigured, List<MoveInRecipientDto> Recipients);
+public record MoveInInfoDto(List<MoveInItemDto> Items, bool Sendable, bool EmailConfigured, List<MoveInRecipientDto> Recipients,
+    // F-23: a jegyzőkönyvhöz: az ingatlan összes bérlője (kiköltözéshez a volt bérlő is) és a legutóbbi leltár.
+    List<MoveInRecipientDto>? ProtocolTenants = null, List<HandoverInventoryRow>? Inventory = null);
 public record MoveInItemDto(string Label, string? Note, bool InChecklist, bool InEmail = true);
 
 // Akinek kiküldhető: az ingatlan jelenlegi vagy még be nem költözött bérlője.
@@ -74,6 +80,13 @@ public record UpdateMoveInInfoRequest(List<MoveInItemDto>? Items, bool Sendable)
 
 // Kiküldés e-mailben, illetve az átadás-átvételi jegyzőkönyv elkészítése a megadott bérlőnek.
 public record SendMoveInInfoRequest(Guid TenantId);
+
+// Átadás-átvételi jegyzőkönyv (F-23): beköltözés vagy kiköltözés, dátum, mérőóra-állások, leltár (bútorok, eszközök),
+// kulcsok, észrevételek; a bepipált beköltözési tudnivalók ellenőrzőlistaként.
+public record HandoverProtocolRequest(Guid TenantId, string? Kind = null, DateOnly? Date = null, List<HandoverMeterReading>? Meters = null,
+    List<HandoverInventoryRow>? Inventory = null, string? Keys = null, string? Notes = null);
+public record HandoverMeterReading(string Name, string? Serial, string? Reading, string? Unit);
+public record HandoverInventoryRow(string Name, string? Quantity, string? Condition);
 
 // Az elkészült jegyzőkönyv a dokumentumok közé kerül; a felület az adatlapjára visz.
 public record HandoverProtocolResponse(Guid DocumentId);

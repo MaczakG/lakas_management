@@ -36,6 +36,11 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
             [.. properties.Select(p => (p.Id, utility[p.Id].Year, utility[p.Id].Month))], ct);
         string StateOf(Property p) => states[(p.Id, utility[p.Id].Year, utility[p.Id].Month)];
 
+        var balances = await TenantBalances.ByTenantAsync(db, null, ct);
+        var today = DateOnly.FromDateTime(now);
+        Tenant? CurrentTenant(Property p) => p.Tenants.Where(t => t.MoveOutDate == null || t.MoveOutDate >= today)
+            .OrderByDescending(t => t.MoveInDate).FirstOrDefault();
+
         return Ok(properties.Select(p => new PropertyListItemDto(
             p.Id, p.Name, p.RentAmount,
             p.Tenants.FirstOrDefault(t => t.MoveOutDate == null)?.RentCurrency ?? Domain.Enums.RentCurrency.HUF,
@@ -44,7 +49,9 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
             string.Join(", ", p.Tenants.Where(t => t.MoveOutDate == null).Select(t => t.Name)),
             StateOf(p) == UtilityPeriods.Ok,
             p.BillingDayOfMonth, p.BillingHour, p.BillingMinute,
-            next[p.Id].At, next[p.Id].Period.Year, next[p.Id].Period.Month, StateOf(p), utility[p.Id].Year, utility[p.Id].Month)));
+            next[p.Id].At, next[p.Id].Period.Year, next[p.Id].Period.Month, StateOf(p), utility[p.Id].Year, utility[p.Id].Month,
+            p.City, p.PostalCode, p.Street, p.PropertyType, p.FloorArea,
+            p.Tenants.Sum(t => balances.GetValueOrDefault(t.Id)), CurrentTenant(p)?.Id)));
     }
 
     [HttpGet("{id:guid}")]

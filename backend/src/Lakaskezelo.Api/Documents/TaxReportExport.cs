@@ -40,12 +40,12 @@ public static class TaxReportExport
         x.Empty();
         x.Row(new X.Cell(""), new X.Cell(null), new X.Cell("10% költséghányaddal", X.Style.Bold), new X.Cell("Tételes költségelszámolással", X.Style.Bold));
         x.Row(new X.Cell("Bevétel"), new X.Cell(null), new X.Cell(t.Income, X.Style.Number), new X.Cell(t.Income, X.Style.Number));
+        if (t.Withheld > 0) x.Row(new X.Cell("  ebből a bérlő által levont SZJA", X.Style.Muted), new X.Cell(null), new X.Cell(t.Withheld, X.Style.Number), new X.Cell(t.Withheld, X.Style.Number));
         x.Row(new X.Cell("Költség"), new X.Cell(null), new X.Cell(-(t.Income - t.FlatProfit), X.Style.Number), new X.Cell(-t.Costs, X.Style.Number));
         x.Row(new X.Cell("  ebből rezsi", X.Style.Muted), new X.Cell(null), new X.Cell(null), new X.Cell(-r.UtilityCosts, X.Style.Number));
         x.Row(new X.Cell("  ebből egyéb költség", X.Style.Muted), new X.Cell(null), new X.Cell(null), new X.Cell(-r.OtherCosts, X.Style.Number));
         x.Row(new X.Cell("Jövedelem", X.Style.Bold), new X.Cell(null), new X.Cell(t.FlatProfit, X.Style.BoldNumber), new X.Cell(t.ItemizedProfit, X.Style.BoldNumber));
         x.Row(new X.Cell("Becsült SZJA (15%)", X.Style.Bold), new X.Cell(null), new X.Cell(t.FlatTax, X.Style.BoldNumber), new X.Cell(t.ItemizedTax, X.Style.BoldNumber));
-        if (t.Withheld > 0) x.Row(new X.Cell("Ebből a bérlő által levont és befizetett SZJA"), new X.Cell(null), new X.Cell(t.Withheld, X.Style.Number), new X.Cell(t.Withheld, X.Style.Number));
         x.Empty();
         x.Row(new X.Cell("Ingatlanonként", X.Style.Bold));
         x.Row(new X.Cell("Ingatlan", X.Style.Bold), new X.Cell("Hányad", X.Style.Bold), new X.Cell("Bevétel része", X.Style.Bold),
@@ -120,10 +120,13 @@ public static class TaxReportExport
                                     });
                                 }
                             });
+                        (string, string)[] income = t.Withheld > 0
+                            ? [("Bevétel", Ft(t.Income)), ("   ebből a bérlő által levont SZJA", MoneyFormat.Huf(t.Withheld))]
+                            : [("Bevétel", Ft(t.Income))];
                         Tile("10% költséghányaddal", t.FlatTax, diff > 0 && t.FlatTax < t.ItemizedTax,
-                            [("Bevétel", Ft(t.Income)), ("Költséghányad (10%)", Ft(-(t.Income - t.FlatProfit))), ("Jövedelem", Ft(t.FlatProfit))]);
+                            [.. income, ("Költséghányad (10%)", Ft(-(t.Income - t.FlatProfit))), ("Jövedelem", Ft(t.FlatProfit))]);
                         Tile("Tételes költségelszámolással", t.ItemizedTax, diff > 0 && t.ItemizedTax < t.FlatTax,
-                            [("Bevétel", Ft(t.Income)), ("Rezsi költségek", Ft(-r.UtilityCosts)), ("Egyéb költségek", Ft(-r.OtherCosts)), ("Jövedelem", Ft(t.ItemizedProfit))]);
+                            [.. income, ("Rezsi költségek", Ft(-r.UtilityCosts)), ("Egyéb költségek", Ft(-r.OtherCosts)), ("Jövedelem", Ft(t.ItemizedProfit))]);
                     });
 
                     if (t.Withheld > 0)

@@ -88,22 +88,37 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
     // Átadás-átvételi jegyzőkönyv a bepipált sorokból, a megadott bérlőre (dátuma a beköltözés napja, ha nincs
     // megadva, a mai nap). A PDF új dokumentumként kerül az ingatlanhoz és a bérlőhöz, „Jegyzőkönyv” típussal.
     [HttpPost("protocol")]
-    public async Task<ActionResult<HandoverProtocolResponse>> Protocol(Guid id, SendMoveInInfoRequest request, CancellationToken ct)
+    public async Task<ActionResult<HandoverProtocolResponse>> Protocol(Guid id, HandoverProtocolRequest request, CancellationToken ct)
     {
         var property = await db.Properties.Include(p => p.Tenants).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (property is null) return NotFound();
-        var tenant = MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now)).FirstOrDefault(t => t.Id == request.TenantId);
-        if (tenant is null) return BadRequest(new { message = "A bérlő nem az ingatlan jelenlegi vagy leendő bérlője." });
+        var moveOut = request.Kind == "MoveOut";
+        // Beköltözéshez a jelenlegi vagy leendő bérlő, kiköltözéshez az ingatlan bármelyik (volt) bérlője.
+        var tenant = (moveOut ? property.Tenants.ToList() : MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now)))
+            .FirstOrDefault(t => t.Id == request.TenantId);
+        if (tenant is null) return BadRequest(new { message = "A bérlő nem az ingatlan bérlője." });
         var checklist = (await ItemsAsync(id, ct)).Where(i => i.InChecklist).ToList();
-        if (checklist.Count == 0) return BadRequest(new { message = "Pipáld be (és mentsd el) azokat a sorokat, amelyek a jegyzőkönyvre kerüljenek." });
+
+        static string? Clean(string? s, int max) => string.IsNullOrWhiteSpace(s) ? null : s.Trim()[..Math.Min(s.Trim().Length, max)];
+        var meters = (request.Meters ?? []).Select(m => new HandoverMeterReading(Clean(m.Name, 80) ?? "", Clean(m.Serial, 80), Clean(m.Reading, 40), Clean(m.Unit, 10)))
+            .Where(m => m.Name.Length > 0 && (m.Serial is not null || m.Reading is not null)).Take(20).ToList();
+        var inventory = (request.Inventory ?? []).Select(r => new HandoverInventoryRow(Clean(r.Name, 120) ?? "", Clean(r.Quantity, 20), Clean(r.Condition, 200)))
+            .Where(r => r.Name.Length > 0).Take(150).ToList();
+        var keys = Clean(request.Keys, 500);
+        var notes = Clean(request.Notes, 2000);
+        if (checklist.Count == 0 && meters.Count == 0 && inventory.Count == 0 && keys is null)
+            return BadRequest(new { message = "Adj meg mérőóra-állást, leltárt vagy kulcsot (vagy pipálj be tudnivalót a jegyzőkönyvhöz)." });
 
         var settings = await settingsService.GetAsync(ct);
-        var date = tenant.MoveInDate ?? DateOnly.FromDateTime(BudapestClock.Now);
-        var pdf = HandoverProtocolPdf.Generate(property, tenant, settings, checklist, date);
+        var date = request.Date ?? (moveOut ? tenant.MoveOutDate : tenant.MoveInDate) ?? DateOnly.FromDateTime(BudapestClock.Now);
+        var pdf = HandoverProtocolPdf.Generate(property, tenant, settings, checklist, date,
+            new HandoverProtocolPdf.Details(moveOut, meters, inventory, keys, notes));
+        // A leltár megmarad az ingatlanon: a következő jegyzőkönyv ebből indul.
+        if (inventory.Count > 0) property.HandoverInventory = System.Text.Json.JsonSerializer.Serialize(inventory);
 
         var userId = User.GetUserId();
         var now = DateTime.UtcNow;
-        var name = $"Átadás-átvételi jegyzőkönyv – {tenant.Name.Trim()} ({date:yyyy.MM.dd.})";
+        var name = $"{(moveOut ? "Kiköltözési" : "Beköltözési")} jegyzőkönyv – {tenant.Name.Trim()} ({date:yyyy.MM.dd.})";
         var doc = new Document
         {
             Id = Guid.NewGuid(),
@@ -112,7 +127,7 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
             DocumentTypeId = await db.DocumentTypes.Where(t => t.Name == ProtocolTypeName).Select(t => (Guid?)t.Id).FirstOrDefaultAsync(ct),
             PropertyId = property.Id,
             TenantId = tenant.Id,
-            FileName = $"atadas-atveteli-jegyzokonyv-{date:yyyy-MM-dd}.pdf",
+            FileName = $"{(moveOut ? "kikoltozesi" : "bekoltozesi")}-jegyzokonyv-{date:yyyy-MM-dd}.pdf",
             ContentType = "application/pdf",
             SizeBytes = pdf.LongLength,
             UploadedAt = now,
@@ -149,7 +164,17 @@ public class MoveInInfoController(LakaskezeloDbContext db, IEmailSender emailSen
         (await ItemsAsync(property.Id, ct)).Select(i => new MoveInItemDto(i.Label, i.Note, i.InChecklist, i.InEmail)).ToList(),
         property.MoveInInfoSendable, await emailSender.IsConfiguredAsync(ct),
         MoveInInfo.Recipients(property.Tenants, DateOnly.FromDateTime(BudapestClock.Now))
-            .Select(t => new MoveInRecipientDto(t.Id, t.Name, t.Email, t.MoveInDate, t.MoveInInfoSentAt)).ToList());
+            .Select(t => new MoveInRecipientDto(t.Id, t.Name, t.Email, t.MoveInDate, t.MoveInInfoSentAt)).ToList(),
+        property.Tenants.OrderByDescending(t => t.MoveInDate).ThenBy(t => t.Name)
+            .Select(t => new MoveInRecipientDto(t.Id, t.Name, t.Email, t.MoveInDate, null)).ToList(),
+        Inventory(property.HandoverInventory));
+
+    private static List<HandoverInventoryRow> Inventory(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return [];
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<HandoverInventoryRow>>(json) ?? []; }
+        catch (System.Text.Json.JsonException) { return []; }
+    }
 }
 
 public static class MoveInInfo

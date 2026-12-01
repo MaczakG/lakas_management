@@ -12,6 +12,7 @@ requireAuth();
     return `${k < 10 && k !== Math.round(k) ? k.toLocaleString('hu-HU', { maximumFractionDigits: 1 }) : Math.round(k)}e`;
   };
   const ATTACH_MAX_BYTES = 15 * 1024 * 1024;
+  const NEW_LABEL = '__new__'; // a „Tétel” listában az „Új tétel…” értéke
 
   let grid = null;
   let selected = null; // { propertyId, month }
@@ -47,6 +48,8 @@ requireAuth();
         ${r.months.map((c) => cellHtml(r, c)).join('')}
         <td class="num ug-total">${r.total ? `${Math.round(r.total / 1000).toLocaleString('hu-HU')} e Ft` : '–'}</td>
       </tr>`).join('');
+    const now = new Date();
+    scrollToMonth(document.querySelector('.ug-scroll'), document.querySelectorAll('#ug-head .ug-m'), grid.year === now.getFullYear() ? now.getMonth() + 1 : 12);
     const ready = $('ug-ready');
     ready.hidden = !grid.readyTotal;
     if (grid.readyTotal) {
@@ -111,7 +114,14 @@ requireAuth();
       : '<p class="ug-empty">Ebben a hónapban még nincs rögzített tétel.</p>';
 
     const labels = [...new Set(entries.map((e) => e.label.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'hu'));
-    $('ug-labels').innerHTML = labels.map((l) => `<option value="${escapeHtml(l)}">`).join('');
+    // A „Tétel” legördülő lista: az ingatlan eddigi tételei, a végén „Új tétel…” (szabad szöveggel).
+    const sel = $('ug-label-select');
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">Válassz tételt…</option>'
+      + labels.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('')
+      + `<option value="${NEW_LABEL}">+ Új tétel…</option>`;
+    sel.value = labels.includes(keep) || keep === NEW_LABEL ? keep : (labels.length ? '' : NEW_LABEL);
+    syncLabel();
 
     const [py, pm] = prevOf(y, m);
     const prev = monthEntries(py, pm).filter((e) => e.amount > 0);
@@ -148,10 +158,29 @@ requireAuth();
     await loadGrid(grid.year);
     if (selected) { await loadEntries(); renderSelection(); }
   }
+  window.addEventListener('utility-saved', refreshAll);
 
   // ---------- új tétel ----------
+  // Új tétel választásakor a lista alatt szövegmező nyílik a névnek.
+  function syncLabel() {
+    $('ug-label').hidden = $('ug-label-select').value !== NEW_LABEL;
+  }
+  function setLabel(label) {
+    const sel = $('ug-label-select');
+    const has = [...sel.options].some((o) => o.value === label && o.value !== NEW_LABEL && label);
+    sel.value = has ? label : NEW_LABEL;
+    $('ug-label').value = has ? '' : label;
+    syncLabel();
+  }
+  const currentLabel = () => ($('ug-label-select').value === NEW_LABEL ? $('ug-label').value : $('ug-label-select').value).trim();
+  $('ug-label-select').addEventListener('change', () => {
+    syncLabel();
+    if (!$('ug-label').hidden) $('ug-label').focus(); else $('ug-amount').focus();
+  });
+
   function resetForm() {
     $('ug-form').reset();
+    syncLabel();
     files = [];
     renderFiles();
     $('ug-form-error').classList.remove('show');
@@ -198,9 +227,9 @@ requireAuth();
 
   $('ug-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const label = $('ug-label').value.trim();
+    const label = currentLabel();
     const amount = Number($('ug-amount').value);
-    if (!label) { formError('Add meg a tétel megnevezését.'); $('ug-label').focus(); return; }
+    if (!label) { formError('Válaszd ki vagy add meg a tételt.'); ($('ug-label').hidden ? $('ug-label-select') : $('ug-label')).focus(); return; }
     if (!(amount > 0)) { formError('Adj meg 0-nál nagyobb összeget.'); $('ug-amount').focus(); return; }
     formError('');
     $('ug-save').disabled = true;
@@ -252,7 +281,7 @@ requireAuth();
     const id = e.target.closest('[data-copy]')?.dataset.copy;
     const src = entries.find((x) => x.id === id);
     if (!src) return;
-    $('ug-label').value = src.label;
+    setLabel(src.label);
     $('ug-note').value = src.note || '';
     $('ug-amount').value = src.amount;
     $('ug-forward').checked = !!src.forwardBilled;

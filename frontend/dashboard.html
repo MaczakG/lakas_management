@@ -14,6 +14,7 @@
 <div class="app">
   <script src="app.js"></script>
   <script src="nav.js"></script>
+  <script src="utility-quick.js"></script>
 
   <main class="main">
     <div id="dash-export" class="dash-export">
@@ -23,7 +24,7 @@
         <p id="dash-lead"></p>
       </div>
       <div class="page-actions no-export">
-        <a class="btn btn-secondary" href="utility-entry.html" id="go-utility">Rezsi rögzítése</a>
+        <button class="btn btn-secondary" type="button" data-quick-utility id="go-utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Rezsi felvétele</button>
         <a class="btn btn-primary" href="invoice-bundles.html">Bizonylat készítése</a>
       </div>
     </div>
@@ -59,22 +60,22 @@
 
       <!-- Mutatók -->
       <div class="kpi-tiles">
-        <div class="viz-card kpi">
+        <div class="viz-card kpi is-link" data-href="invoice-bundles.html" tabindex="0" role="link" title="Bizonylatok">
           <div class="kpi-label" id="kpi-invoiced-label">Kiállítva</div>
           <div class="kpi-value" id="kpi-invoiced">–</div>
           <div class="kpi-sub" id="kpi-invoiced-sub"></div>
         </div>
-        <div class="viz-card kpi">
+        <div class="viz-card kpi is-link" data-href="payments.html" tabindex="0" role="link" title="Befizetések">
           <div class="kpi-label" id="kpi-paid-label">Befizetve</div>
           <div class="kpi-value" id="kpi-paid">–</div>
           <div class="kpi-sub" id="kpi-paid-sub"></div>
         </div>
-        <div class="viz-card kpi" id="kpi-outstanding-card">
+        <div class="viz-card kpi is-link" id="kpi-outstanding-card" data-action="outstanding" tabindex="0" role="button" title="Kintlévőség részletezése">
           <div class="kpi-label">Kintlévőség</div>
           <div class="kpi-value" id="kpi-outstanding">–</div>
           <div class="kpi-sub" id="kpi-outstanding-sub"></div>
         </div>
-        <div class="viz-card kpi">
+        <div class="viz-card kpi is-link" data-href="utility-entry.html" tabindex="0" role="link" title="Rezsi">
           <div class="kpi-label" id="kpi-utility-label">Rezsi</div>
           <div class="kpi-value" id="kpi-utility">–</div>
           <div class="kpi-sub" id="kpi-utility-sub"></div>
