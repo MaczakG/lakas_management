@@ -40,6 +40,13 @@ public static class InvoicePdfGenerator
         // csak tájékoztatásul áll a végösszeg alatt.
         var szja = lines.Where(l => l.Label == InvoiceGenerationService.SzjaLabel).Sum(l => l.Amount);
         lines = [.. lines.Where(l => l.Label != InvoiceGenerationService.SzjaLabel)];
+        // A bérleti díj sora(i) a fő táblázatban, a rezsitételek a „Rezsitételek” mellékletben. Egyetlen rezsitételnél
+        // nincs külön táblázat.
+        var rentLines = lines.Where(l => l.Label.StartsWith(InvoiceLine.RentLabel, StringComparison.Ordinal)).ToList();
+        var otherLines = lines.Where(l => !rentLines.Contains(l)).ToList();
+        var splitUtility = rentLines.Count > 0 && otherLines.Count > 1;
+        var mainLines = splitUtility ? rentLines : lines;
+        var utilityLines = splitUtility ? otherLines : [];
         static string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
 
         var document = QuestPDF.Fluent.Document.Create(container =>
@@ -136,10 +143,17 @@ public static class InvoicePdfGenerator
                                 header.Cell().BorderBottom(1).BorderColor(Ink).PaddingBottom(5).AlignRight().Element(c => Label(c, "Összeg"));
                             });
 
-                            foreach (var line in lines)
+                            // A rezsitételek külön táblázatba kerülnek (alább); itt csak az összegük egy sorban.
+                            foreach (var line in mainLines)
                             {
                                 table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4.5f).PaddingRight(12).Text(line.Label);
                                 table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4.5f).AlignRight().Text(MoneyFormat.Huf(line.Amount));
+                            }
+                            if (utilityLines.Count > 0)
+                            {
+                                table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4.5f).PaddingRight(12)
+                                    .Text($"Rezsi ({utilityLines.Count} tétel, részletezés alább)");
+                                table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4.5f).AlignRight().Text(MoneyFormat.Huf(utilityLines.Sum(l => l.Amount)));
                             }
                         });
 
@@ -173,6 +187,35 @@ public static class InvoicePdfGenerator
                             items.Item().PaddingTop(6).Text(invoice.RentConversionNote).FontSize(8.5f).FontColor(Muted);
                         }
                     });
+
+                    // ---------- melléklet: a rezsitételek részletezése ----------
+                    if (utilityLines.Count > 0)
+                    {
+                        col.Item().Column(c =>
+                        {
+                            c.Item().Element(x => Label(x, "Melléklet: rezsitételek"));
+                            c.Item().PaddingTop(4).Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                                {
+                                    columns.RelativeColumn();
+                                    columns.ConstantColumn(130);
+                                });
+                                table.Header(header =>
+                                {
+                                    header.Cell().BorderBottom(1).BorderColor(Ink).PaddingBottom(5).Element(x => Label(x, "Tétel"));
+                                    header.Cell().BorderBottom(1).BorderColor(Ink).PaddingBottom(5).AlignRight().Element(x => Label(x, "Összeg"));
+                                });
+                                foreach (var line in utilityLines)
+                                {
+                                    table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4).PaddingRight(12).Text(line.Label).FontSize(9.5f);
+                                    table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4).AlignRight().Text(MoneyFormat.Huf(line.Amount)).FontSize(9.5f);
+                                }
+                                table.Cell().PaddingTop(5).Text("Rezsi összesen").FontSize(9.5f).Bold();
+                                table.Cell().PaddingTop(5).AlignRight().Text(MoneyFormat.Huf(utilityLines.Sum(l => l.Amount))).FontSize(9.5f).Bold();
+                            });
+                        });
+                    }
 
                     // ---------- a bérleti díj jogosultjai ----------
                     if (property.PropertyOwners.Count > 0)
