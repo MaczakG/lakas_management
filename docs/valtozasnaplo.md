@@ -4,6 +4,20 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.1** — Új Vezérlőpult a minta szerint, mentés képként (F-19).
+  - Fejléc: köszönés, a mai dátum és hogy hány ingatlan van kiadva; „Rezsi rögzítése” (a Rezsi felvételre, egy
+    kiválasztott ingatlannál annak a rezsijére) és „Bizonylat készítése” (a Bizonylatokra) gomb.
+  - Teendők: lejárt fizetés (bérlőnként, az egyenlegnél nem több), hiányzó vagy kitöltendő rezsi a 31 napon belüli
+    bizonylathoz, sikertelen és még ki nem küldött bizonylat, lejárt és a Beállításokban megadott napon belül lejáró
+    szerződés. Piros: sürgős, sárga: figyelendő; mindegyik mellett ugrás a megfelelő oldalra.
+  - Közelgő határidők: bizonylatok kiállítása, fizetési határidők, be- és kiköltözés (31 napon belül), a szerződések
+    lejárata (90 napon belül).
+  - Mutatók: kiállítva az évben, befizetve az évben (és hány százaléka a kiállítottnak), kintlévőség (a tartozó bérlők
+    egyenlege, a bérlőkhöz ugrással), rezsi az évben. Az előző évi összehasonlító szöveg megszűnt.
+  - Ingatlan-kártyák: bérlő, bérleti díj, egyenleg, a következő bizonylat rezsijének állapota, a következő bizonylat
+    napja; kattintásra az ingatlan adatlapja.
+  - A diagramok és az adózási kimutatás alul, a „Kimutatások” alatt maradtak.
+  - „Mentés képként”: a Vezérlőpult PNG-képként letölthető (a szűrők és gombok nélkül).
 - **2026.11.30.8** — A bizonylat a teljes összegről szól; az SZJA csak tájékoztatás (B-06).
   - Ha a bérlő vonja le az SZJA-t, a bizonylat (PDF) tételei és végösszege a teljes összeg (lakbér + rezsi), az SZJA nem
     tételsor. A végösszeg alatt tájékoztatásul: „A bérlő által levont és befizetett SZJA” és „Átutalandó”.

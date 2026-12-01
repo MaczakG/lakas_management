@@ -8,6 +8,21 @@ namespace Lakaskezelo.Api.Billing;
 // Az egyenlegszámítás közös része a bérlők (TenantsController) és a Vezérlőpult (DashboardController) között.
 public static class TenantBalances
 {
+    // Bérlőnként: kiállított bizonylatok összege (a sikertelen nem, a sztornó negatívan) − befizetések + utólagos
+    // rezsitételek (egy bérlőre vagy mindre). Pozitív = tartozás.
+    public static async Task<Dictionary<Guid, decimal>> ByTenantAsync(LakaskezeloDbContext db, Guid? tenantId, CancellationToken ct)
+    {
+        var charged = await db.Invoices.Where(i => i.TenantId != null && i.Status != InvoiceStatus.Failed && (tenantId == null || i.TenantId == tenantId))
+            .GroupBy(i => i.TenantId!.Value).Select(g => new { g.Key, Sum = g.Sum(i => i.AmountTotal) }).ToListAsync(ct);
+        var paid = await db.TenantPayments.Where(p => tenantId == null || p.TenantId == tenantId)
+            .GroupBy(p => p.TenantId).Select(g => new { g.Key, Sum = g.Sum(p => p.Amount) }).ToListAsync(ct);
+        var result = charged.ToDictionary(c => c.Key, c => c.Sum);
+        foreach (var p in paid) result[p.Key] = result.GetValueOrDefault(p.Key) - p.Sum;
+        foreach (var o in await LateUtilitiesAsync(db, tenantId, ct))
+            result[o.TenantId] = result.GetValueOrDefault(o.TenantId) + o.Entry.Amount;
+        return result;
+    }
+
     // Az utólagos rezsitételek, az ingatlan jelenlegi bérlőjéhez rendelve — ő kapja a következő bizonylaton. Utólagos
     // a tétel, ha a hónapjára (csúszással fizetőnél a következő hónapra) az ingatlannak már van érvényes bizonylata,
     // vagyis egy már kiszámlázott hónaphoz került fel utólag: ez már tartozás, beleszámít az egyenlegbe. Csak a következő

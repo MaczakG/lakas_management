@@ -18,7 +18,7 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
     public async Task<ActionResult<List<TenantDto>>> List(CancellationToken ct)
     {
         var tenants = await db.Tenants.Include(t => t.Property).OrderBy(t => t.Name).ToListAsync(ct);
-        var balances = await BalancesAsync(null, ct);
+        var balances = await Billing.TenantBalances.ByTenantAsync(db, null, ct);
         return Ok(tenants.Select(t => ToDto(t, balances.GetValueOrDefault(t.Id))));
     }
 
@@ -27,7 +27,7 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
     {
         var tenant = await db.Tenants.Include(t => t.Property).FirstOrDefaultAsync(t => t.Id == id, ct);
         if (tenant is null) return NotFound();
-        var balances = await BalancesAsync(id, ct);
+        var balances = await Billing.TenantBalances.ByTenantAsync(db, id, ct);
         return Ok(ToDto(tenant, balances.GetValueOrDefault(id)));
     }
 
@@ -134,21 +134,6 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
     private IQueryable<Invoice> ChargedInvoices() => db.Invoices
         .Where(i => i.TenantId != null && i.Status != Domain.Enums.InvoiceStatus.Failed);
 
-    // Bérlőnként: kiállított bizonylatok összege − befizetések (egy bérlőre vagy mindre).
-    private async Task<Dictionary<Guid, decimal>> BalancesAsync(Guid? tenantId, CancellationToken ct)
-    {
-        var charged = await ChargedInvoices().Where(i => tenantId == null || i.TenantId == tenantId)
-            .GroupBy(i => i.TenantId!.Value).Select(g => new { g.Key, Sum = g.Sum(i => i.AmountTotal) }).ToListAsync(ct);
-        var paid = await db.TenantPayments.Where(p => tenantId == null || p.TenantId == tenantId)
-            .GroupBy(p => p.TenantId).Select(g => new { g.Key, Sum = g.Sum(p => p.Amount) }).ToListAsync(ct);
-        var result = charged.ToDictionary(c => c.Key, c => c.Sum);
-        foreach (var p in paid) result[p.Key] = result.GetValueOrDefault(p.Key) - p.Sum;
-        // Az utólagos rezsitétel is tartozás (ld. TenantBalances).
-        foreach (var o in await Billing.TenantBalances.LateUtilitiesAsync(db, tenantId, ct))
-            result[o.TenantId] = result.GetValueOrDefault(o.TenantId) + o.Entry.Amount;
-        return result;
-    }
-
     // A bérlő adatlapjához: a neki kiállított számlák.
     [HttpGet("{id:guid}/invoices")]
     public async Task<ActionResult<List<InvoiceDto>>> Invoices(Guid id, CancellationToken ct)
@@ -233,7 +218,7 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
         await db.SaveChangesAsync(ct);
 
         await db.Entry(tenant).Reference(t => t.Property).LoadAsync(ct);
-        var balances = await BalancesAsync(id, ct);
+        var balances = await Billing.TenantBalances.ByTenantAsync(db, id, ct);
         return Ok(ToDto(tenant, balances.GetValueOrDefault(id)));
     }
 

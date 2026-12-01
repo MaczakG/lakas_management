@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lakaskezelo.Api.Controllers;
 
-// Vezérlőpult (dashboard.html): egy év összesítői (számlák, rezsi) és a következő 30 nap eseményei.
+// Vezérlőpult (dashboard.html): a teendők és a közelgő határidők (a mai állapot), egy év összesítői (bizonylatok,
+// befizetések, rezsi) és a kintlévőség.
 // A sikertelen (Failed) számlák nem számítanak bele a kiszámlázott összegbe, mert nem mentek ki —
 // ugyanúgy, mint a számla csomagoknál; az állapot-bontásban külön látszanak.
 [Authorize]
@@ -18,7 +19,12 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
 {
     private const int UtilityCategoryLimit = 5;
     private const string OtherCategory = "Egyéb";
-    private const int UpcomingDays = 30;
+    private const int UpcomingDays = 31;
+    // A szerződés lejárata messzebbről is látszik a határidők között (a teendők közé a Beállításokban megadott
+    // értesítési napon belül kerül).
+    private const int LeaseHorizonDays = 90;
+    // A hiányzó rezsi ennyi nappal a bizonylat előtt már sürgős.
+    private const int UrgentUtilityDays = 7;
 
     [HttpGet]
     public async Task<ActionResult<DashboardDto>> Get([FromQuery] int? year, [FromQuery] Guid? propertyId, CancellationToken ct)
@@ -40,10 +46,6 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
         var current = invoices.Where(i => i.PeriodYear == y).ToList();
         var previous = invoices.Where(i => i.PeriodYear == y - 1 && i.Status != InvoiceStatus.Failed).ToList();
         var counted = current.Where(i => i.Status != InvoiceStatus.Failed).ToList();
-
-        // Az előző évvel csak az összevethető időszakot vetjük össze: a folyó évben az aktuális hónapig.
-        var compareUntilMonth = y == now.Year ? now.Month : 12;
-        var previousToDate = previous.Where(i => i.PeriodMonth <= compareUntilMonth).Sum(i => i.AmountTotal);
 
         StatusSummary Status(InvoiceStatus s) => new(
             current.Count(i => i.Status == s), current.Where(i => i.Status == s).Sum(i => i.AmountTotal));
@@ -89,7 +91,7 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
             .Select(p => new { p.Id, p.Name, p.BillingDayOfMonth, p.BillingHour, p.BillingMinute })
             .ToListAsync(ct);
         var tenants = await db.Tenants.Where(t => t.PropertyId != null && (propertyId == null || t.PropertyId == propertyId))
-            .Select(t => new { t.Id, t.Name, t.PropertyId, t.MoveInDate, t.MoveOutDate, PropertyName = t.Property!.Name, PropertyActive = t.Property.IsActive })
+            .Select(t => new { t.Id, t.Name, t.PropertyId, t.MoveInDate, t.MoveOutDate, t.LeaseEndDate, PropertyName = t.Property!.Name, PropertyActive = t.Property.IsActive })
             .ToListAsync(ct);
         var activeIds = properties.Select(p => p.Id).ToHashSet();
         var living = tenants
@@ -99,24 +101,111 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
             .ToList();
         var rented = living.Select(t => t.PropertyId!.Value).Distinct().Count();
 
-        // Közelgő események (a következő 30 nap): számla-kiküldések, be- és kiköltözések.
+        // Közelgő határidők: bizonylatok kiállítása (ingatlanonként, a következő kiküldés napja), fizetési határidők,
+        // be- és kiköltözések (31 napon belül), és a szerződések lejárata (90 napon belül).
         var horizon = today.AddDays(UpcomingDays);
-        var upcoming = new List<UpcomingEvent>();
-        foreach (var p in properties)
+        var deadlines = new List<DashboardDeadline>();
+        var nextBilling = properties.ToDictionary(p => p.Id, p => BillingCalendar.NextBilling(now, p.BillingDayOfMonth, p.BillingHour, p.BillingMinute));
+        foreach (var g in properties.Select(p => (Date: DateOnly.FromDateTime(nextBilling[p.Id].At), p.Name, p.Id))
+                     .Where(x => x.Date <= horizon).GroupBy(x => x.Date))
         {
-            var next = BillingCalendar.NextBillingAt(now, p.BillingDayOfMonth, p.BillingHour, p.BillingMinute);
-            if (DateOnly.FromDateTime(next) <= horizon)
-            {
-                upcoming.Add(new UpcomingEvent(DateOnly.FromDateTime(next), "billing", p.Id, p.Name, null, null));
-            }
+            var list = g.OrderBy(x => x.Name).ToList();
+            deadlines.Add(new DashboardDeadline(g.Key, "billing", [.. list.Select(x => x.Name)], list.Count == 1 ? list[0].Id : null, Count: list.Count));
         }
         foreach (var t in tenants.Where(t => t.PropertyActive))
         {
             if (t.MoveInDate is { } inDate && inDate >= today && inDate <= horizon)
-                upcoming.Add(new UpcomingEvent(inDate, "moveIn", t.PropertyId!.Value, t.PropertyName, t.Id, t.Name));
+                deadlines.Add(new DashboardDeadline(inDate, "moveIn", [t.PropertyName], t.PropertyId, t.Id, t.Name));
             if (t.MoveOutDate is { } outDate && outDate >= today && outDate <= horizon)
-                upcoming.Add(new UpcomingEvent(outDate, "moveOut", t.PropertyId!.Value, t.PropertyName, t.Id, t.Name));
+                deadlines.Add(new DashboardDeadline(outDate, "moveOut", [t.PropertyName], t.PropertyId, t.Id, t.Name));
+            if (t.LeaseEndDate is { } leaseEnd && t.MoveOutDate is null && leaseEnd >= today && leaseEnd <= today.AddDays(LeaseHorizonDays))
+                deadlines.Add(new DashboardDeadline(leaseEnd, "leaseEnd", [t.PropertyName], t.PropertyId, t.Id, t.Name));
         }
+
+        // Rendezetlen bizonylatok (a bérlőhöz kötött, érvényes bizonylatok közül, amelyeken még van fizetendő).
+        var open = await db.Invoices
+            .Where(i => i.TenantId != null && i.Status != InvoiceStatus.Failed && i.CancelledAt == null && i.CancelsInvoiceId == null
+                && i.PaidAt == null && i.AmountTotal > i.PaidAmount && (propertyId == null || i.PropertyId == propertyId))
+            .Select(i => new { i.TenantId, i.Number, i.DueDate, Open = i.AmountTotal - i.PaidAmount })
+            .ToListAsync(ct);
+        foreach (var g in open.Where(i => i.DueDate >= today && i.DueDate <= horizon).GroupBy(i => i.DueDate))
+            deadlines.Add(new DashboardDeadline(g.Key, "paymentDue", [], Count: g.Count(), Amount: g.Sum(i => i.Open)));
+
+        // Teendők (a mai állapot).
+        var todos = new List<DashboardTodo>();
+
+        // A következő bizonylat rezsije: hiányzik (nincs rezsitétel és rögzített tétel sem) vagy kitöltendő tétel van.
+        var lags = await UtilityPeriods.LagByPropertyAsync(db, ct);
+        var utilityPeriod = properties.ToDictionary(p => p.Id, p => UtilityPeriods.UtilityPeriodOf(nextBilling[p.Id].Period, lags.GetValueOrDefault(p.Id)));
+        var utilityStates = await UtilityPeriods.StatesAsync(db,
+            [.. properties.Select(p => (p.Id, utilityPeriod[p.Id].Year, utilityPeriod[p.Id].Month))], ct);
+        foreach (var p in properties.OrderBy(p => nextBilling[p.Id].At).ThenBy(p => p.Name))
+        {
+            var (uy, um) = utilityPeriod[p.Id];
+            var state = utilityStates[(p.Id, uy, um)];
+            var billingDate = DateOnly.FromDateTime(nextBilling[p.Id].At);
+            // Csak a közeli (31 napon belüli) bizonylat rezsije teendő.
+            if (state == UtilityPeriods.Ok || billingDate > horizon) continue;
+            var urgent = state == UtilityPeriods.Missing && billingDate <= today.AddDays(UrgentUtilityDays);
+            todos.Add(new DashboardTodo(state == UtilityPeriods.Missing ? "utilityMissing" : "utilityPending", urgent ? "urgent" : "warning",
+                p.Id, p.Name, Date: billingDate, Year: uy, Month: um));
+        }
+
+        // Lejárt fizetés: a tartozó bérlő (pozitív egyenleg) lejárt, rendezetlen bizonylatai. Az összeg legfeljebb az
+        // egyenleg (a bizonylathoz nem kötött befizetés is csökkenti a tartozást).
+        var balances = await TenantBalances.ByTenantAsync(db, null, ct);
+        var tenantInfo = await db.Tenants.Where(t => propertyId == null || t.PropertyId == propertyId)
+            .Select(t => new { t.Id, t.Name, t.PropertyId, PropertyName = t.Property != null ? t.Property.Name : null })
+            .ToDictionaryAsync(t => t.Id, ct);
+        var owing = balances.Where(b => b.Value > 0 && tenantInfo.ContainsKey(b.Key)).ToList();
+        foreach (var g in open.Where(i => i.DueDate < today && balances.GetValueOrDefault(i.TenantId!.Value) > 0).GroupBy(i => i.TenantId!.Value)
+                     .OrderBy(g => g.Min(i => i.DueDate)))
+        {
+            if (!tenantInfo.TryGetValue(g.Key, out var t)) continue;
+            var oldest = g.OrderBy(i => i.DueDate).First();
+            todos.Add(new DashboardTodo("overdue", "urgent", t.PropertyId, t.PropertyName, t.Id, t.Name,
+                Math.Min(balances[g.Key], g.Sum(i => i.Open)), g.Count(), oldest.DueDate, Reference: oldest.Number));
+        }
+
+        // Sikertelen és még ki nem küldött bizonylatok (a sztornózott és a sztornó nem).
+        var pending = await db.Invoices
+            .Where(i => i.Status != InvoiceStatus.Sent && i.CancelledAt == null && i.CancelsInvoiceId == null
+                && (propertyId == null || i.PropertyId == propertyId))
+            .Select(i => new { i.Status, i.PeriodYear, i.PeriodMonth, PropertyName = i.Property!.Name })
+            .ToListAsync(ct);
+        foreach (var (status, kind, severity) in new[] { (InvoiceStatus.Failed, "failed", "urgent"), (InvoiceStatus.Generated, "unsent", "warning") })
+        {
+            var list = pending.Where(i => i.Status == status).ToList();
+            if (list.Count == 0) continue;
+            var latest = list.OrderByDescending(i => i.PeriodYear * 12 + i.PeriodMonth).First();
+            todos.Add(new DashboardTodo(kind, severity, Count: list.Count, Year: latest.PeriodYear, Month: latest.PeriodMonth,
+                Names: [.. list.Select(i => i.PropertyName).Distinct().Order()]));
+        }
+
+        // Szerződés: lejárt (és a bérlő még ott lakik, kiköltözés nincs megadva) vagy a Beállításokban megadott napon
+        // belül lejár.
+        var noticeDays = await db.AppSettings.Select(s => (int?)s.LeaseExpiryNoticeDays).FirstOrDefaultAsync(ct) ?? 30;
+        foreach (var t in tenants.Where(t => t.PropertyActive && t.MoveOutDate == null && t.LeaseEndDate is not null
+                     && t.LeaseEndDate <= today.AddDays(noticeDays)).OrderBy(t => t.LeaseEndDate))
+        {
+            var expired = t.LeaseEndDate < today;
+            todos.Add(new DashboardTodo(expired ? "leaseExpired" : "leaseEnding", expired ? "urgent" : "info",
+                t.PropertyId, t.PropertyName, t.Id, t.Name, Date: t.LeaseEndDate));
+        }
+        var severityOrder = new Dictionary<string, int> { ["urgent"] = 0, ["warning"] = 1, ["info"] = 2 };
+        todos = [.. todos.Select((t, i) => (t, i)).OrderBy(x => severityOrder[x.t.Severity]).ThenBy(x => x.i).Select(x => x.t)];
+
+        // Kintlévőség: a tartozó bérlők egyenlege (ingatlan szerint szűrve a bérlő ingatlanára).
+        var outstandingTotal = owing.Sum(b => b.Value);
+
+        // Az évben rögzített befizetések (a befizetés napja szerint); a bizonylathoz kötött a bizonylat ingatlanához,
+        // a többi a bérlő ingatlanához tartozik.
+        var yearStart = new DateOnly(y, 1, 1);
+        var yearEnd = new DateOnly(y, 12, 31);
+        var paidInYear = await db.TenantPayments
+            .Where(p => p.Date >= yearStart && p.Date <= yearEnd
+                && (propertyId == null || (p.InvoiceId != null ? p.Invoice!.PropertyId == propertyId : p.Tenant!.PropertyId == propertyId)))
+            .SumAsync(p => p.Amount, ct);
 
         // Egyenleg ingatlanonként, a teljes időszakra (a tartozás nem évhez kötött). A bizonylat és a hozzá kötött befizetés
         // a bizonylat ingatlanához, a bizonylathoz nem kötött befizetés a bérlő ingatlanához tartozik; az ingatlan nélküli
@@ -164,10 +253,8 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
         return Ok(new DashboardDto(
             y,
             years.Distinct().OrderByDescending(v => v).ToList(),
-            compareUntilMonth,
             counted.Sum(i => i.AmountTotal),
             counted.Count,
-            previousToDate,
             Status(InvoiceStatus.Sent), Status(InvoiceStatus.Generated), Status(InvoiceStatus.Failed),
             monthly,
             byProperty,
@@ -176,7 +263,9 @@ public class DashboardController(LakaskezeloDbContext db, ICompanyContext compan
             utilityMonthly,
             properties.Count,
             rented,
-            upcoming.OrderBy(e => e.Date).ThenBy(e => e.PropertyName).ToList(),
+            todos,
+            [.. deadlines.OrderBy(e => e.Date).ThenBy(e => e.Kind).ThenBy(e => e.TenantName)],
+            paidInYear, normalized.Count(u => u.Amount != 0), outstandingTotal, owing.Count,
             allProperties,
             propertyId,
             propertyId is null ? null : living.OrderByDescending(t => t.MoveInDate).FirstOrDefault()?.Name,
