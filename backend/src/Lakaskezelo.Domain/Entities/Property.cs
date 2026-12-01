@@ -43,6 +43,9 @@ public class Property : ICompanyOwned
     // Beköltözési tudnivalók (az adatlap „Beköltözés” füle, sorai: MoveInItem): egy gombbal kiküldhetők a bérlőnek.
     // Ha a MoveInInfoSendable hamis, a tudnivalók csak belső feljegyzések.
     public bool MoveInInfoSendable { get; set; } = true;
+    // Az átadás-átvételi jegyzőkönyv leltára (bútorok, eszközök: megnevezés, darab, állapot) JSON-ban, a legutóbbi
+    // jegyzőkönyvből: a következő (pl. kiköltözési) jegyzőkönyv ebből indul (ld. MoveInInfoController.Protocol).
+    public string? HandoverInventory { get; set; }
 
     public List<PropertyOwner> PropertyOwners { get; set; } = [];
     public List<Tenant> Tenants { get; set; } = [];

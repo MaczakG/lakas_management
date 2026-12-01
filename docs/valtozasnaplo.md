@@ -4,6 +4,23 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.01.8** — Vezérlőpult, ingatlanlista, napló, jegyzőkönyv, rezsi gyorsfelvétel (F-21, F-23, F-38, F-42, F-44–F-56).
+  - Vezérlőpult: a mutatók kattinthatók (Bizonylatok, Befizetések, Rezsi); a Kintlévőség ablakban bérlőnként a
+    rendezetlen bizonylatok, felszólítás küldése, egyenleg, befizetések (F-46, F-51). A lejárt fizetés teendőnél
+    „Felszólítás”: e-mail a bérlőnek a lejárt bizonylatokról és a bankszámlaszámról (F-44).
+  - „+ Rezsi felvétele” gomb a Vezérlőpulton, az Ingatlanok, a Rezsi oldalon és az ingatlan adatlapon: egy tétel
+    rögzítése egy ablakban (F-56). A Rezsi oldalon a „Tétel” legördülő lista lett.
+  - Ingatlanok: a minta szerinti oszlopok (cím, állapot, bérlő, díj, egyenleg, rezsi, következő bizonylat), szűrő
+    (Mind / Kiadva / Üres / Inaktív), keresés címre és bérlőre (F-55).
+  - Bérlő adatlap: az egyenleg a lap tetején, minden fülön; az ingatlan Bérlő fülén az első sor (F-48).
+  - Adókimutatás: a bevétel alatt az ebből levont SZJA (F-45).
+  - Bizonylat PDF melléklete: Lakbér / Rezsi tételenként, részösszeggel / Összesen (F-50).
+  - Ingatlan adatlap új „Napló” füle: be- és kiköltözés, díjváltozás, jegyzőkönyv, költség, felszólítás, és kézi
+    bejegyzések (F-21).
+  - Átadás-átvételi jegyzőkönyv be- és kiköltözéshez: mérőóra-állások, leltár (a következő jegyzőkönyv ebből indul),
+    kulcsok, észrevételek; aláírható PDF (F-23).
+  - A havi rácsok keskeny képernyőn az aktuális hónapra görgetnek (F-42); a fix rezsitétel módosításánál jelzés,
+    hogy csak a ki nem számlázott hónapokra hat (F-38).
 - **2026.12.01.7** — Bizonylat PDF, Vezérlőpult, címek, adókimutatás (F-28, F-29, F-31, F-34).
   - Bizonylat PDF: ha sok a rezsitétel, a fő táblában csak a lakbér és egy „Rezsi (N tétel)” összesítő sor áll; a
     tételek külön „Melléklet: rezsitételek” táblában, összesen sorral (F-28).

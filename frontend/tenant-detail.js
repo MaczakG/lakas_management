@@ -156,7 +156,7 @@ function renderBalanceBand() {
   band.querySelector('[data-bb="pay"]').addEventListener('click', openPayment);
   band.querySelector('[data-bb="ledger"]').addEventListener('click', () => {
     document.querySelector('.record-tab[data-tab="balance"]').click();
-    document.querySelector('.record-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector('.pd-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
 

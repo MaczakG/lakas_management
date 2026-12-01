@@ -27,6 +27,7 @@
 <div class="app">
   <script src="app.js"></script>
   <script src="nav.js"></script>
+  <script src="utility-quick.js"></script>
   <script src="utility-modal.js"></script>
 
   <main class="main">
@@ -35,26 +36,31 @@
         <h1>Ingatlanok</h1>
         <div class="page-state" id="page-state"></div>
       </div>
+      <div class="page-actions">
+      <button class="btn btn-secondary" type="button" data-quick-utility><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Rezsi felvétele</button>
       <button class="btn btn-primary" id="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új ingatlan</button>
+      </div>
     </div>
 
     <div class="toolbar">
       <div class="search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján…">
+        <input type="text" id="search-input" placeholder="Keresés cím vagy bérlő alapján…">
       </div>
+      <div class="seg-tabs" id="prop-filter" role="tablist" aria-label="Szűrés állapot szerint"></div>
     </div>
 
     <div class="card-table">
       <table>
         <thead>
-          <tr><th>Ingatlan</th><th>Tulajdonos(ok)</th><th>Bérlő(k)</th><th>Bérleti díj</th><th>Rezsi</th><th>Kiállítás</th><th>Következő kiállítás</th></tr>
+          <tr><th>Ingatlan</th><th>Állapot</th><th>Bérlő</th><th class="num">Bérleti díj</th><th class="num">Egyenleg</th><th id="utility-col">Rezsi</th><th>Következő bizonylat</th><th class="chev-col"></th></tr>
         </thead>
         <tbody id="properties-tbody">
-          <tr class="empty-row"><td colspan="6">Betöltés…</td></tr>
+          <tr class="empty-row"><td colspan="8">Betöltés…</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="table-foot-note">Az inaktivált ingatlanok az „Inaktív” szűrő alatt maradnak meg, a korábbi bizonylataikkal együtt.</p>
   </main>
 </div>
 
@@ -157,50 +163,93 @@ async function loadProperties() {
   properties = await propsRes.json();
   owners = await ownersRes.json();
   const active = properties.filter((p) => p.isActive);
+  const rented = active.filter((p) => p.tenantNames);
+  const missing = active.filter((p) => p.tenantNames && !p.utilityComplete);
   setPageState([
-    { n: active.length, label: 'aktív', tone: 'ok' },
-    { n: properties.length - active.length, label: 'inaktív' },
-    { n: active.filter((p) => !p.utilityComplete).length, label: 'hiányos rezsi a következő bizonylathoz', tone: 'warn' },
+    { n: properties.length, label: 'ingatlan' },
+    { n: rented.length, label: 'kiadva', tone: 'ok' },
+    { n: active.length - rented.length, label: 'üres' },
+    { n: missing.length, label: 'hiányos rezsi a következő bizonylathoz', tone: 'warn' },
   ]);
+  renderFilter();
   renderProperties();
+}
+
+// F-55: állapot szerinti szűrő (Mind / Kiadva / Üres / Inaktív), a minta szerint.
+let propFilter = 'all';
+const statusOf = (p) => (!p.isActive ? 'inactive' : p.tenantNames ? 'rented' : 'vacant');
+const STATUS_TAG = {
+  rented: '<span class="status-tag ok">Kiadva</span>',
+  vacant: '<span class="status-tag inactive">Üres</span>',
+  inactive: '<span class="status-tag inactive">Inaktív</span>',
+};
+function renderFilter() {
+  const count = (f) => properties.filter((p) => f === 'all' || statusOf(p) === f).length;
+  document.getElementById('prop-filter').innerHTML = [['all', 'Mind'], ['rented', 'Kiadva'], ['vacant', 'Üres'], ['inactive', 'Inaktív']]
+    .map(([f, label]) => `<button type="button" role="tab" class="${f === propFilter ? 'active' : ''}" aria-selected="${f === propFilter}" data-filter="${f}">${label} (${count(f)})</button>`).join('');
+}
+document.getElementById('prop-filter').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-filter]')?.dataset.filter;
+  if (!f) return;
+  propFilter = f;
+  renderFilter();
+  renderProperties();
+});
+
+function addressLine(p) {
+  const parts = [[p.postalCode, p.city].filter(Boolean).join(' '), (p.propertyType || '').toLowerCase(), p.floorArea ? `${Number(p.floorArea).toLocaleString('hu-HU')} m²` : ''];
+  return parts.filter(Boolean).join(' · ');
 }
 
 function renderProperties() {
   const term = document.getElementById('search-input').value.trim().toLowerCase();
-  const filtered = properties.filter((p) => p.name.toLowerCase().includes(term));
+  const filtered = properties
+    .filter((p) => propFilter === 'all' || statusOf(p) === propFilter)
+    .filter((p) => !term || [p.name, p.city, p.street, p.postalCode, p.tenantNames, p.ownerNames].some((v) => (v || '').toLowerCase().includes(term)));
   const tbody = document.getElementById('properties-tbody');
+  // A rezsi oszlop fejléce a következő bizonylat rezsi-hónapja (ha mindnél ugyanaz), pl. „Decemberi rezsi”.
+  const months = [...new Set(properties.filter((p) => p.isActive).map((p) => p.utilityPeriodMonth))];
+  document.getElementById('utility-col').textContent = months.length === 1 && months[0] ? `${MONTH_NAMES[months[0] - 1]}i rezsi` : 'Rezsi';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">Nincs találat.</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">${properties.length ? 'Nincs találat.' : 'Még nincs ingatlan. Az „Új ingatlan” gombbal vehetsz fel.'}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filtered.map((p) => `
-    <tr class="clickable" onclick="location.href='property-detail.html?id=${p.id}'">
-      <td class="cell-main nowrap">${escapeHtml(p.name)}${!p.isActive ? ' <span class="cell-sub">(inaktív)</span>' : ''}</td>
-      <td>${escapeHtml(p.ownerNames || '–')}</td>
-      <td>${escapeHtml(p.tenantNames || '–')}</td>
-      <td class="nowrap">${formatMoney(p.rentAmount, p.rentCurrency)}</td>
-      <td title="A következő bizonylat (${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}) rezsije">${utilityStateTag(p.utilityState)}<div class="cell-sub">${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}i bizonylathoz</div></td>
-      <td class="nowrap">${String(p.billingDayOfMonth).padStart(2, '0')}. nap ${String(p.billingHour).padStart(2, '0')}:${String(p.billingMinute).padStart(2, '0')}</td>
-      <td>${p.isActive ? formatNextBilling(p.nextBillingAt, p.billingDayOfMonth) : '–'}</td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = filtered.map((p) => {
+    const st = statusOf(p);
+    const balance = Number(p.balance) || 0;
+    const utility = st !== 'rented' ? '<span class="status-tag inactive">Nem kell</span>'
+      : p.utilityState === 'Ok' ? '<span class="status-tag paid">Kész</span>' : utilityStateTag(p.utilityState);
+    const tenant = p.tenantId
+      ? `<a class="link" href="tenant-detail.html?id=${encodeURIComponent(p.tenantId)}" onclick="event.stopPropagation()">${escapeHtml(p.tenantNames)}</a>`
+      : escapeHtml(p.tenantNames || '–');
+    return `
+    <tr class="clickable${st === 'inactive' ? ' is-inactive' : ''}" onclick="location.href='property-detail.html?id=${p.id}'">
+      <td class="cell-main"><div>${escapeHtml(p.name)}</div>${addressLine(p) ? `<div class="cell-sub">${escapeHtml(addressLine(p))}</div>` : ''}</td>
+      <td>${STATUS_TAG[st]}</td>
+      <td>${tenant}</td>
+      <td class="num nowrap">${st === 'rented' ? formatMoney(p.rentAmount, p.rentCurrency) : '–'}</td>
+      <td class="num nowrap ${balance > 0 ? 'bal-due' : balance < 0 ? 'bal-over' : st === 'rented' ? 'bal-ok' : ''}">${balance !== 0 || st === 'rented' ? formatCurrency(Math.abs(balance)) + (balance < 0 ? ' túlfizetés' : '') : '–'}</td>
+      <td title="A következő bizonylat (${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}) rezsije">${utility}</td>
+      <td>${st === 'rented' ? formatNextBilling(p.nextBillingAt, p.billingDayOfMonth) : st === 'vacant' ? '–<div class="cell-sub">nincs bérlő</div>' : '–'}</td>
+      <td class="chev-col"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#chevron-left"/></svg></td>
+    </tr>`;
+  }).join('');
 }
 
 // A következő időpont, amikor a BillingSchedulerService legenerálja és kiküldi ennek az ingatlannak a
 // bizonylatát — a szerver számolja (budapesti idő, "2026-11-02T08:00:00" alakban), mert ha a beállított
 // nap hétvégére vagy munkaszüneti napra esik, a kiküldés az utána következő első munkanapra tolódik.
 function formatNextBilling(nextBillingAt, billingDay) {
-  const [date, time] = String(nextBillingAt).split('T');
+  const [date] = String(nextBillingAt).split('T');
   const [y, m, d] = date.split('-');
-  const shifted = Number(d) !== billingDay
-    ? ' <span class="cell-sub" title="A beállított nap hétvégére vagy munkaszüneti napra esik">(munkanapra tolva)</span>'
-    : '';
-  return `${y}.${m}.${d}. ${time.slice(0, 5)}${shifted}`;
+  const shifted = Number(d) !== billingDay ? ', munkanapra tolva' : '';
+  return `<span class="nowrap">${y}. ${m}. ${d}.</span><div class="cell-sub">minden hó ${billingDay}.${shifted}</div>`;
 }
 
 document.getElementById('search-input').addEventListener('input', renderProperties);
+window.addEventListener('utility-saved', loadProperties);
 
 // ---------- Tab switching ----------
 document.querySelectorAll('.tab-btn').forEach((btn) => {

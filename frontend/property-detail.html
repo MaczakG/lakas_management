@@ -18,6 +18,7 @@
   <script src="app.js"></script>
   <script src="change-guard.js"></script>
   <script src="nav.js"></script>
+  <script src="utility-quick.js"></script>
   <script src="invoice-progress.js"></script>
   <script src="utility-modal.js"></script>
 
@@ -38,7 +39,7 @@
           <p class="detail-sub" id="p-sub"></p>
         </div>
         <div class="detail-actions">
-          <a class="btn btn-secondary btn-sm" id="utility-link" href="utility-entry.html">Rezsi rögzítése</a>
+          <button class="btn btn-secondary btn-sm" type="button" id="utility-link" data-quick-utility><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Rezsi felvétele</button>
           <button class="btn btn-primary btn-sm" type="button" id="create-invoice-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-plus"/></svg>Bizonylat készítése</button>
           <div class="pd-more">
             <button class="btn btn-secondary btn-sm pd-more-btn" type="button" id="more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="További műveletek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#ellipsis"/></svg></button>
@@ -62,6 +63,7 @@
         <button class="record-tab" type="button" role="tab" data-tab="owners">Tulajdonosok <span class="panel-count" id="count-owners"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="data">Adatok</button>
         <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
+        <button class="record-tab" type="button" role="tab" data-tab="log">Napló</button>
       </nav>
 
       <!-- Áttekintés -->
@@ -147,7 +149,7 @@
               <button class="btn btn-primary" type="button" id="mi-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#send"/></svg>Kiküldés a bérlőnek</button>
               <p class="movein-hint" id="mi-send-hint"></p>
               <h3 class="movein-side-gap">Átadás-átvételi jegyzőkönyv</h3>
-              <p class="movein-hint">A „Jegyzőkönyv” oszlopban bepipált sorokból PDF készül a címzett bérlőre, a dokumentumok közé.</p>
+              <p class="movein-hint">Be- vagy kiköltözéskor: mérőóra-állások, leltár (bútorok, eszközök), kulcsok és észrevételek, plusz a „Jegyzőkönyv” oszlopban bepipált sorok. Aláírható PDF készül, a dokumentumok közé.</p>
               <button class="btn btn-secondary" type="button" id="mi-protocol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#clipboard-list"/></svg>Jegyzőkönyv készítése</button>
               <p class="movein-hint" id="mi-protocol-hint"></p>
             </div>
@@ -195,6 +197,13 @@
           <div class="pd-table-head"><div><h2>Dokumentumok</h2><p>Szerződések, számlák, jegyzőkönyvek és egyéb fájlok az ingatlanhoz.</p></div>
             <button class="btn btn-secondary" type="button" id="upload-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#upload"/></svg>Feltöltés</button></div>
           <div id="documents-body"></div>
+        </section>
+      </div>
+      <div class="record-tab-pane" data-pane="log" role="tabpanel" hidden>
+        <section class="card-table">
+          <div class="pd-table-head"><div><h2>Ingatlannapló</h2><p>Az ingatlan fontos dátumai: be- és kiköltözés, bérleti díj változás, jegyzőkönyvek, javítások és a kézi bejegyzések.</p></div>
+            <button class="btn btn-secondary" type="button" id="log-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Bejegyzés</button></div>
+          <div id="log-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
       </div>
     </div>

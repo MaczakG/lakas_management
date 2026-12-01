@@ -208,7 +208,7 @@ function renderHeader() {
   ].filter(Boolean);
   document.getElementById('p-sub').textContent = facts.join(' · ') || 'Töltsd ki az adatlapot: cím, típus, alapterület…';
   document.getElementById('toggle-active-btn').textContent = property.isActive ? 'Inaktiválás' : 'Aktiválás';
-  document.getElementById('utility-link').href = `utility-entry.html?id=${encodeURIComponent(propertyId)}`;
+  document.getElementById('utility-link').dataset.propertyId = propertyId;
 }
 
 // A több sorba törő mezők a tartalmukhoz nőnek (beíráskor, mentés / Mégse után és átméretezéskor).
@@ -323,12 +323,12 @@ function renderTenant() {
       <a class="btn btn-secondary btn-sm" href="tenant-detail.html?id=${encodeURIComponent(t.id)}">Adatlap</a>
     </div>
     <dl class="pd-dl">
+      ${row('Egyenleg', bal > 0 ? `<span class="neg">${formatCurrency(bal)} tartozás</span>` : bal < 0 ? `<span class="pos">${formatCurrency(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>')}
       ${row('E-mail', t.email ? splitEmails(t.email).map((a) => `<a class="link" href="mailto:${escapeHtml(a)}">${escapeHtml(a)}</a>`).join('<br>') : '<span class="dim">–</span>')}
       ${row('Telefon', t.phone ? escapeHtml(t.phone) : '<span class="dim">–</span>')}
       ${row('Beköltözés', t.moveInDate ? formatDate(t.moveInDate) : '<span class="dim">–</span>')}
       ${row('Szerződés lejárata', t.leaseEndDate ? `${formatDate(t.leaseEndDate)} ${leaseEndTag(t.leaseEndDate, company?.leaseExpiryNoticeDays)}` : '<span class="dim">nincs megadva</span>')}
       ${row('Díj devizája', t.rentCurrency === 'HUF' ? 'Forint' : `${escapeHtml(t.rentCurrency)} <span class="dim">(MNB-árfolyamon átszámítva)</span>`)}
-      ${row('Egyenleg', bal > 0 ? `<span class="neg">${formatCurrency(bal)} tartozás</span>` : bal < 0 ? `<span class="pos">${formatCurrency(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>')}
     </dl>${prev}`;
 }
 
@@ -568,7 +568,7 @@ function syncItemForm() {
   amount.placeholder = fixed ? '' : 'havonta kell kitölteni';
   if (!fixed) amount.value = '';
   document.getElementById('ui-item-fixed-hint').textContent = fixed
-    ? 'Minden hónapban ezzel az összeggel kerül a hónap rezsijébe.'
+    ? `Minden hónapban ezzel az összeggel kerül a hónap rezsijébe.${editingItemId ? ' A módosítás csak a még ki nem számlázott hónapokra hat; a már bizonylatra került hónapok nem változnak.' : ''}`
     : 'Az összeget havonta kell kitölteni. Amíg nincs kitöltve, a tétel nem kerül bizonylatra.';
   document.getElementById('ui-item-forward-hint').textContent = FORWARD_HINT[document.getElementById('ui-item-forward').checked];
 }
@@ -725,8 +725,7 @@ function renderMoveInSide() {
 
   let protocolReason = '';
   if (dirty) protocolReason = 'Előbb mentsd el a módosítást.';
-  else if (!moveIn.items.some((i) => i.inChecklist)) protocolReason = 'Pipálj be legalább egy sort a „Jegyzőkönyv” oszlopban.';
-  else if (!r) protocolReason = 'Rendelj bérlőt az ingatlanhoz a Bérlők oldalon.';
+  else if (!(moveIn.protocolTenants || []).length) protocolReason = 'Rendelj bérlőt az ingatlanhoz a Bérlők oldalon.';
   mi('mi-protocol').disabled = !!protocolReason;
   mi('mi-protocol-hint').textContent = protocolReason;
 }
@@ -813,29 +812,105 @@ mi('mi-send').addEventListener('click', async () => {
   }
 });
 
-// A jegyzőkönyv a dokumentumok közé kerül; elkészülte után a dokumentum adatlapja nyílik meg (előnézet, letöltés).
-mi('mi-protocol').addEventListener('click', async () => {
-  if (moveInDirty()) return;
+// F-23: átadás-átvételi jegyzőkönyv be- vagy kiköltözéskor: mérőóra-állások, leltár (bútorok, eszközök), kulcsok,
+// észrevételek; a „Jegyzőkönyv” oszlopban bepipált tudnivalók ellenőrzőlistaként kerülnek rá. A PDF a dokumentumok közé
+// kerül, elkészülte után a dokumentum adatlapja nyílik meg (előnézet, letöltés, nyomtatás aláíráshoz). A leltár
+// megmarad, a következő (pl. kiköltözési) jegyzőkönyv ebből indul.
+function protocolDialog() {
+  const tenants = moveIn.protocolTenants || [];
   const r = moveInRecipient();
-  if (!r) return;
-  const btn = mi('mi-protocol');
-  btn.disabled = true;
-  moveInState('Jegyzőkönyv készítése…');
-  try {
-    const res = await apiFetch(`/api/properties/${propertyId}/move-in-info/protocol`, { method: 'POST', body: JSON.stringify({ tenantId: r.tenantId }) });
-    if (!res.ok) {
-      moveInState('');
-      await uiAlert((await res.json().catch(() => null))?.message || 'A jegyzőkönyvet nem sikerült elkészíteni.', { title: 'Nem sikerült' });
-      return;
+  const sheet = property.sheet || {};
+  const today = new Date();
+  const dot = (d) => `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getDate()).padStart(2, '0')}.`;
+  const meters = [
+    ['Hidegvízóra', sheet.waterMeter, 'm³'], ['Melegvízóra', '', 'm³'], ['Hőmennyiségmérő', '', 'kWh'],
+    ['Villanyóra', sheet.electricityMeter, 'kWh'], ['Gázóra', sheet.gasMeter, 'm³'],
+  ];
+  const invRow = (x = {}) => `<tr>
+      <td><input type="text" class="pr-inv-name" maxlength="120" value="${escapeHtml(x.name || '')}" placeholder="pl. kanapé" aria-label="Megnevezés"></td>
+      <td><input type="text" class="pr-inv-qty" maxlength="20" value="${escapeHtml(x.quantity || '')}" placeholder="1" aria-label="Darab"></td>
+      <td><input type="text" class="pr-inv-cond" maxlength="200" value="${escapeHtml(x.condition || '')}" placeholder="pl. jó állapotú" aria-label="Állapot"></td>
+      <td class="pr-del"><button class="icon-btn" type="button" data-del-row aria-label="Sor törlése"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button></td>
+    </tr>`;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <form class="modal modal-wide" novalidate>
+      <div class="modal-head"><div><h2>Átadás-átvételi jegyzőkönyv</h2><p>Kitöltés után PDF készül, amit kinyomtatva mindkét fél aláír.</p></div>
+        <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
+      <div class="modal-body pr-body">
+        <div class="form-error" data-err></div>
+        <div class="pr-grid3">
+          <div class="field"><label for="pr-kind">Alkalom</label><select id="pr-kind"><option value="MoveIn">Beköltözés</option><option value="MoveOut">Kiköltözés</option></select></div>
+          <div class="field"><label for="pr-tenant">Bérlő</label><select id="pr-tenant">${tenants.map((t) => `<option value="${escapeHtml(t.tenantId)}"${r && r.tenantId === t.tenantId ? ' selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}</select></div>
+          <div class="field"><label for="pr-date">Dátum</label><input type="text" id="pr-date" inputmode="numeric" autocomplete="off" value="${dot(today)}"></div>
+        </div>
+        <h3 class="pr-h">Mérőóra-állások</h3>
+        <table class="pr-table"><thead><tr><th>Mérőóra</th><th>Gyári szám</th><th>Állás</th><th></th></tr></thead><tbody id="pr-meters">${meters.map(([n, serial, unit]) => `<tr>
+          <td><input type="text" class="pr-m-name" maxlength="80" value="${escapeHtml(n)}" aria-label="Mérőóra"></td>
+          <td><input type="text" class="pr-m-serial" maxlength="80" value="${escapeHtml(serial || '')}" aria-label="Gyári szám"></td>
+          <td><input type="text" class="pr-m-reading" maxlength="40" inputmode="decimal" aria-label="Állás"></td>
+          <td class="pr-unit"><input type="text" class="pr-m-unit" maxlength="10" value="${escapeHtml(unit)}" aria-label="Mértékegység"></td></tr>`).join('')}</tbody></table>
+        <p class="hint">Csak a kitöltött (állással vagy gyári számmal megadott) mérőórák kerülnek a jegyzőkönyvre.</p>
+        <h3 class="pr-h">Leltár (bútorok, eszközök)</h3>
+        <table class="pr-table"><thead><tr><th>Megnevezés</th><th>Darab</th><th>Állapot, megjegyzés</th><th></th></tr></thead><tbody id="pr-inv">${(moveIn.inventory?.length ? moveIn.inventory : [{}]).map(invRow).join('')}</tbody></table>
+        <button class="btn btn-secondary btn-sm" type="button" id="pr-inv-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Sor hozzáadása</button>
+        ${moveIn.inventory?.length ? '<p class="hint">A leltár az előző jegyzőkönyvből töltődött be; írd át, ami változott.</p>' : ''}
+        <div class="field pr-gap"><label for="pr-keys">Kulcsok, belépők</label><input type="text" id="pr-keys" maxlength="500" placeholder="pl. 2 db bejárati ajtó, 1 db kapu, 1 db postaláda"></div>
+        <div class="field"><label for="pr-notes">Észrevételek</label><textarea id="pr-notes" rows="3" maxlength="2000" placeholder="pl. a nappali falán kisebb karcolás"></textarea></div>
+        ${moveIn.items.some((i) => i.inChecklist) ? '<p class="hint">A „Jegyzőkönyv” oszlopban bepipált tudnivalók ellenőrzőlistaként szintén rákerülnek.</p>' : ''}
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" type="button" data-x>Mégse</button><button class="btn btn-primary" type="submit" data-save>Jegyzőkönyv készítése</button></div>
+    </form>`;
+  document.body.appendChild(overlay);
+  const $o = (sel) => overlay.querySelector(sel);
+  const setDate = () => {
+    const t = tenants.find((x) => x.tenantId === $o('#pr-tenant').value);
+    if ($o('#pr-kind').value === 'MoveIn' && t?.moveInDate) { const [y, m, d] = t.moveInDate.split('-'); $o('#pr-date').value = `${y}. ${m}. ${d}.`; }
+    else $o('#pr-date').value = dot(today);
+  };
+  setDate();
+  $o('#pr-kind').addEventListener('change', setDate);
+  $o('#pr-tenant').addEventListener('change', setDate);
+  $o('#pr-inv-add').addEventListener('click', () => { $o('#pr-inv').insertAdjacentHTML('beforeend', invRow()); $o('#pr-inv tr:last-child .pr-inv-name').focus(); });
+  $o('#pr-inv').addEventListener('click', (e) => { if (e.target.closest('[data-del-row]')) e.target.closest('tr').remove(); });
+  requestAnimationFrame(() => overlay.classList.add('open'));
+  const close = () => { overlay.classList.remove('open'); setTimeout(() => overlay.remove(), 200); };
+  overlay.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', close));
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+  overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $o('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fail = (m) => { $o('[data-err]').textContent = m; $o('[data-err]').classList.add('show'); $o('.pr-body').scrollTop = 0; };
+    const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?$/.exec($o('#pr-date').value.trim());
+    if (!m) { fail('A dátumot ÉÉÉÉ. HH. NN. alakban add meg.'); return; }
+    const val = (row, cls) => row.querySelector(cls).value.trim();
+    const body = {
+      tenantId: $o('#pr-tenant').value,
+      kind: $o('#pr-kind').value,
+      date: `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`,
+      meters: [...overlay.querySelectorAll('#pr-meters tr')].map((row) => ({ name: val(row, '.pr-m-name'), serial: val(row, '.pr-m-serial') || null, reading: val(row, '.pr-m-reading') || null, unit: val(row, '.pr-m-unit') || null })),
+      inventory: [...overlay.querySelectorAll('#pr-inv tr')].map((row) => ({ name: val(row, '.pr-inv-name'), quantity: val(row, '.pr-inv-qty') || null, condition: val(row, '.pr-inv-cond') || null })).filter((x) => x.name),
+      keys: $o('#pr-keys').value.trim() || null,
+      notes: $o('#pr-notes').value.trim() || null,
+    };
+    $o('[data-save]').disabled = true;
+    try {
+      const res = await apiFetch(`/api/properties/${propertyId}/move-in-info/protocol`, { method: 'POST', body: JSON.stringify(body) });
+      if (!res.ok) { fail(errorMessage(res, await readJson(res), 'A jegyzőkönyvet nem sikerült elkészíteni.')); return; }
+      const { documentId } = await res.json();
+      window.location.href = `document-detail.html?id=${encodeURIComponent(documentId)}&from=property:${encodeURIComponent(propertyId)}`;
+    } catch {
+      fail('A jegyzőkönyvet nem sikerült elkészíteni. Ellenőrizd az internetkapcsolatot.');
+    } finally {
+      $o('[data-save]').disabled = false;
     }
-    const { documentId } = await res.json();
-    window.location.href = `document-detail.html?id=${encodeURIComponent(documentId)}&from=property:${encodeURIComponent(propertyId)}`;
-  } catch {
-    moveInState('');
-    await uiAlert('A jegyzőkönyvet nem sikerült elkészíteni. Ellenőrizd az internetkapcsolatot.', { title: 'Nem sikerült' });
-  } finally {
-    renderMoveInSide();
-  }
+  });
+}
+
+mi('mi-protocol').addEventListener('click', () => {
+  if (moveInDirty()) return;
+  protocolDialog();
 });
 
 async function loadMoveIn() {
@@ -855,6 +930,7 @@ function activateTab(name) {
   document.querySelectorAll('textarea.iinput-auto').forEach(autosize); // a rejtett fülön nem mérhető
   if (name === 'utility') renderUtility(); // a diagram a látható szélességhez rajzolódik
   // A Befizetések fül az első megnyitáskor töltődik be.
+  if (name === 'log') loadLog();
   if (name === 'payments' && !paymentsView) {
     paymentsView = PaymentsView.mount(document.getElementById('payments-body'), { propertyId });
     document.getElementById('payments-body').addEventListener('payments-changed', () => load());
@@ -1035,7 +1111,7 @@ async function load() {
   let tab = current || 'overview';
   if (!current) {
     try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
-    const tabs = ['overview', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents'];
+    const tabs = ['overview', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log'];
     if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
     if (!tabs.includes(tab)) tab = 'overview';
   }
@@ -1046,3 +1122,76 @@ async function load() {
 }
 
 load();
+
+// „+ Rezsi felvétele” után a rezsi és az áttekintés frissül.
+window.addEventListener('utility-saved', () => location.reload());
+
+// ---------- F-21: Ingatlannapló ----------
+// Automatikus események (be-/kiköltözés, díjváltozás, jegyzőkönyv, költség, felszólítás) és kézi bejegyzések; csak a
+// kézi bejegyzés törölhető.
+let logData = null;
+async function loadLog() {
+  const res = await apiFetch(`/api/properties/${propertyId}/log`);
+  if (!res.ok) { document.getElementById('log-body').innerHTML = '<div class="panel-empty">Nem sikerült betölteni a naplót.</div>'; return; }
+  logData = await res.json();
+  const body = document.getElementById('log-body');
+  if (!logData.events.length) { body.innerHTML = '<div class="panel-empty">Még nincs esemény. A „Bejegyzés” gombbal vehetsz fel.</div>'; return; }
+  body.innerHTML = `<div class="log-list">${logData.events.map((e) => `
+    <div class="log-row">
+      <div class="log-date">${formatDate(e.date)}</div>
+      <div class="log-main">
+        <div class="log-title">${e.link ? `<a class="link" href="${escapeHtml(e.link)}">${escapeHtml(e.title)}</a>` : escapeHtml(e.title)}</div>
+        ${e.note ? `<div class="log-note">${escapeHtml(e.note)}</div>` : ''}
+      </div>
+      <span class="status-tag ${e.manual ? 'ok' : 'inactive'}">${escapeHtml(e.category)}</span>
+      <div class="log-act">${e.manual ? `<button class="icon-btn danger" type="button" data-del-log="${escapeHtml(e.id)}" title="Törlés" aria-label="Bejegyzés törlése"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>` : ''}</div>
+    </div>`).join('')}</div>`;
+}
+document.getElementById('log-body').addEventListener('click', async (e) => {
+  const id = e.target.closest('[data-del-log]')?.dataset.delLog;
+  if (!id) return;
+  if (!(await uiConfirm('Biztosan törlöd ezt a naplóbejegyzést?', { title: 'Bejegyzés törlése', confirmText: 'Törlés', danger: true }))) return;
+  const res = await apiFetch(`/api/properties/${propertyId}/log/${id}`, { method: 'DELETE' });
+  if (!res.ok && res.status !== 204) { await uiAlert('Nem sikerült törölni.', { title: 'Törlés' }); return; }
+  loadLog();
+});
+document.getElementById('log-add').addEventListener('click', async () => {
+  if (!logData) await loadLog();
+  const today = new Date();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <form class="modal" novalidate>
+      <div class="modal-head"><div><h2>Naplóbejegyzés</h2><p>Fontos esemény az ingatlan életében.</p></div>
+        <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
+      <div class="modal-body">
+        <div class="form-error" data-err></div>
+        <div class="field"><label for="lg-date">Dátum</label><input type="text" id="lg-date" inputmode="numeric" autocomplete="off" value="${today.getFullYear()}. ${String(today.getMonth() + 1).padStart(2, '0')}. ${String(today.getDate()).padStart(2, '0')}."></div>
+        <div class="field"><label for="lg-cat">Kategória</label><select id="lg-cat">${(logData?.categories || ['Egyéb']).map((c) => `<option>${escapeHtml(c)}</option>`).join('')}</select></div>
+        <div class="field"><label for="lg-title">Megnevezés</label><input type="text" id="lg-title" maxlength="200" placeholder="pl. Szerződés meghosszabbítva 2027. 12. 31-ig"></div>
+        <div class="field"><label for="lg-note">Megjegyzés</label><textarea id="lg-note" rows="3" maxlength="1000"></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" type="button" data-x>Mégse</button><button class="btn btn-primary" type="submit">Mentés</button></div>
+    </form>`;
+  document.body.appendChild(overlay);
+  const $o = (sel) => overlay.querySelector(sel);
+  requestAnimationFrame(() => { overlay.classList.add('open'); $o('#lg-title').focus(); });
+  const close = () => { overlay.classList.remove('open'); setTimeout(() => overlay.remove(), 200); };
+  overlay.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', close));
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+  overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $o('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fail = (m) => { $o('[data-err]').textContent = m; $o('[data-err]').classList.add('show'); };
+    const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?$/.exec($o('#lg-date').value.trim());
+    if (!m) { fail('A dátumot ÉÉÉÉ. HH. NN. alakban add meg.'); return; }
+    if (!$o('#lg-title').value.trim()) { fail('Add meg az esemény megnevezését.'); return; }
+    const res = await apiFetch(`/api/properties/${propertyId}/log`, {
+      method: 'POST',
+      body: JSON.stringify({ date: `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`, category: $o('#lg-cat').value, title: $o('#lg-title').value.trim(), note: $o('#lg-note').value.trim() || null }),
+    });
+    if (!res.ok) { fail(errorMessage(res, await readJson(res), 'Nem sikerült menteni.')); return; }
+    close();
+    loadLog();
+  });
+});

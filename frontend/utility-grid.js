@@ -48,6 +48,8 @@ requireAuth();
         ${r.months.map((c) => cellHtml(r, c)).join('')}
         <td class="num ug-total">${r.total ? `${Math.round(r.total / 1000).toLocaleString('hu-HU')} e Ft` : '–'}</td>
       </tr>`).join('');
+    const now = new Date();
+    scrollToMonth(document.querySelector('.ug-scroll'), document.querySelectorAll('#ug-head .ug-m'), grid.year === now.getFullYear() ? now.getMonth() + 1 : 12);
     const ready = $('ug-ready');
     ready.hidden = !grid.readyTotal;
     if (grid.readyTotal) {
@@ -156,6 +158,7 @@ requireAuth();
     await loadGrid(grid.year);
     if (selected) { await loadEntries(); renderSelection(); }
   }
+  window.addEventListener('utility-saved', refreshAll);
 
   // ---------- új tétel ----------
   // Új tétel választásakor a lista alatt szövegmező nyílik a névnek.
