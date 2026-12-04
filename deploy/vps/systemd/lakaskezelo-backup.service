@@ -1,0 +1,8 @@
+[Unit]
+Description=Lakáskezelő éjszakai adatbázis- és konfigurációmentés
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lakaskezelo-backup.sh

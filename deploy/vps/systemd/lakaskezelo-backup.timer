@@ -1,0 +1,10 @@
+[Unit]
+Description=Lakáskezelő éjszakai mentés (02:40, az automatikus frissítési újraindítás előtt)
+
+[Timer]
+OnCalendar=*-*-* 02:40:00
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

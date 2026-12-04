@@ -1,5 +1,8 @@
 # Éles környezet (AWS EC2)
 
+> **Költözés előkészítve:** a sybell VPS-re költözés menete és kipróbált szkriptjei: `deploy/vps/README.md`.
+> A költözés után ezt a részt az új gépre kell átírni.
+
 - **Szerver:** `i-0f4ed5f6f5afb59f0` (eu-central-1, t3.micro, Ubuntu 24.04), `https://lakaskezelo.alts.hu`
   (Elastic IP: `63.188.91.152`). A root EBS-kötet KMS-sel titkosított.
 - **Futtatókörnyezet:** .NET 10 (LTS) a `mcr.microsoft.com/dotnet/aspnet:10.0` image-ben, a beépített nem root
@@ -56,8 +59,8 @@
    cseréje után a futó konténer még a régi (törölt) mappát látná, és 403-at adna.
 5. **Ellenőrzés:** az oldal 200-at ad, az API naplójában nincs hiba, a migrációk lefutottak.
 
-A `nginx.conf` módosítása után először `docker run --rm -v $PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro -v /etc/letsencrypt:/etc/letsencrypt:ro nginx:stable-alpine nginx -t`
-paranccsal érdemes ellenőrizni.
+A `nginx.conf` módosítása után először `docker run --rm --add-host api:127.0.0.1 -v $PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro -v /etc/letsencrypt:/etc/letsencrypt:ro nginx:stable-alpine nginx -t`
+paranccsal érdemes ellenőrizni (az `--add-host` nélkül az „api” név a compose-hálózaton kívül nem oldható fel).
 
 ## Biztonsági beállítások röviden
 
