@@ -19,20 +19,12 @@
 
     <nav class="nav-scroll">
       ${item('dashboard.html', 'layout-dashboard', 'Vezérlőpult')}
-
-      <div class="nav-label">Ingatlanok</div>
       ${item('properties.html', 'house', 'Ingatlanok')}
       ${item('utility-entry.html', 'zap', 'Rezsi')}
-
-      <div class="nav-label">Alapadatok</div>
       ${item('owners.html', 'key-round', 'Tulajdonosok')}
       ${item('tenants.html', 'users', 'Bérlők')}
-
-      <div class="nav-label">Kimutatás</div>
       ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
       ${item('tax-report.html', 'chart-column', 'Adó és éves kimutatás')}
-
-      <div class="nav-label">Fiók</div>
       ${item('users.html', 'user-check', 'Felhasználók')}
       ${item('subscription.html', 'circle-dollar-sign', 'Előfizetés', 'billing')}
       ${item('settings.html', 'lock', 'Beállítások', 'admin')}
