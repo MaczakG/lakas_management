@@ -59,8 +59,6 @@
         <button class="record-tab" type="button" role="tab" data-tab="utility">Rezsi <span class="panel-count" id="count-utility"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="invoices">Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="payments">Befizetések</button>
-        <button class="record-tab" type="button" role="tab" data-tab="tenant">Bérlő és szerződés</button>
-        <button class="record-tab" type="button" role="tab" data-tab="owners">Tulajdonosok <span class="panel-count" id="count-owners"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="data">Adatok</button>
         <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="log">Napló</button>
@@ -110,13 +108,35 @@
       <!-- Befizetések -->
       <div class="record-tab-pane" data-pane="payments" role="tabpanel" hidden><div id="payments-body"></div></div>
 
-      <!-- Bérlő és szerződés -->
-      <div class="record-tab-pane" data-pane="tenant" role="tabpanel" hidden>
+      <!-- Adatok: bérlő és szerződés, tulajdonosok, az ingatlan adatai, beköltözési tudnivalók, bérlők -->
+      <div class="record-tab-pane" data-pane="data" role="tabpanel" hidden>
         <div class="pd-two">
           <section class="card pd-card" id="tenant-card"></section>
           <section class="panel">
             <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#receipt"/></svg>Szerződés és bizonylat</h2></div>
             <dl class="panel-body props" id="props-billing"></dl>
+          </section>
+        </div>
+        <section class="card-table pd-section">
+          <div class="pd-table-head">
+            <div><h2>Tulajdonosok <span class="panel-count" id="count-owners"></span></h2><p>A tulajdonosok adatai a Tulajdonosok menüpontban szerkeszthetők; itt a hányad módosítható.</p></div>
+            <button class="btn btn-secondary" type="button" id="edit-owners-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg>Szerkesztés</button>
+          </div>
+          <div id="owners-body"></div>
+        </section>
+        <p class="detail-hint pd-section">Kattints egy adatra, és írd át, majd nyomd meg a tábla jobb felső sarkában megjelenő Mentés gombot.</p>
+        <div class="masonry" id="masonry">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#house"/></svg>Alapadatok</h2></div>
+            <dl class="panel-body props" id="props-basic"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#zap"/></svg>Műszaki adatok és mérőórák</h2></div>
+            <dl class="panel-body props" id="props-tech"></dl>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-text"/></svg>Megjegyzés</h2></div>
+            <dl class="panel-body props" id="props-notes"></dl>
           </section>
         </div>
         <section class="card pd-section pd-movein">
@@ -159,36 +179,6 @@
           <div class="pd-table-head"><div><h2>Bérlők <span class="panel-count" id="count-tenants"></span></h2><p>Az ingatlan összes bérlője, a jelenlegi és a korábbiak.</p></div></div>
           <div id="tenants-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
-      </div>
-
-      <!-- Tulajdonosok -->
-      <div class="record-tab-pane" data-pane="owners" role="tabpanel" hidden>
-        <section class="card-table">
-          <div class="pd-table-head">
-            <div><h2>Tulajdonosok</h2><p>A tulajdonosok adatai a Tulajdonosok menüpontban szerkeszthetők; itt a hányad módosítható.</p></div>
-            <button class="btn btn-secondary" type="button" id="edit-owners-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg>Szerkesztés</button>
-          </div>
-          <div id="owners-body"></div>
-        </section>
-      </div>
-
-      <!-- Adatok -->
-      <div class="record-tab-pane" data-pane="data" role="tabpanel" hidden>
-        <p class="detail-hint">Kattints egy adatra, és írd át, majd nyomd meg a tábla jobb felső sarkában megjelenő Mentés gombot.</p>
-        <div class="masonry" id="masonry">
-          <section class="panel">
-            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#house"/></svg>Alapadatok</h2></div>
-            <dl class="panel-body props" id="props-basic"></dl>
-          </section>
-          <section class="panel">
-            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#zap"/></svg>Műszaki adatok és mérőórák</h2></div>
-            <dl class="panel-body props" id="props-tech"></dl>
-          </section>
-          <section class="panel">
-            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-text"/></svg>Megjegyzés</h2></div>
-            <dl class="panel-body props" id="props-notes"></dl>
-          </section>
-        </div>
       </div>
 
       <!-- Dokumentumok -->

@@ -4,6 +4,21 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.07** — Ingatlan adatlap: egy „Adatok” fül; bizonylatok: megtekintés gomb; a Bizonylatok menüpont megszűnt.
+  - Az ingatlan adatlapján a „Bérlő és szerződés”, a „Tulajdonosok” és az „Adatok” fül egy „Adatok” fül lett
+    (bérlő és szerződés, tulajdonosok, alap- és műszaki adatok, beköltözési tudnivalók, bérlők).
+  - A bizonylatlistákban új szem ikon a bizonylat megtekintéséhez; a fizetés rögzítése gomb (pipa) zöld.
+  - A „Bizonylatok” menüpont megszűnt; a Vezérlőpult „Bizonylat készítése” gombja közvetlenül a készítő ablakot
+    nyitja. A havi bizonylatlista (ZIP-export, sikertelenek újrapróbálása) a Vezérlőpult „Kiállítva” mutatójáról
+    és a teendőkből továbbra is elérhető.
+  - Menü: az „Árfolyamok” a Beállítások alá került (külön fül a Beállítások és a Napló mellett); a „Partnerek”
+    csoport neve „Alapadatok” (Tulajdonosok, Bérlők); a „Befizetések” a Kimutatás csoportba került (a Pénzügy csoport
+    megszűnt).
+- **2026.12.04** — Előkészület a sybell VPS-re költözéshez (nincs felhasználói változás).
+  - A számla-PDF-ek S3-tárolója kulccsal is elérhető (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` a `.env`-ben);
+    kulcs nélkül minden a régi (az EC2 gépszerepköre).
+  - `deploy/vps/`: a költözés kipróbált szkriptjei (VPS-előkészítés, titkosított adatátvitel, visszatöltés
+    sorszám-ellenőrzéssel, tanúsítvány, kitétel SSH-val, éjszakai mentés, ellenőrzés) és a menet leírása.
 - **2026.12.01.8** — Vezérlőpult, ingatlanlista, napló, jegyzőkönyv, rezsi gyorsfelvétel (F-21, F-23, F-38, F-42, F-44–F-56).
   - Vezérlőpult: a mutatók kattinthatók (Bizonylatok, Befizetések, Rezsi); a Kintlévőség ablakban bérlőnként a
     rendezetlen bizonylatok, felszólítás küldése, egyenleg, befizetések (F-46, F-51). A lejárt fizetés teendőnél

@@ -440,10 +440,11 @@ window.invoiceMarkPaidById = (id) => { const i = window.__invoiceCache.get(id); 
 // A bizonylat adatlapjának címe; a from paraméterrel tér vissza oda, ahonnan megnyitották.
 window.invoiceDetailUrl = (i, from) => `invoice-detail.html?id=${encodeURIComponent(i.id)}${from ? `&from=${encodeURIComponent(from)}` : ''}`;
 
-// A bizonylattáblák művelet-gombjai: PDF letöltése, újrapróbálás (sikertelennél), sztornózás (aktív, kiállított bizonylatnál).
-window.invoiceActionButtons = function (i) {
+// A bizonylattáblák művelet-gombjai: megtekintés (a bizonylat adatlapja, PDF-előnézettel), PDF letöltése, újrapróbálás
+// (sikertelennél), fizetés rögzítése (zöld pipa), sztornózás (aktív, kiállított bizonylatnál).
+window.invoiceActionButtons = function (i, from) {
   const icon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${id}"/></svg>`;
-  const buttons = [];
+  const buttons = [`<a class="icon-btn" href="${escapeHtml(invoiceDetailUrl(i, from))}" title="Megtekintés" aria-label="Bizonylat megtekintése">${icon('eye')}</a>`];
   if (i.status !== 'Failed') {
     buttons.push(`<button class="icon-btn" type="button" title="PDF letöltése" aria-label="PDF letöltése" onclick="downloadFile('/api/invoices/${i.id}/pdf', ${jsArg(i.number + '.pdf')})">${icon('download')}</button>`);
   } else if (invoiceIsActive(i)) {
@@ -451,7 +452,7 @@ window.invoiceActionButtons = function (i) {
   }
   if (invoiceCanBePaid(i)) {
     window.__invoiceCache.set(i.id, i);
-    buttons.push(`<button class="icon-btn" type="button" title="Fizetés rögzítése" aria-label="Fizetés rögzítése" onclick="invoiceMarkPaidById(${jsArg(i.id)})">${icon('check')}</button>`);
+    buttons.push(`<button class="icon-btn pay" type="button" title="Fizetés rögzítése" aria-label="Fizetés rögzítése" onclick="invoiceMarkPaidById(${jsArg(i.id)})">${icon('check')}</button>`);
   }
   if (invoiceIsActive(i) && i.status !== 'Failed') {
     buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('x')}</button>`);

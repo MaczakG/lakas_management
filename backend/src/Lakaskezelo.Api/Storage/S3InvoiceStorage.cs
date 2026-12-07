@@ -1,5 +1,6 @@
 using System.Net;
 using Amazon;
+using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Lakaskezelo.Api.Settings;
@@ -8,8 +9,10 @@ namespace Lakaskezelo.Api.Storage;
 
 // A számla-PDF-ek és a feltöltött dokumentumok tárhelye (Amazon S3) — platform-szintű: a bucket neve és régiója a Platform admin
 // felületen állítható (az üzemeltető AppSettings sora), a cégek PDF-jei a companies/{cégId}/ előtag
-// alatt vannak. A hozzáférést élesben az EC2-höz rendelt IAM-szerep adja, kulcsot nem tárolunk.
-public class S3InvoiceStorage(AppSettingsService settingsService)
+// alatt vannak. A hozzáférést az AWS EC2-n a géphez rendelt IAM-szerep adja; gépszerepkör nélküli szerveren (pl. VPS)
+// a környezeti változókból jövő, csak erre a tárolóra szóló kulcs (S3__AccessKeyId, S3__SecretAccessKey — a .env-ből,
+// ld. deploy/docker-compose.yml). Ha a kulcs üres, az AWS SDK alapértelmezett hitelesítési lánca dönt (gépszerepkör).
+public class S3InvoiceStorage(AppSettingsService settingsService, IConfiguration configuration)
 {
     private const string DefaultRegion = "eu-central-1";
 
@@ -90,6 +93,12 @@ public class S3InvoiceStorage(AppSettingsService settingsService)
             throw new InvalidOperationException("Nincs megadva S3 bucket (Platform admin → E-mail és tárhely).");
         }
         var region = string.IsNullOrWhiteSpace(settings.S3Region) ? DefaultRegion : settings.S3Region.Trim();
-        return (new AmazonS3Client(RegionEndpoint.GetBySystemName(region)), settings.S3BucketName.Trim());
+        var endpoint = RegionEndpoint.GetBySystemName(region);
+        var accessKey = configuration["S3:AccessKeyId"];
+        var secretKey = configuration["S3:SecretAccessKey"];
+        var client = !string.IsNullOrWhiteSpace(accessKey) && !string.IsNullOrWhiteSpace(secretKey)
+            ? new AmazonS3Client(new BasicAWSCredentials(accessKey.Trim(), secretKey.Trim()), endpoint)
+            : new AmazonS3Client(endpoint);
+        return (client, settings.S3BucketName.Trim());
     }
 }

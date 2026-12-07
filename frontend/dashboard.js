@@ -272,6 +272,8 @@ requireAuth();
   $('property-select').addEventListener('change', (e) => { propertyId = e.target.value; load(data?.year); });
   load();
   window.addEventListener('utility-saved', () => load(data?.year));
+  // A Bizonylatok menüpont megszűnt: a bizonylat közvetlenül innen készíthető (a kiválasztott ingatlanra, ha van).
+  $('create-invoice-btn').addEventListener('click', () => openInvoiceCreateDialog({ propertyId: data?.propertyId || null, onDone: () => load(data?.year) }));
 
   // ---------- F-51: a mutatók a megfelelő menüpontra visznek; F-46: kintlévőség részletezése ----------
   document.querySelectorAll('.kpi.is-link').forEach((card) => {
