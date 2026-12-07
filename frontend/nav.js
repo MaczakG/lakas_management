@@ -28,10 +28,8 @@
       ${item('owners.html', 'key-round', 'Tulajdonosok')}
       ${item('tenants.html', 'users', 'Bérlők')}
 
-      <div class="nav-label">Pénzügy</div>
-      ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
-
       <div class="nav-label">Kimutatás</div>
+      ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
       ${item('tax-report.html', 'chart-column', 'Adó és éves kimutatás')}
 
       <div class="nav-label">Fiók</div>

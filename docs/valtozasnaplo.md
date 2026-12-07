@@ -12,7 +12,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
     nyitja. A havi bizonylatlista (ZIP-export, sikertelenek újrapróbálása) a Vezérlőpult „Kiállítva” mutatójáról
     és a teendőkből továbbra is elérhető.
   - Menü: az „Árfolyamok” a Beállítások alá került (külön fül a Beállítások és a Napló mellett); a „Partnerek”
-    csoport neve „Alapadatok” (Tulajdonosok, Bérlők).
+    csoport neve „Alapadatok” (Tulajdonosok, Bérlők); a „Befizetések” a Kimutatás csoportba került (a Pénzügy csoport
+    megszűnt).
 - **2026.12.04** — Előkészület a sybell VPS-re költözéshez (nincs felhasználói változás).
   - A számla-PDF-ek S3-tárolója kulccsal is elérhető (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` a `.env`-ben);
     kulcs nélkül minden a régi (az EC2 gépszerepköre).
