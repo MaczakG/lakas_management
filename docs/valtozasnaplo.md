@@ -4,6 +4,10 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.07** — Ingatlan adatlap: egy „Adatok” fül; bizonylatok: megtekintés gomb.
+  - Az ingatlan adatlapján a „Bérlő és szerződés”, a „Tulajdonosok” és az „Adatok” fül egy „Adatok” fül lett
+    (bérlő és szerződés, tulajdonosok, alap- és műszaki adatok, beköltözési tudnivalók, bérlők).
+  - A bizonylatlistákban új szem ikon a bizonylat megtekintéséhez; a fizetés rögzítése gomb (pipa) zöld.
 - **2026.12.04** — Előkészület a sybell VPS-re költözéshez (nincs felhasználói változás).
   - A számla-PDF-ek S3-tárolója kulccsal is elérhető (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` a `.env`-ben);
     kulcs nélkül minden a régi (az EC2 gépszerepköre).

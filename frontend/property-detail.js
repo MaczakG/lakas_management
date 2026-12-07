@@ -433,7 +433,7 @@ function renderInvoices() {
         <td>${formatDate(i.issuedAt)}</td>
         <td class="num">${formatCurrency(i.amountTotal)}</td>
         <td>${invoiceStatusTag(i, INVOICE_STATUS)}</td>
-        <td class="num">${invoiceActionButtons(i)}</td>
+        <td class="num">${invoiceActionButtons(i, `property:${propertyId}`)}</td>
       </tr>`).join('')}</tbody></table>`;
 }
 
@@ -923,6 +923,7 @@ async function loadMoveIn() {
 // ---------- fülek ----------
 
 function activateTab(name) {
+  if (name === 'tenant' || name === 'owners') name = 'data'; // a „Bérlő és szerződés” és a „Tulajdonosok” fül az Adatok alá került
   document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
   try { localStorage.setItem('propertyDetailTab', name); } catch { /* privát mód: nem baj */ }
@@ -1111,7 +1112,7 @@ async function load() {
   let tab = current || 'overview';
   if (!current) {
     try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
-    const tabs = ['overview', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log'];
+    const tabs = ['overview', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log']; // tenant, owners → data
     if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
     if (!tabs.includes(tab)) tab = 'overview';
   }

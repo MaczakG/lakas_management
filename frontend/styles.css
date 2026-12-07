@@ -514,3 +514,8 @@ tr.is-inactive td{color:var(--muted);}
 .page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
 .qu-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .qu-new{margin-top:8px;}
+
+/* Bizonylattáblák: a fizetés rögzítése zöld pipa; a megtekintés (szem) link is gombként néz ki */
+a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft);text-decoration:none;}
+.icon-btn.pay{color:#15803D;border-color:#BBE5C8;background:#F0FAF3;}
+.icon-btn.pay:not(:disabled):hover{color:#fff;background:#16A34A;border-color:#16A34A;}

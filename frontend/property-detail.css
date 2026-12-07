@@ -28,7 +28,7 @@
 .pd .record-tab-pane .panel-empty{min-height:0;padding:28px 12px;}
 .pd .record-tab-pane thead th{position:static;}
 .pd-section{margin-top:16px;}
-.pd [data-pane="data"] > .detail-hint{margin:0 0 10px;}
+.pd [data-pane="data"] > .detail-hint{margin:16px 0 10px;}
 
 /* Kártyák */
 .pd-card{padding:18px 20px;}

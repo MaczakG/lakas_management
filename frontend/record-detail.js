@@ -157,7 +157,7 @@ function renderInvoiceTable(invoices, emptyText, { showProperty = true, showTena
         <td>${formatDate(i.issuedAt)}</td>
         <td class="num">${formatCurrency(i.amountTotal)}</td>
         <td>${window.invoiceStatusTag ? invoiceStatusTag(i, DETAIL_INVOICE_STATUS) : `<span class="status-tag ${escapeHtml(i.status)}">${DETAIL_INVOICE_STATUS[i.status] || escapeHtml(i.status)}</span>`}</td>
-        <td class="num">${window.invoiceActionButtons ? invoiceActionButtons(i)
+        <td class="num">${window.invoiceActionButtons ? invoiceActionButtons(i, from)
           : (i.status !== 'Failed' ? `<button class="icon-btn" type="button" title="PDF letöltése" aria-label="PDF letöltése" onclick="downloadFile('/api/invoices/${i.id}/pdf', ${jsArg(i.number + '.pdf')})">${DETAIL_ICON('download')}</button>` : '')}</td>
       </tr>`).join('')}</tbody></table>`;
 }
