@@ -120,3 +120,11 @@
 .log-title .link{font-weight:600;}
 .log-note{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px;white-space:pre-line;}
 @media (max-width:640px){ .log-row{grid-template-columns:1fr auto;} .log-date{grid-column:1/-1;} }
+
+/* F-58/F-59: Pénzügyek fül — ugrólinkek és szakaszcímek */
+.pd-jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
+.pd-jump a{font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);}
+.pd-jump a:hover{color:var(--ink);border-color:var(--line-strong);}
+.pd-group-title{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink);margin:26px 0 10px;scroll-margin-top:12px;}
+#pd-rezsi,#pd-ismetlodo{scroll-margin-top:12px;}
+#pd-rezsi.pv-tiles-card{padding:18px 20px;}

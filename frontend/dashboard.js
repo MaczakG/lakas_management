@@ -63,7 +63,7 @@ requireAuth();
       case 'utilityPending':
         title = t.kind === 'utilityMissing' ? `Hiányzik a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsi` : `Kitöltendő tétel a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsiben`;
         sub = `${t.propertyName} · a bizonylat ${shortDate(t.date)} készül`;
-        action = link(`utility-entry.html?id=${encodeURIComponent(t.propertyId)}`, 'Rögzítés');
+        action = link(`property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility`, 'Rögzítés');
         break;
       case 'overdue': {
         const days = -dayDiff(t.date);
@@ -280,6 +280,8 @@ requireAuth();
     const go = () => {
       if (card.dataset.action === 'outstanding') { openOutstanding(); return; }
       const pid = data?.propertyId;
+      // Egy ingatlanra szűrve a Rezsi az ingatlan Pénzügyek fülére visz (F-58).
+      if (pid && card.dataset.href === 'utility-entry.html') { location.href = `property-detail.html?id=${encodeURIComponent(pid)}#utility`; return; }
       location.href = card.dataset.href + (pid && card.dataset.href !== 'invoice-bundles.html' ? `?id=${encodeURIComponent(pid)}` : '');
     };
     card.addEventListener('click', (e) => { if (!e.target.closest('a,button')) go(); });
