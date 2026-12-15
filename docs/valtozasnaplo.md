@@ -4,6 +4,15 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.15** — Előző egyenleg a bizonylaton; Pénzügyek fül az ingatlan adatlapján (F-41, F-58, F-59).
+  - A bizonylaton a végösszeg alatt az előző egyenleg (hátralék vagy túlfizetés) és a „Fizetendő összesen”,
+    tájékoztatásul (a bizonylat összegének nem része); a kísérő e-mailben és a bizonylat adatlapján is (F-41).
+  - Az ingatlan adatlapján új „Pénzügyek” fül: a rezsi havi csempékkel (a Befizetések mintájára: rögzítve /
+    kitöltendő / hiányzik), a kiválasztott hónap tételei, a befizetések, a bizonylatok és az ismétlődő
+    rezsitételek egy helyen; a „Rezsi” menüpont megszűnt (F-58, F-59).
+  - Ingatlanok: a Mind / Kiadva / Üres / Inaktív szűrő megszűnt; az inaktív ingatlanok a lista végén.
+  - Ingatlan adatlap: a figyelmeztető sáv új, semleges kinézetű — soronként egy teendő (Rezsi, Hátralék) a
+    megoldás gombjával.
 - **2026.12.07.2** — Menü: csoportcímek nélkül, egy listában.
 - **2026.12.07** — Ingatlan adatlap: egy „Adatok” fül; bizonylatok: megtekintés gomb; a Bizonylatok menüpont megszűnt.
   - Az ingatlan adatlapján a „Bérlő és szerződés”, a „Tulajdonosok” és az „Adatok” fül egy „Adatok” fül lett

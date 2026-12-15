@@ -20,7 +20,6 @@
     <nav class="nav-scroll">
       ${item('dashboard.html', 'layout-dashboard', 'Vezérlőpult')}
       ${item('properties.html', 'house', 'Ingatlanok')}
-      ${item('utility-entry.html', 'zap', 'Rezsi')}
       ${item('owners.html', 'key-round', 'Tulajdonosok')}
       ${item('tenants.html', 'users', 'Bérlők')}
       ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
@@ -46,7 +45,7 @@
   const fromPage = { property: 'properties.html', tenant: 'tenants.html', owner: 'owners.html', bundles: 'invoice-bundles.html' }[from];
   // Az Árfolyamok a Beállítások alá tartozik.
   const activePage = { 'property-detail.html': 'properties.html', 'tenant-detail.html': 'tenants.html', 'owner-detail.html': 'owners.html',
-    'exchange-rates.html': 'settings.html',
+    'exchange-rates.html': 'settings.html', 'utility-entry.html': 'properties.html', 'invoice-bundles.html': 'dashboard.html',
     'document-detail.html': fromPage || 'properties.html', 'invoice-detail.html': fromPage || 'invoice-bundles.html' }[page] || page;
   window.__currentPage = page;
   document.querySelectorAll('.sidebar .nav-item[href]').forEach((a) => {

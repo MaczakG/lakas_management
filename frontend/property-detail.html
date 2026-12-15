@@ -56,9 +56,7 @@
 
       <nav class="pd-tabs" role="tablist">
         <button class="record-tab" type="button" role="tab" data-tab="overview">Áttekintés</button>
-        <button class="record-tab" type="button" role="tab" data-tab="utility">Rezsi <span class="panel-count" id="count-utility"></span></button>
-        <button class="record-tab" type="button" role="tab" data-tab="invoices">Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
-        <button class="record-tab" type="button" role="tab" data-tab="payments">Befizetések</button>
+        <button class="record-tab" type="button" role="tab" data-tab="finance">Pénzügyek</button>
         <button class="record-tab" type="button" role="tab" data-tab="data">Adatok</button>
         <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="log">Napló</button>
@@ -74,13 +72,15 @@
       </div>
 
       <!-- Rezsi -->
-      <div class="record-tab-pane" data-pane="utility" role="tabpanel" hidden>
-        <section class="card pd-card viz-root">
+      <!-- Pénzügyek (F-58, F-59): rezsi havi csempékkel, befizetések, bizonylatok, ismétlődő rezsitételek -->
+      <div class="record-tab-pane" data-pane="finance" role="tabpanel" hidden>
+        <nav class="pd-jump" aria-label="Ugrás"><a href="#pd-rezsi">Rezsi</a><a href="#pd-befizetesek">Befizetések</a><a href="#pd-bizonylatok">Bizonylatok</a><a href="#pd-ismetlodo">Ismétlődő rezsitételek</a></nav>
+        <section class="card pv-tiles-card" id="pd-rezsi">
           <div class="pd-card-head">
             <h2 id="pd-chart-title">Havi rezsi</h2>
             <div class="pd-card-tools"><span class="pd-chart-total" id="pd-chart-total"></span><select id="pd-utility-year" aria-label="Év"></select></div>
           </div>
-          <div class="viz-plot" id="pd-utility-chart"></div>
+          <div class="pv-tiles" id="pd-utility-tiles"></div>
         </section>
         <section class="card-table pd-section">
           <div class="pd-table-head">
@@ -89,8 +89,12 @@
           </div>
           <div id="utility-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
+        <h2 class="pd-group-title" id="pd-befizetesek">Befizetések</h2>
+        <div id="payments-body"></div>
+        <h2 class="pd-group-title" id="pd-bizonylatok">Bizonylatok <span class="panel-count" id="count-invoices"></span></h2>
+        <div class="card-table"><div id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
         <!-- Rezsitételek: a havi rezsi, amelyből a hónapok rezsije készül -->
-        <section class="card-table pd-section">
+        <section class="card-table pd-section" id="pd-ismetlodo">
           <div class="pd-table-head">
             <div><h2>Havonta ismétlődő rezsitételek <span class="panel-count" id="count-utilityitems"></span></h2>
               <p>Ezekből készül el a hónapok rezsije: a fix tétel a megadott összeggel, a nem fix kitöltendőként.</p></div>
@@ -100,13 +104,8 @@
         </section>
       </div>
 
-      <!-- Bizonylatok -->
-      <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden>
-        <div class="card-table"><div id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
-      </div>
 
       <!-- Befizetések -->
-      <div class="record-tab-pane" data-pane="payments" role="tabpanel" hidden><div id="payments-body"></div></div>
 
       <!-- Adatok: bérlő és szerződés, tulajdonosok, az ingatlan adatai, beköltözési tudnivalók, bérlők -->
       <div class="record-tab-pane" data-pane="data" role="tabpanel" hidden>

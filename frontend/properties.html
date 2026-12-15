@@ -47,7 +47,6 @@
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
         <input type="text" id="search-input" placeholder="Keresés cím vagy bérlő alapján…">
       </div>
-      <div class="seg-tabs" id="prop-filter" role="tablist" aria-label="Szűrés állapot szerint"></div>
     </div>
 
     <div class="card-table">
@@ -60,7 +59,7 @@
         </tbody>
       </table>
     </div>
-    <p class="table-foot-note">Az inaktivált ingatlanok az „Inaktív” szűrő alatt maradnak meg, a korábbi bizonylataikkal együtt.</p>
+    <p class="table-foot-note">Az inaktivált ingatlanok a lista végén, „Inaktív” jelöléssel maradnak meg, a korábbi bizonylataikkal együtt.</p>
   </main>
 </div>
 
@@ -171,30 +170,15 @@ async function loadProperties() {
     { n: active.length - rented.length, label: 'üres' },
     { n: missing.length, label: 'hiányos rezsi a következő bizonylathoz', tone: 'warn' },
   ]);
-  renderFilter();
   renderProperties();
 }
 
-// F-55: állapot szerinti szűrő (Mind / Kiadva / Üres / Inaktív), a minta szerint.
-let propFilter = 'all';
 const statusOf = (p) => (!p.isActive ? 'inactive' : p.tenantNames ? 'rented' : 'vacant');
 const STATUS_TAG = {
   rented: '<span class="status-tag ok">Kiadva</span>',
   vacant: '<span class="status-tag inactive">Üres</span>',
   inactive: '<span class="status-tag inactive">Inaktív</span>',
 };
-function renderFilter() {
-  const count = (f) => properties.filter((p) => f === 'all' || statusOf(p) === f).length;
-  document.getElementById('prop-filter').innerHTML = [['all', 'Mind'], ['rented', 'Kiadva'], ['vacant', 'Üres'], ['inactive', 'Inaktív']]
-    .map(([f, label]) => `<button type="button" role="tab" class="${f === propFilter ? 'active' : ''}" aria-selected="${f === propFilter}" data-filter="${f}">${label} (${count(f)})</button>`).join('');
-}
-document.getElementById('prop-filter').addEventListener('click', (e) => {
-  const f = e.target.closest('[data-filter]')?.dataset.filter;
-  if (!f) return;
-  propFilter = f;
-  renderFilter();
-  renderProperties();
-});
 
 function addressLine(p) {
   const parts = [[p.postalCode, p.city].filter(Boolean).join(' '), (p.propertyType || '').toLowerCase(), p.floorArea ? `${Number(p.floorArea).toLocaleString('hu-HU')} m²` : ''];
@@ -203,9 +187,10 @@ function addressLine(p) {
 
 function renderProperties() {
   const term = document.getElementById('search-input').value.trim().toLowerCase();
+  // Az inaktív ingatlanok a lista végén.
   const filtered = properties
-    .filter((p) => propFilter === 'all' || statusOf(p) === propFilter)
-    .filter((p) => !term || [p.name, p.city, p.street, p.postalCode, p.tenantNames, p.ownerNames].some((v) => (v || '').toLowerCase().includes(term)));
+    .filter((p) => !term || [p.name, p.city, p.street, p.postalCode, p.tenantNames, p.ownerNames].some((v) => (v || '').toLowerCase().includes(term)))
+    .sort((a, b) => (b.isActive - a.isActive) || a.name.localeCompare(b.name, 'hu'));
   const tbody = document.getElementById('properties-tbody');
   // A rezsi oszlop fejléce a következő bizonylat rezsi-hónapja (ha mindnél ugyanaz), pl. „Decemberi rezsi”.
   const months = [...new Set(properties.filter((p) => p.isActive).map((p) => p.utilityPeriodMonth))];

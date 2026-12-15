@@ -30,6 +30,12 @@ public static class InvoicePdfGenerator
     // InvoiceGenerationService szándékosan nem tölti fel azt a listát (ld. ottani megjegyzés).
     // Sztornó bizonylatnál (invoice.IsStorno) a cancelsNumber az eredeti (sztornózott) bizonylat száma; a sorok
     // ilyenkor az eredeti sorok negatív összegekkel.
+    // F-41: az előző egyenleg egy sorban (számlázó megjegyzéséhez); 0 / null esetén nincs.
+    public static string? PreviousBalanceNote(decimal? previous, decimal total) => previous is { } p && p != 0
+        ? (p > 0 ? $"Előző egyenleg (hátralék): {MoneyFormat.Huf(p)}" : $"Előző egyenleg (túlfizetés): {MoneyFormat.Huf(-p)}")
+          + $"; fizetendő összesen: {MoneyFormat.Huf(Math.Max(0, total + p))} (tájékoztató)"
+        : null;
+
     public static byte[] Generate(Invoice invoice, Property property, Tenant? tenant, AppSettings settings, List<InvoiceLine> lines, string? cancelsNumber = null)
     {
         var periodLabel = $"{invoice.PeriodYear}. {MonthNames[invoice.PeriodMonth - 1]}";
@@ -164,6 +170,29 @@ public static class InvoicePdfGenerator
                                 total.RelativeItem().AlignMiddle().Text("Összesen").FontSize(11).Bold();
                                 total.AutoItem().AlignMiddle().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(15).Bold();
                             });
+
+                        // F-41: az előző egyenleg tájékoztatásul (a bizonylat összegének nem része), és a fizetendő összesen.
+                        if (invoice.PreviousBalance is { } prev && prev != 0 && !invoice.IsStorno)
+                        {
+                            var toPay = lines.Sum(l => l.Amount) + szja + prev;
+                            items.Item().ShowEntire().PaddingTop(8).AlignRight().Width(300).PaddingHorizontal(14).Column(c =>
+                            {
+                                c.Item().Row(r =>
+                                {
+                                    r.RelativeItem().Text(prev > 0 ? "Előző egyenleg (hátralék)" : "Előző egyenleg (túlfizetés)").FontSize(9.5f);
+                                    r.AutoItem().PaddingLeft(10).Text(prev > 0 ? MoneyFormat.Huf(prev) : $"− {MoneyFormat.Huf(-prev)}").FontSize(9.5f);
+                                });
+                                c.Item().PaddingTop(3).BorderTop(0.5f).BorderColor(Line).PaddingTop(4).Row(r =>
+                                {
+                                    r.RelativeItem().Text("Fizetendő összesen").FontSize(11).Bold();
+                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(Math.Max(0, toPay))).FontSize(11).Bold();
+                                });
+                                c.Item().PaddingTop(3).Text(prev > 0
+                                        ? "Az előző egyenleg a korábbi, még rendezetlen bizonylatokból adódik; tájékoztató, a bizonylat összegének nem része."
+                                        : "A korábbi túlfizetés beszámítva; tájékoztató, a bizonylat összegének nem része.")
+                                    .FontSize(8).FontColor(Muted);
+                            });
+                        }
 
                         if (szja != 0)
                         {

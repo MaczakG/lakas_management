@@ -235,5 +235,5 @@ public class InvoicesController(LakaskezeloDbContext db, InvoiceGenerationServic
         invoice.PeriodYear, invoice.PeriodMonth, invoice.Number, invoice.IssuedAt, invoice.DueDate,
         invoice.AmountTotal, invoice.Status, invoice.SentAt, invoice.ErrorMessage,
         [.. InvoiceLine.InDisplayOrder(invoice.Lines).Select(l => new InvoiceLineDto(l.Label, l.Amount))], invoice.CancelledAt, invoice.CancelsInvoiceId, invoice.Provider,
-        invoice.PaidAt, invoice.PaidAmount, invoice.AttachmentsAvailable, invoice.AttachmentsSent);
+        invoice.PaidAt, invoice.PaidAmount, invoice.AttachmentsAvailable, invoice.AttachmentsSent, invoice.PreviousBalance);
 }

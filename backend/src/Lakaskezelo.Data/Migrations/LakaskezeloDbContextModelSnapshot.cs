@@ -593,6 +593,9 @@ namespace Lakaskezelo.Data.Migrations
                     b.Property<int>("PeriodYear")
                         .HasColumnType("integer");
 
+                    b.Property<decimal?>("PreviousBalance")
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<Guid>("PropertyId")
                         .HasColumnType("uuid");
 
