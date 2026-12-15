@@ -102,6 +102,19 @@ public class InvoiceGenerationService(
             PeriodMonth = month,
         };
 
+        // F-41: a bérlő egyenlege a kiállítás előtt. Ami ezzel a bizonylattal kerül terhelésre, kimarad belőle: az
+        // utólagos rezsitétel, amely most kerül a bizonylatra, és az újra kiállított régi bizonylat összege.
+        decimal? previousBalance = null;
+        if (tenant is not null)
+        {
+            var balance = (await TenantBalances.ByTenantAsync(db, tenant.Id, ct)).GetValueOrDefault(tenant.Id);
+            var lateIds = (await TenantBalances.LateUtilitiesAsync(db, tenant.Id, ct)).Select(l => l.Entry.Id).ToHashSet();
+            balance -= billable.Where(u => lateIds.Contains(u.Id)).Sum(u => u.Amount);
+            if (existing is not null && existing.TenantId == tenant.Id && existing.Status != InvoiceStatus.Failed) balance -= existing.AmountTotal;
+            previousBalance = Math.Round(balance, 2);
+        }
+        invoice.PreviousBalance = previousBalance == 0 ? null : previousBalance;
+
         invoice.TenantId = tenant?.Id;
         invoice.IssuedAt = DateTime.UtcNow;
         invoice.DueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(8);
@@ -193,7 +206,8 @@ public class InvoiceGenerationService(
                 var utilityVat = property.UtilityVat ?? settings.DefaultUtilityVat;
                 var today = DateOnly.FromDateTime(BudapestClock.Now);
                 var comment = $"{property.Name}, {year}. {MonthName(month)}"
-                    + (string.IsNullOrWhiteSpace(conversionNote) ? "" : $"\n{conversionNote}");
+                    + (string.IsNullOrWhiteSpace(conversionNote) ? "" : $"\n{conversionNote}")
+                    + (InvoicePdfGenerator.PreviousBalanceNote(invoice.PreviousBalance, invoice.AmountTotal) is { } pb ? $"\n{pb}" : "");
                 var request = new Invoicing.ProviderInvoiceRequest(
                     Invoicing.InvoicingProviders.BuyerFor(tenant, property),
                     [.. newLines.Select(l => new Invoicing.ProviderLine(
@@ -251,6 +265,9 @@ public class InvoiceGenerationService(
                     ? (provider is null ? DefaultInvoiceEmailSubject : DefaultProviderEmailSubject) : settings.InvoiceEmailSubject);
                 var bodyText = Fill(string.IsNullOrWhiteSpace(settings.InvoiceEmailBody)
                     ? (provider is null ? DefaultInvoiceEmailBody : DefaultProviderEmailBody) : settings.InvoiceEmailBody);
+                // F-41: az előző egyenleg (hátralék / túlfizetés) és a fizetendő összesen, tájékoztatásul.
+                if (!invoice.IsStorno && InvoicePdfGenerator.PreviousBalanceNote(invoice.PreviousBalance, invoice.AmountTotal) is { } prevNote)
+                    bodyText += "\n\n" + prevNote + ".";
 
                 var bodyParagraphsHtml = string.Concat(bodyText
                     .Split("\n\n", StringSplitOptions.RemoveEmptyEntries)

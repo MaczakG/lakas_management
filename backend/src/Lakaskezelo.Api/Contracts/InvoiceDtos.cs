@@ -11,7 +11,9 @@ public record InvoiceDto(
     List<InvoiceLineDto> Lines, DateTime? CancelledAt = null, Guid? CancelsInvoiceId = null, string? Provider = null,
     DateOnly? PaidAt = null, decimal PaidAmount = 0,
     // A rezsitételek csatolmányai: hány tartozott a bizonylathoz, és hány ment ki az e-maillel.
-    int AttachmentsAvailable = 0, int AttachmentsSent = 0);
+    int AttachmentsAvailable = 0, int AttachmentsSent = 0,
+    // A bérlő kiállításkori előző egyenlege (tájékoztató, F-41).
+    decimal? PreviousBalance = null);
 
 public record InvoicePaymentRequest(DateOnly Date, decimal Amount, string? Note = null);
 

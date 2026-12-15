@@ -105,6 +105,13 @@ function render() {
 
   // A bérlő által levont SZJA nem tétel: a bizonylat a teljes összegről szól (a PDF-en is), a levonás és az
   // átutalandó összeg (= a bizonylat nyilvántartott összege) a végösszeg alatt áll.
+  // F-41: az előző egyenleg (kiállításkori) tájékoztatásul, és a fizetendő összesen — a bizonylat összegének nem része.
+  const prevBalanceRows = () => {
+    const prev = Number(invoice.previousBalance || 0);
+    if (!prev || invoice.cancelsInvoiceId) return '';
+    return `<tr class="inv-sub"><td>Előző egyenleg (${prev > 0 ? 'hátralék' : 'túlfizetés'}, tájékoztató)</td><td class="num">${prev > 0 ? '' : '− '}${formatCurrency(Math.abs(prev))}</td></tr>
+      <tr class="inv-total"><td>Fizetendő összesen</td><td class="num">${formatCurrency(Math.max(0, Number(invoice.amountTotal) + prev))}</td></tr>`;
+  };
   const isSzja = (l) => l.label === SZJA_LABEL;
   const items = invoice.lines.filter((l) => !isSzja(l));
   const szja = invoice.lines.filter(isSzja).reduce((sum, l) => sum + Number(l.amount), 0);
@@ -114,7 +121,8 @@ function render() {
     <tbody>${items.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td class="num">${formatCurrency(l.amount)}</td></tr>`).join('')}
       <tr class="inv-total"><td>Összesen</td><td class="num">${formatCurrency(szja ? gross : invoice.amountTotal)}</td></tr>
       ${szja ? `<tr class="inv-sub"><td>A bérlő által levont és befizetett SZJA</td><td class="num">${formatCurrency(szja)}</td></tr>
-      <tr class="inv-total"><td>Átutalandó</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr>` : ''}</tbody></table>`
+      <tr class="inv-total"><td>Átutalandó</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr>` : ''}
+      ${prevBalanceRows()}</tbody></table>`
     : '<div class="panel-empty">Nincsenek tételek.</div>';
 
   $('related-panel').hidden = !detail.related.length;

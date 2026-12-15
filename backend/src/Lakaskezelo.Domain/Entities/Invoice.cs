@@ -24,6 +24,11 @@ public class Invoice : ICompanyOwned
     // csak a végleges HUF összeget mutatja, ld. InvoicePdfGenerator).
     public string? RentConversionNote { get; set; }
 
+    // A bérlő egyenlege a bizonylat kiállítása előtt (pozitív: hátralék, negatív: túlfizetés), F-41. Tájékoztatásul
+    // áll a bizonylaton a végösszeg alatt („Előző egyenleg”, „Fizetendő összesen”), a bizonylat összegének nem része
+    // (így az egyenlegben nem számít kétszer). Kiállításkor rögzül, hogy a PDF később is ugyanezt mutassa.
+    public decimal? PreviousBalance { get; set; }
+
     public InvoiceStatus Status { get; set; } = InvoiceStatus.Generated;
     // Az S3-ban tárolt PDF kulcsa; null, ha a feltöltés nem sikerült vagy a számla még a Drive-os
     // időszakból való — ilyenkor a PDF letöltéskor a tárolt adatokból újragenerálódik.
