@@ -400,20 +400,34 @@ function renderOverview() {
 }
 
 // Figyelmeztetés a fejléc alatt: hiányzó / kitöltendő rezsi a közeli bizonylathoz, lejárt bizonylat.
+// Figyelmeztetések a fülek fölött: soronként egy teendő (rezsi a következő bizonylathoz, lejárt bizonylatok), mellette
+// a megoldás gombja — egyszerű, semleges sávban (színes pont jelzi a súlyt).
 function renderAlert() {
-  const parts = [];
+  const rows = [];
   const nu = nextUtility();
   const [date] = String(property.nextBillingAt).split('T');
   const soon = (new Date(date) - new Date(today())) / 86400000 <= 31;
   if (property.isActive && currentTenant() && soon && nu.state !== 'Ok') {
-    parts.push(`A ${monthLower(property.nextPeriodMonth)}i bizonylat ${formatDate(date)} készül, de a ${monthLower(nu.m)}i rezsi ${nu.state === 'Missing' ? 'még nincs rögzítve' : 'még nincs teljesen kitöltve'}.`);
+    rows.push({ tone: nu.state === 'Missing' ? 'bad' : 'warn', label: 'Rezsi',
+      text: `A ${monthLower(property.nextPeriodMonth)}i bizonylat ${formatDate(date)} készül; a ${monthLower(nu.m)}i rezsi ${nu.state === 'Missing' ? 'még nincs rögzítve' : 'még nincs teljesen kitöltve'}.`,
+      action: '<button class="btn btn-secondary btn-sm" type="button" data-goto="utility">Rezsi rögzítése</button>' });
   }
   const overdue = overdueCells();
-  if (overdue.length === 1) parts.push(`A(z) ${overdue[0].number} bizonylat (${formatCurrency(overdue[0].total - overdue[0].paid)}) ${daysSince(overdue[0].dueDate)} napja lejárt.`);
-  else if (overdue.length > 1) parts.push(`${overdue.length} bizonylat lejárt, összesen ${formatCurrency(overdue.reduce((s, c) => s + c.total - c.paid, 0))} hátralékkal.`);
+  if (overdue.length) {
+    const sum = overdue.reduce((s, c) => s + c.total - c.paid, 0);
+    rows.push({ tone: 'bad', label: 'Hátralék',
+      text: overdue.length === 1
+        ? `A(z) ${overdue[0].number} bizonylat ${daysSince(overdue[0].dueDate)} napja lejárt, nyitott: ${formatCurrency(sum)}.`
+        : `${overdue.length} lejárt bizonylat, összesen ${formatCurrency(sum)}.`,
+      action: '<button class="btn btn-secondary btn-sm" type="button" data-goto="payments">Befizetések</button>' });
+  }
   const el = document.getElementById('pd-alert');
-  el.hidden = !parts.length;
-  el.innerHTML = parts.length ? `${ICON('triangle-alert')}<span>${escapeHtml(parts.join(' '))}</span>${nu.state !== 'Ok' && soon ? `<a class="link" href="#" data-goto="utility">Rezsi rögzítése</a>` : '<a class="link" href="#" data-goto="payments">Befizetések</a>'}` : '';
+  el.hidden = !rows.length;
+  el.innerHTML = rows.map((r) => `<div class="pd-alert-row">
+      <span class="pd-alert-label"><span class="pd-dot ${r.tone}" aria-hidden="true"></span>${escapeHtml(r.label)}</span>
+      <span class="pd-alert-text">${escapeHtml(r.text)}</span>
+      ${r.action}
+    </div>`).join('');
 }
 
 function renderInvoices() {
