@@ -50,7 +50,7 @@
 .pd-kpi small{font-size:12px;color:var(--muted);font-weight:500;}
 .pd-kpi.is-due b,.pd-kpi.is-due small{color:var(--coral);}
 .pd-events{display:flex;flex-direction:column;}
-.pd-event{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:13px;}
+.pd-event{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px;}
 .pd-event:first-child{border-top:0;}
 .pd-event b{display:block;font-weight:600;color:var(--ink);}
 .pd-event small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px;}

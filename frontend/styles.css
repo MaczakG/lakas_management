@@ -587,6 +587,7 @@ tr.pg-off{display:none;}
 .type-utility{--tt:var(--tag-amber);}
 .type-invoice{--tt:var(--tag-blue);}
 .type-sub{--tt:var(--tag-green);}
+.type-paid{--tt:var(--tag-green);}
 
 /* Belépés / regisztráció: csak az űrlap (rajz nélkül), alatta „vagy” elválasztó és a Google-gomb. */
 body.form-only:has(> .login-box){grid-template-columns:1fr;}

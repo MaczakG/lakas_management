@@ -397,12 +397,12 @@ function renderOverview() {
 
   // Legutóbbi események: lejárt bizonylatok, kiállított bizonylatok, befizetések.
   const events = [
-    ...overdue.map((c) => ({ date: c.dueDate, cls: 'bad', title: `Lejárt: ${c.number}`, sub: `Határidő ${formatDate(c.dueDate)} · ${daysSince(c.dueDate)} napja`, amount: c.total - c.paid, top: true })),
-    ...activeInvoices().slice(0, 8).map((i) => ({ date: String(i.issuedAt).slice(0, 10), cls: '', title: `Bizonylat kiállítva: ${i.number}`, sub: `${i.periodYear}. ${monthLower(i.periodMonth)}`, amount: Number(i.amountTotal) })),
-    ...(paymentsData?.payments || []).slice(0, 8).map((p) => ({ date: p.date, cls: 'good', title: 'Befizetés érkezett', sub: `${formatDate(p.date)}${p.invoiceNumber ? ` · ${p.invoiceNumber}` : ''}`, amount: Number(p.amount) })),
+    ...overdue.map((c) => ({ date: c.dueDate, type: 'overdue', title: `Lejárt: ${c.number}`, sub: `Határidő ${formatDate(c.dueDate)} · ${daysSince(c.dueDate)} napja`, amount: c.total - c.paid, top: true })),
+    ...activeInvoices().slice(0, 8).map((i) => ({ date: String(i.issuedAt).slice(0, 10), type: 'invoiceIssued', title: `Bizonylat kiállítva: ${i.number}`, sub: `${i.periodYear}. ${monthLower(i.periodMonth)}`, amount: Number(i.amountTotal) })),
+    ...(paymentsData?.payments || []).slice(0, 8).map((p) => ({ date: p.date, type: 'paymentIn', title: 'Befizetés érkezett', sub: `${formatDate(p.date)}${p.invoiceNumber ? ` · ${p.invoiceNumber}` : ''}`, amount: Number(p.amount) })),
   ].sort((a, b) => (b.top || 0) - (a.top || 0) || b.date.localeCompare(a.date)).slice(0, 6);
   document.getElementById('pd-events').innerHTML = events.length ? `<div class="pd-events">${events.map((e) => `
-      <div class="pd-event"><span class="pd-dot ${e.cls}"></span><div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.sub)}</small></div><span class="num">${formatCurrency(e.amount)}</span></div>`).join('')}</div>`
+      <div class="pd-event">${todoTypeTile(e.type)}<div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.sub)}</small></div><span class="num">${formatCurrency(e.amount)}</span></div>`).join('')}</div>`
     : '<div class="panel-empty">Még nincs esemény.</div>';
 
 }

@@ -4,7 +4,10 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
-- **2026.12.21.13** — Felhasználók lista: a saját név mellől lekerült a „(te)” jelölés.
+- **2026.12.21.13** — Apróságok.
+  - Felhasználók lista: a saját név mellől lekerült a „(te)” jelölés.
+  - Ingatlan adatlap, Legutóbbi események: a pötty helyett típus-ikoncsempe, mint a vezérlőpult Teendőinél
+    (lejárt fizetés piros, kiállított bizonylat kék, befizetés zöld).
 - **2026.12.21.12** — Vezérlőpult: az ingatlankártyákon nem látszik a bérlő neve (csak az ingatlan neve és állapota).
 - **2026.12.21.11** — Belépés és regisztráció Google-lel; cím és telefon a regisztrációnál.
   - Belépés: „Bejelentkezés Google-lel” gomb. Meglévő fióknál azonnal belép (e-mailes belépési kód nélkül, mert a

@@ -676,6 +676,8 @@ const TODO_TYPES = {
   utilityMissing: ['utility', 'ph-lightning', 'Rezsi'], utilityPending: ['utility', 'ph-lightning', 'Rezsi'],
   failed: ['invoice', 'ph-receipt', 'Bizonylat'], unsent: ['invoice', 'ph-receipt', 'Bizonylat'],
   subscription: ['sub', 'ph-credit-card', 'Előfizetés'],
+  invoiceIssued: ['invoice', 'ph-receipt', 'Bizonylat kiállítva'],
+  paymentIn: ['paid', 'ph-hand-coins', 'Befizetés'],
 };
 function todoTypeTile(kind) {
   const [cls, icon, label] = TODO_TYPES[kind] || ['other', 'ph-receipt', 'Teendő'];
