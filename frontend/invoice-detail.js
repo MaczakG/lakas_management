@@ -121,7 +121,7 @@ function render() {
     <tbody>${items.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td class="num">${formatCurrency(l.amount)}</td></tr>`).join('')}
       <tr class="inv-total"><td>Összesen</td><td class="num">${formatCurrency(szja ? gross : invoice.amountTotal)}</td></tr>
       ${szja ? `<tr class="inv-sub"><td>A bérlő által levont és befizetett SZJA</td><td class="num">${formatCurrency(szja)}</td></tr>
-      <tr class="inv-total"><td>Átutalandó</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr>` : ''}
+      <tr class="inv-total"><td>Átutalandó tárgyhóra vonatkozóan</td><td class="num">${formatCurrency(invoice.amountTotal)}</td></tr>` : ''}
       ${prevBalanceRows()}</tbody></table>`
     : '<div class="panel-empty">Nincsenek tételek.</div>';
 

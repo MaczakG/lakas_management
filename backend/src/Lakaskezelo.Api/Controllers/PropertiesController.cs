@@ -69,12 +69,23 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         return Ok(ToDetailDto(property, states[key], utility));
     }
 
+    // F-69: a bizonylat-előtag egyedi a cégen belül (a bizonylatszámok ne ütközzenek). 409 + a foglaló ingatlan neve.
+    private async Task<ActionResult?> PrefixConflictAsync(Guid? selfId, string? prefix, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(prefix)) return null;
+        var p = prefix.Trim().ToUpperInvariant();
+        var other = await db.Properties.Where(x => x.Id != selfId && x.InvoicePrefix != null && x.InvoicePrefix.ToUpper() == p)
+            .Select(x => x.Name).FirstOrDefaultAsync(ct);
+        return other is null ? null : Conflict(new { code = "prefixTaken", message = $"A(z) „{p}” bizonylat-előtag már a(z) {other} ingatlané. Adj meg másik előtagot." });
+    }
+
     [HttpPost]
     public async Task<ActionResult<PropertyDetailDto>> Create(UpsertPropertyRequest request, CancellationToken ct)
     {
         if (ValidateShares(request.Owners) is { } shareError) return BadRequest(new { message = shareError });
         if (ValidateSheet(request.Sheet) is { } sheetError) return BadRequest(new { message = sheetError });
         if (!await OwnersExistAsync(request.Owners, ct)) return BadRequest(new { message = "A megadott tulajdonos nem található." });
+        if (await PrefixConflictAsync(null, request.InvoicePrefix, ct) is { } taken) return taken;
 
         var property = new Property { Id = Guid.NewGuid(), CreatedAt = DateTime.UtcNow };
         Apply(property, request);
@@ -93,6 +104,7 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
 
         var property = await db.Properties.Include(p => p.PropertyOwners).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (property is null) return NotFound();
+        if (await PrefixConflictAsync(id, request.InvoicePrefix, ct) is { } taken) return taken;
 
         Apply(property, request);
         SyncOwners(property, request.Owners);

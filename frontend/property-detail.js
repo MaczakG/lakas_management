@@ -158,7 +158,11 @@ async function save(draft) {
   };
   const res = await apiFetch(`/api/properties/${propertyId}`, { method: 'PUT', body: JSON.stringify(payload) });
   const data = await readJson(res);
-  if (!res.ok) return errorMessage(res, data, 'Nem sikerült menteni.');
+  if (!res.ok) {
+    // F-69: foglalt bizonylat-előtag — felugró ablakban szól.
+    if (data?.code === 'prefixTaken') await uiAlert(data.message, { title: 'Foglalt bizonylat-előtag' });
+    return errorMessage(res, data, 'Nem sikerült menteni.');
+  }
   property = data;
   hideError();
   renderHeader();
@@ -315,7 +319,6 @@ function renderTenant() {
     return;
   }
   const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-  const bal = Number(t.balance) || 0;
   card.innerHTML = `
     <div class="pd-tenant-head">
       <span class="pd-avatar">${escapeHtml(initials(t.name))}</span>
@@ -323,7 +326,6 @@ function renderTenant() {
       <a class="btn btn-secondary btn-sm" href="tenant-detail.html?id=${encodeURIComponent(t.id)}">Adatlap</a>
     </div>
     <dl class="pd-dl">
-      ${row('Egyenleg', bal > 0 ? `<span class="neg">${formatCurrency(bal)} tartozás</span>` : bal < 0 ? `<span class="pos">${formatCurrency(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>')}
       ${row('E-mail', t.email ? splitEmails(t.email).map((a) => `<a class="link" href="mailto:${escapeHtml(a)}">${escapeHtml(a)}</a>`).join('<br>') : '<span class="dim">–</span>')}
       ${row('Telefon', t.phone ? escapeHtml(t.phone) : '<span class="dim">–</span>')}
       ${row('Beköltözés', t.moveInDate ? formatDate(t.moveInDate) : '<span class="dim">–</span>')}
@@ -962,7 +964,8 @@ async function loadMoveIn() {
 function activateTab(name) {
   // Összevont fülek: a „Bérlő és szerződés” és a „Tulajdonosok” az Adatok, a Rezsi, a Befizetések és a Bizonylatok a
   // Pénzügyek alá került (F-58, F-59); a régi nevek (link, megjegyzett fül) a megfelelő szakaszra visznek.
-  const section = { utility: 'pd-rezsi', payments: 'pd-befizetesek', invoices: 'pd-bizonylatok' }[name];
+  // F-66, F-67: a Bizonylatok külön fül, a beállítások (szerződés, ismétlődő rezsitételek, beköltözés) a Beállítások fülön.
+  const section = { utility: 'pd-rezsi', payments: 'pd-befizetesek' }[name];
   if (name === 'tenant' || name === 'owners') name = 'data';
   if (section) name = 'finance';
   document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
@@ -1157,7 +1160,7 @@ async function load() {
   let tab = current || 'overview';
   if (!current) {
     try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
-    const tabs = ['overview', 'finance', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log']; // régi nevek → összevont fülek
+    const tabs = ['overview', 'finance', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log', 'settings']; // régi nevek → összevont fülek
     if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
     if (!tabs.includes(tab)) tab = 'overview';
   }

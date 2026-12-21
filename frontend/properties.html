@@ -362,6 +362,8 @@ document.getElementById('property-form').addEventListener('submit', async (e) =>
     const data = await res.json().catch(() => ({}));
     errorEl.textContent = data.message || 'Hiba történt a mentés során.';
     errorEl.classList.add('show');
+    // F-69: foglalt bizonylat-előtag — felugró ablakban is szól.
+    if (data.code === 'prefixTaken') await uiAlert(data.message, { title: 'Foglalt bizonylat-előtag' });
     return;
   }
 

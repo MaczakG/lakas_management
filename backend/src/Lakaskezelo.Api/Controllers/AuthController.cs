@@ -267,6 +267,21 @@ public class AuthController(
         return Ok(new { message = "A jelszó megváltozott." });
     }
 
+    // F-70: a munkamenet meghosszabbítása használat közben (a felület hívja, amíg a felhasználó aktív; 60 perc
+    // tétlenség után a felület kiléptet). Új tokent ad ugyanarra a felhasználóra; a SecurityStamp-ellenőrzés miatt a
+    // visszavont munkamenet nem hosszabbítható.
+    public record RefreshResponse(string AccessToken, DateTime ExpiresAt);
+
+    [Authorize]
+    [HttpPost("refresh")]
+    public async Task<ActionResult<RefreshResponse>> Refresh(CancellationToken ct)
+    {
+        var user = await db.Users.FindAsync([User.GetUserId()], ct);
+        if (user is not { IsActive: true }) return Unauthorized();
+        var (token, expiresAt) = tokenService.CreateAccessToken(user);
+        return Ok(new RefreshResponse(token, expiresAt));
+    }
+
     [Authorize]
     [HttpGet("me")]
     public async Task<ActionResult<MeResponse>> Me(CancellationToken ct)

@@ -17,6 +17,7 @@ function getAuth() {
 
 function storeAuth(authResponse) {
   localStorage.setItem('lakaskezelo_auth', JSON.stringify(authResponse));
+  markActivity(); // új belépés / meghosszabbítás: a tétlenségi idő innen indul
 }
 
 function clearAuth() {
@@ -36,7 +37,55 @@ function requireAuth() {
     location.href = 'login.html';
     return null;
   }
+  startIdleWatch();
   return auth;
+}
+
+// F-70: kijelentkeztetés 60 perc tétlenség után; minden kattintás és billentyű újraindítja az időt (az utolsó
+// tevékenység a localStorage-ban van, így több lapon is közös). Használat közben a munkamenet (JWT) negyedóránként
+// meghosszabbodik, ezért aktív felhasználót a token lejárta sem léptet ki.
+const IDLE_LIMIT_MS = 60 * 60 * 1000;
+const ACTIVITY_KEY = 'lakaskezelo_last_activity';
+let idleWatchStarted = false;
+let lastRefreshAt = 0;
+
+function lastActivity() {
+  try { return Number(localStorage.getItem(ACTIVITY_KEY)) || 0; } catch { return 0; }
+}
+function markActivity() {
+  try { localStorage.setItem(ACTIVITY_KEY, String(Date.now())); } catch { /* privát mód: nem baj */ }
+}
+function idleLogout() {
+  clearAuth();
+  location.href = 'login.html?idle=1';
+}
+async function refreshSession() {
+  const auth = getAuth();
+  if (!auth || Date.now() - lastRefreshAt < 15 * 60 * 1000) return;
+  lastRefreshAt = Date.now();
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/refresh`, { method: 'POST', headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    storeAuth({ ...getAuth(), accessToken: data.accessToken, expiresAt: data.expiresAt });
+  } catch { /* hálózati hiba: a következő tevékenységnél újra próbálja */ }
+}
+function startIdleWatch() {
+  if (idleWatchStarted) return;
+  idleWatchStarted = true;
+  const last = lastActivity();
+  if (last && Date.now() - last > IDLE_LIMIT_MS) { idleLogout(); return; }
+  markActivity();
+  lastRefreshAt = Date.now();
+  let throttle = 0;
+  const onActivity = () => {
+    if (Date.now() - throttle < 5000) return;
+    throttle = Date.now();
+    markActivity();
+    refreshSession();
+  };
+  ['click', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, onActivity, { capture: true, passive: true }));
+  setInterval(() => { if (Date.now() - lastActivity() > IDLE_LIMIT_MS) idleLogout(); }, 30 * 1000);
 }
 
 // Cégen belüli adminisztrátor-e (a szerver úgyis ellenőrzi — ez csak a felület elrejtéséhez kell).
