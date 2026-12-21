@@ -7,7 +7,7 @@ Nem újraterjesztésre szánt gyűjtemény: csak a felület díszítésére hasz
 | Fájl | Eredeti | Hol |
 |---|---|---|
 | welcome.svg | sweet-home | Vezérlőpult, üdvözlő kártya |
-| login.svg | property-agreement | Belépés, regisztráció |
+| login.svg | saját összeállítás: small-village (ház), arriving és goodbye (figurák), property-agreement (fa) | Belépés, regisztráció |
 | logged-out.svg | goodbye | Belépés tétlenség miatti kiléptetés után |
 | empty-properties.svg | nobody-home | üres lista: ingatlanok, tulajdonosok |
 | empty-tenants.svg | arriving | üres lista: bérlők |

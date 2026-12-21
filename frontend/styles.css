@@ -559,7 +559,7 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:v
 .empty-illu{display:block;width:150px;max-width:60%;height:auto;margin:0 auto 14px;}
 .panel-empty .empty-illu{width:120px;}
 .problem-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 20px;max-width:520px;margin:0 auto;}
-.problem-state img{width:min(300px,80%);height:auto;margin-bottom:12px;}
+.problem-state img{width:min(170px,50%);height:auto;margin-bottom:8px;}
 .problem-state h2{font-size:20px;font-weight:500;color:var(--ink);}
 .problem-state p{color:var(--muted);font-size:14px;margin-bottom:8px;}
 .panel-empty:has(.empty-illu){flex-direction:column;}
