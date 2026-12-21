@@ -4,6 +4,13 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.7** — Egysoros listák, halvány pillék.
+  - Minden listában csak egy sor szöveg van soronként (a második, kisbetűs sor megszűnt, pl. cím, telefonszám, „minden
+    hó 1.”, feltöltő neve); a sorok magassága a korábbi maradt. Az Ingatlanok lista alatti megjegyzés is lekerült.
+  - A pillék (állapotcímkék, rezsi- és befizetés-jelölők) a teendő-csempék stílusát kapták: halvány háttér, élénk
+    színű felirat.
+  - Vezérlőpult: a négy összeg-csempén csak a cím és az összeg (a Kintlévőség csempéje kattintásra továbbra is
+    megnyitja a részleteket).
 - **2026.12.21.6** — Apró igazítások.
   - Ingatlan adatlap, Pénzügyek fül: a Befizetések kártyái a Rezsi-kártyákkal egy vonalban, kiérnek a szélig.
   - Tulajdonos adatlap, Áttekintés: az Összegzés helyett négy csempe (Ingatlanok, Kiadva, Kiállítva, Bizonylatok).

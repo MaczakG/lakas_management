@@ -44,7 +44,7 @@ requireAuth();
       return;
     }
     $('ug-body').innerHTML = grid.rows.map((r) => `<tr>
-        <td class="ug-name-col"><a class="link" href="property-detail.html?id=${encodeURIComponent(r.propertyId)}">${escapeHtml(r.name)}</a><div class="cell-sub">${escapeHtml(r.tenantNames || 'üres')}</div></td>
+        <td class="ug-name-col"><a class="link" href="property-detail.html?id=${encodeURIComponent(r.propertyId)}">${escapeHtml(r.name)}</a></td>
         ${r.months.map((c) => cellHtml(r, c)).join('')}
         <td class="num ug-total">${r.total ? `${Math.round(r.total / 1000).toLocaleString('hu-HU')} e Ft` : '–'}</td>
       </tr>`).join('');
@@ -105,7 +105,7 @@ requireAuth();
 
     $('ug-entries').innerHTML = list.length ? `<table class="ug-entry-table"><tbody>${list.map((e) => `
         <tr>
-          <td><span class="ug-entry-label">${escapeHtml(e.label)}</span>${e.forwardBilled ? ' <span class="status-tag inactive" title="A bérleti díj tartalmazza, nem kerül a bérlő bizonylatára">Tovább számlázandó</span>' : ''}${e.note ? `<div class="cell-sub">${escapeHtml(e.note)}</div>` : ''}</td>
+          <td><span class="ug-entry-label">${escapeHtml(e.label)}</span>${e.forwardBilled ? ' <span class="status-tag inactive" title="A bérleti díj tartalmazza, nem kerül a bérlő bizonylatára">Tovább számlázandó</span>' : ''}</td>
           <td class="num">${e.isPending && !e.isLocked
             ? `<span class="ug-fill"><input type="number" min="1" step="1" inputmode="numeric" data-fill="${e.id}" placeholder="Összeg (Ft)" aria-label="${escapeHtml(e.label)} összege"><button class="btn btn-primary btn-sm" type="button" data-fill-save="${e.id}">Mentés</button></span>`
             : e.isPending ? '<span class="dim">–</span>' : formatCurrency(e.amount)}</td>

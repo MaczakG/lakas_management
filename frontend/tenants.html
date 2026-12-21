@@ -132,7 +132,7 @@ function renderTenants() {
   tbody.innerHTML = filtered.map((t) => `
     <tr class="clickable" title="Adatlap megnyitása" onclick="location.href='tenant-detail.html?id=${encodeURIComponent(t.id)}'">
       <td class="cell-main"><a class="link" href="tenant-detail.html?id=${encodeURIComponent(t.id)}" onclick="event.stopPropagation()">${escapeHtml(t.name)}</a></td>
-      <td>${escapeHtml(t.email || '–')}${t.phone ? `<div class="cell-sub">${escapeHtml(t.phone)}</div>` : ''}</td>
+      <td>${escapeHtml(t.email || '–')}</td>
       <td class="cell-wrap">${escapeHtml(t.propertyName || '–')}</td>
       <td class="num">${Number(t.balance) > 0 ? `<span class="bal-due" title="Tartozás">${formatCurrency(t.balance)}</span>` : Number(t.balance) < 0 ? `<span class="bal-over" title="Túlfizetés">${formatCurrency(t.balance)}</span>` : '<span class="dim">–</span>'}</td>
       <td class="nowrap">${t.rentCurrency === 'HUF' ? 'Ft' : t.rentCurrency}</td>

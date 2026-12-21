@@ -36,10 +36,11 @@
 .ug-legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:500;}
 .ug-legend > span{display:inline-flex;align-items:center;gap:6px;}
 .ug-chip{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:600;}
-.ug-chip.recorded{background:var(--tag-green);color:#fff;}
-.ug-chip.missing{background:var(--tag-red);color:#fff;}
-.ug-chip.pending{background:var(--tag-amber);color:#fff;}
-.ug-chip.vacant{background:var(--tag-gray);color:#fff;}
+.ug-chip{--pc:var(--tag-gray);background:color-mix(in srgb, var(--pc) 15%, #fff);color:color-mix(in srgb, var(--pc) 88%, #000);}
+.ug-chip.recorded{--pc:var(--tag-green);}
+.ug-chip.missing{--pc:var(--tag-red);}
+.ug-chip.pending{--pc:var(--tag-amber);}
+.ug-chip.vacant{--pc:var(--tag-gray);}
 
 /* Alul: tételrögzítés + előző hónap */
 .ug-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch;scroll-margin-top:16px;}

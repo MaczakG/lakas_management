@@ -35,22 +35,12 @@ requireAuth();
     const d = data;
     $('kpi-invoiced-label').textContent = `Kiállítva ${inYear(d.year)}`;
     $('kpi-invoiced').textContent = huf(d.invoicedTotal);
-    $('kpi-invoiced-sub').textContent = d.invoiceCount
-      ? `${d.invoiceCount} bizonylat · lakbér ${huf(d.invoicedRent)} · rezsi ${huf(d.invoicedUtility)}`
-      : 'Még nincs kiállított bizonylat.';
     $('kpi-paid-label').textContent = `Befizetve ${inYear(d.year)}`;
     $('kpi-paid').textContent = huf(d.paidInYear);
-    $('kpi-paid-sub').textContent = d.invoicedTotal > 0
-      ? `${(d.paidInYear / d.invoicedTotal * 100).toLocaleString('hu-HU', { maximumFractionDigits: 1 })}% a kiállítottból`
-      : 'Nincs kiállított bizonylat.';
     $('kpi-outstanding-card').classList.toggle('is-due', d.outstandingTotal > 0);
     $('kpi-outstanding').textContent = huf(d.outstandingTotal);
-    $('kpi-outstanding-sub').innerHTML = d.outstandingTenants
-      ? `${d.outstandingTenants} bérlő · <span class="dash-link">részletek</span>`
-      : 'Minden bérlő rendezett.';
     $('kpi-utility-label').textContent = `Rezsi ${inYear(d.year)}`;
     $('kpi-utility').textContent = huf(d.utilityTotal);
-    $('kpi-utility-sub').textContent = `${d.utilityEntryCount} rögzített tétel`;
   }
 
   // ---------- teendők ----------

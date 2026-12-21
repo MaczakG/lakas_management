@@ -98,7 +98,7 @@ function renderOwners() {
   tbody.innerHTML = filtered.map((o) => `
     <tr class="clickable" title="Adatlap megnyitása" onclick="location.href='owner-detail.html?id=${encodeURIComponent(o.id)}'">
       <td class="cell-main"><a class="link" href="owner-detail.html?id=${encodeURIComponent(o.id)}" onclick="event.stopPropagation()">${escapeHtml(o.name)}</a></td>
-      <td>${escapeHtml(o.email || '–')}${o.phone ? `<div class="cell-sub">${escapeHtml(o.phone)}</div>` : ''}</td>
+      <td>${escapeHtml(o.email || '–')}</td>
       <td>${escapeHtml(o.taxId || '–')}</td>
       <td>${o.address ? escapeHtml(o.address) : '–'}</td>
       <td class="row-actions">

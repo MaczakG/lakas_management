@@ -53,12 +53,12 @@
 .pv-tile:disabled{cursor:default;}
 .pv-tile .pv-tile-m{font-size:11.5px;color:var(--muted);font-weight:500;}
 .pv-tile b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
-.pv-tile .pv-tile-s{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;color:#fff;}
-.pv-tile.paid .pv-tile-s{background:var(--tag-green);}
-.pv-tile.open .pv-tile-s{background:var(--tag-blue);}
-.pv-tile.partial .pv-tile-s{background:var(--tag-amber);}
-.pv-tile.overdue .pv-tile-s{background:var(--tag-red);}
-.pv-tile.vacant .pv-tile-s,.pv-tile.none .pv-tile-s{background:var(--tag-gray);}
+.pv-tile .pv-tile-s{--pc:var(--tag-gray);font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:color-mix(in srgb, var(--pc) 15%, #fff);color:color-mix(in srgb, var(--pc) 88%, #000);}
+.pv-tile.paid .pv-tile-s{--pc:var(--tag-green);}
+.pv-tile.open .pv-tile-s{--pc:var(--tag-blue);}
+.pv-tile.partial .pv-tile-s{--pc:var(--tag-amber);}
+.pv-tile.overdue .pv-tile-s{--pc:var(--tag-red);}
+.pv-tile.vacant .pv-tile-s,.pv-tile.none .pv-tile-s{--pc:var(--tag-gray);}
 
 /* Részletek */
 .pv-dl{margin:0 0 14px;display:grid;font-size:13px;}
@@ -71,7 +71,7 @@
 .pv-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
 .pv-list-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
 .pv-list-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
-.pv-inv{display:inline-block;padding:1px 7px;border-radius:4px;background:var(--tag-green);color:#fff;font-size:11.5px;font-weight:600;}
+.pv-inv{--pc:var(--tag-green);display:inline-block;padding:1px 7px;border-radius:4px;background:color-mix(in srgb, var(--pc) 15%, #fff);color:color-mix(in srgb, var(--pc) 88%, #000);font-size:11.5px;font-weight:600;}
 .pv-inv:hover{text-decoration:underline;}
 .icon-btn.danger-ghost{color:var(--muted);}
 .icon-btn.danger-ghost:hover{color:var(--coral);border-color:var(--coral-border);}
@@ -83,10 +83,5 @@
   .pv-list{overflow-x:auto;}
   .pv-dl div{grid-template-columns:120px 1fr;}
 }
-
-/* A chipek (a cellákkal ellentétben) teli, erős színűek, fehér szöveggel. */
-.pv-chip{color:#fff !important;font-weight:600;border-color:transparent !important;}
-.pv-chip.paid{background:var(--tag-green);} .pv-chip.open{background:var(--tag-blue);} .pv-chip.partial{background:var(--tag-amber);}
-.pv-chip.overdue{background:var(--tag-red);} .pv-chip.vacant{background:var(--tag-gray);}
 .pv-detail-modal{width:min(560px,100%);}
 .pv-detail-modal .modal-body > .status-tag{margin-bottom:6px;}

@@ -58,7 +58,6 @@
         </tbody>
       </table>
     </div>
-    <p class="table-foot-note">Az inaktivált ingatlanok a lista végén, „Inaktív” jelöléssel maradnak meg, a korábbi bizonylataikkal együtt.</p>
   </main>
 </div>
 
@@ -179,11 +178,6 @@ const STATUS_TAG = {
   inactive: '<span class="status-tag inactive">Inaktív</span>',
 };
 
-function addressLine(p) {
-  const parts = [[p.postalCode, p.city].filter(Boolean).join(' '), (p.propertyType || '').toLowerCase(), p.floorArea ? `${Number(p.floorArea).toLocaleString('hu-HU')} m²` : ''];
-  return parts.filter(Boolean).join(' · ');
-}
-
 function renderProperties() {
   const term = document.getElementById('search-input').value.trim().toLowerCase();
   // Az inaktív ingatlanok a lista végén.
@@ -210,13 +204,13 @@ function renderProperties() {
       : escapeHtml(p.tenantNames || '–');
     return `
     <tr class="clickable${st === 'inactive' ? ' is-inactive' : ''}" onclick="location.href='property-detail.html?id=${p.id}'">
-      <td class="cell-main"><div>${escapeHtml(p.name)}</div>${addressLine(p) ? `<div class="cell-sub">${escapeHtml(addressLine(p))}</div>` : ''}</td>
+      <td class="cell-main">${escapeHtml(p.name)}</td>
       <td>${STATUS_TAG[st]}</td>
       <td>${tenant}</td>
       <td class="num nowrap">${st === 'rented' ? formatMoney(p.rentAmount, p.rentCurrency) : '–'}</td>
       <td class="num nowrap ${balance > 0 ? 'bal-due' : balance < 0 ? 'bal-over' : st === 'rented' ? 'bal-ok' : ''}">${balance !== 0 || st === 'rented' ? formatCurrency(Math.abs(balance)) + (balance < 0 ? ' túlfizetés' : '') : '–'}</td>
       <td title="A következő bizonylat (${p.nextPeriodYear}. ${MONTH_NAMES[p.nextPeriodMonth - 1].toLowerCase()}) rezsije">${utility}</td>
-      <td>${st === 'rented' ? formatNextBilling(p.nextBillingAt, p.billingDayOfMonth) : st === 'vacant' ? '–<div class="cell-sub">nincs bérlő</div>' : '–'}</td>
+      <td>${st === 'rented' ? formatNextBilling(p.nextBillingAt) : '–'}</td>
       <td class="chev-col"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#chevron-left"/></svg></td>
     </tr>`;
   }).join('');
@@ -225,11 +219,10 @@ function renderProperties() {
 // A következő időpont, amikor a BillingSchedulerService legenerálja és kiküldi ennek az ingatlannak a
 // bizonylatát — a szerver számolja (budapesti idő, "2026-11-02T08:00:00" alakban), mert ha a beállított
 // nap hétvégére vagy munkaszüneti napra esik, a kiküldés az utána következő első munkanapra tolódik.
-function formatNextBilling(nextBillingAt, billingDay) {
+function formatNextBilling(nextBillingAt) {
   const [date] = String(nextBillingAt).split('T');
   const [y, m, d] = date.split('-');
-  const shifted = Number(d) !== billingDay ? ', munkanapra tolva' : '';
-  return `<span class="nowrap">${y}. ${m}. ${d}.</span><div class="cell-sub">minden hó ${billingDay}.${shifted}</div>`;
+  return `<span class="nowrap">${y}. ${m}. ${d}.</span>`;
 }
 
 document.getElementById('search-input').addEventListener('input', renderProperties);
