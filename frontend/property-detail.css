@@ -115,9 +115,13 @@
 @media (max-width:640px){ .log-row{grid-template-columns:1fr auto;} .log-date{grid-column:1/-1;} }
 
 /* F-58/F-59: Pénzügyek fül — ugrólinkek és szakaszcímek */
-.pd-jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
-.pd-jump a{font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);}
-.pd-jump a:hover{color:var(--ink);border-color:var(--line-strong);}
-.pd-group-title{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink);margin:26px 0 10px;scroll-margin-top:12px;}
+/* Pénzügyek fül: a Rezsi és a Befizetések egy-egy saját hátterű kártyán, nagy címmel; benne a fehér kártyák. */
+.pd-group{background:var(--surface-sunken);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;scroll-margin-top:12px;}
+.pd-group > :last-child{margin-bottom:0;}
+.pd-group .pd-section{margin-bottom:0;}
+.pd-group-title{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink);margin:0 0 16px;}
+.app .pd-group > .pd-group-title{font-size:19px;padding-left:12px;}
+.app .pd-group > .pd-group-title::before{width:4px;}
+@media (max-width:768px){ .pd-group{padding:12px;} }
 #pd-rezsi,#pd-ismetlodo{scroll-margin-top:12px;}
-#pd-rezsi.pv-tiles-card{padding:18px 20px;}
+#pd-rezsi .pv-tiles-card{padding:18px 20px;}

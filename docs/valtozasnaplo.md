@@ -11,6 +11,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
     színű felirat.
   - Vezérlőpult: a négy összeg-csempén csak a cím és az összeg (a Kintlévőség csempéje kattintásra továbbra is
     megnyitja a részleteket).
+  - Ingatlan adatlap, Pénzügyek fül: a Rezsi és a Befizetések egy-egy saját hátterű kártyán, nagyobb címmel; a fül
+    tetején lévő „Rezsi / Befizetések” ugróhivatkozások megszűntek.
 - **2026.12.21.6** — Apró igazítások.
   - Ingatlan adatlap, Pénzügyek fül: a Befizetések kártyái a Rezsi-kártyákkal egy vonalban, kiérnek a szélig.
   - Tulajdonos adatlap, Áttekintés: az Összegzés helyett négy csempe (Ingatlanok, Kiadva, Kiállítva, Bizonylatok).
