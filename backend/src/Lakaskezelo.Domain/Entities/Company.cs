@@ -24,4 +24,9 @@ public class Company
     // bizonylat helyett valódi számla készül. Magánszemély bérbeadó csak bizonylatot állít ki. Regisztrációkor
     // választható, később a Beállításokban átállítható.
     public bool IsBusiness { get; set; }
+
+    // A regisztráló (bérbeadó) elérhetősége: regisztrációkor kötelező; a cím a bizonylat kiállítói adataiba is
+    // bekerül kezdőértéknek (AppSettings.IssuerAddress).
+    public string? ContactAddress { get; set; }
+    public string? ContactPhone { get; set; }
 }

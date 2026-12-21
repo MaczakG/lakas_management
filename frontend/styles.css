@@ -587,3 +587,12 @@ tr.pg-off{display:none;}
 .type-utility{--tt:var(--tag-amber);}
 .type-invoice{--tt:var(--tag-blue);}
 .type-sub{--tt:var(--tag-green);}
+
+/* Belépés / regisztráció: csak az űrlap (rajz nélkül), alatta „vagy” elválasztó és a Google-gomb. */
+body.form-only:has(> .login-box){grid-template-columns:1fr;}
+body.form-only:has(> .login-box)::before{display:none;}
+body.form-only:has(> .login-box) > .login-box{grid-column:1;}
+.auth-google{margin-top:4px;}
+.auth-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:12.5px;font-weight:500;}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line);}
+.google-btn{display:flex;justify-content:center;min-height:44px;}

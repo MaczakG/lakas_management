@@ -84,6 +84,12 @@ paranccsal érdemes ellenőrizni (az `--add-host` nélkül az „api” név a c
 - **Platform admin:** külön fiókok és külön belépés: `<domain>/platform-login.html`. Az első fiók a `.env`
   `PLATFORM_ADMIN_EMAIL` címével jön létre (jelszó nélkül); a „Jelszó beállítása” linkkel kap e-mailt az első
   jelszóhoz. A platform-token csak a `/api/platform` végpontokat éri el.
+- **Belépés Google-lel:** a `.env` `GOOGLE_CLIENT_ID` változója (Google Cloud Console → Google Auth Platform →
+  Clients → „Web application”; engedélyezett JavaScript-források: `https://lakaskezelo.alts.hu` és
+  `https://lakaskezelo.alts.hu:8443`, átirányítási cím nem kell). A kliensazonosító nyilvános adat; a „client
+  secret” nem kell, és nem is kerül a szerverre. Üresen a Google-gomb nem jelenik meg. Az `nginx.conf` CSP-je
+  engedi az `accounts.google.com/gsi/` forrásokat, a COOP `same-origin-allow-popups`, a Referrer-Policy
+  `strict-origin-when-cross-origin` (a Google-gomb ezek nélkül nem működik).
 - **Titkok:** az SMTP-jelszót és a Mailgun API-kulcsot a Beállítások API nem adja vissza a
   böngészőnek (csak felülírni lehet őket).
 
