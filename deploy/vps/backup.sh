@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Éjszakai mentés a VPS-en (4.6) — a systemd időzítő (lakaskezelo-backup.timer) futtatja, root-ként.
-#  - az éles és a teszt adatbázis (pg_dump, gzip) és a konfiguráció (.env, compose, nginx) a /var/backups/lakaskezelo
+#  - az éles, a teszt és a design adatbázis (pg_dump, gzip) és a konfiguráció (.env, compose, nginx) a /var/backups/lakaskezelo
 #    mappába (700), 14 napig;
 #  - ha van /etc/lakaskezelo/backup-recipient.pem (egy NYILVÁNOS RSA-kulcs, a privát kulcs NEM a gépen van), az éles
 #    mentés és a konfiguráció titkosított példánya is elkészül (offsite/), a feltöltéshez;
@@ -16,6 +16,7 @@ cd "$APP"
 dc() { docker compose "$@"; }
 dc exec -T postgres pg_dump -U lakaskezelo -d lakaskezelo | gzip > "$B/eles-$D.sql.gz"
 dc exec -T postgres-staging pg_dump -U lakaskezelo -d lakaskezelo_staging | gzip > "$B/teszt-$D.sql.gz"
+dc exec -T postgres-design pg_dump -U lakaskezelo -d lakaskezelo_design | gzip > "$B/design-$D.sql.gz" || true
 tar czf "$B/konfig-$D.tgz" .env docker-compose.yml nginx.conf
 # A mentés ne legyen üres / csonka.
 [ "$(gzip -dc "$B/eles-$D.sql.gz" | grep -c '^COPY public\.')" -gt 10 ] || { echo "Gyanúsan kicsi az éles mentés!" >&2; exit 1; }

@@ -7,7 +7,7 @@ cd "$APP"
 ok() { echo "  OK    $*"; }; bad() { echo "  HIBA  $*"; FAIL=1; }
 FAIL=0
 echo "== konténerek"; docker compose ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
-for port in 443 8443; do
+for port in 443 8443 8444; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$DOMAIN:$port/")
   [ "$code" = 200 ] && ok "https://$DOMAIN:$port → 200" || bad "https://$DOMAIN:$port → $code"
   v=$(curl -fsS --max-time 10 "https://$DOMAIN:$port/api/version" 2>/dev/null) && ok "verzió ($port): $v" || bad "/api/version ($port) nem elérhető"
