@@ -115,14 +115,14 @@ button.dash-link{border:0;background:none;padding:0;font:inherit;cursor:pointer;
 .os-note{font-size:12.5px;color:var(--muted);margin-top:8px;}
 .os-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 
-/* Üdvözlő sáv a Vezérlőpult tetején: halvány kobalt háttér; balra köszönés, dátum és alatta a gombok; jobbra az
-   illusztráció a sáv aljára ül és felül kilóg belőle (nem dobozban). */
-.dash-welcome{position:relative;display:block;background:color-mix(in srgb, var(--accent) 9%, #fff);border:0;
-  border-radius:12px;padding:26px 30px;margin:28px 0 22px;min-height:150px;}
-.dash-welcome .dw-text{max-width:calc(100% - 230px);}
+/* Üdvözlő sáv a Vezérlőpult tetején: halvány kobalt háttér; balra köszönés és dátum, jobbra a gombok, mellettük
+   (64px hellyel) az illusztráció, amely a sáv aljára ül, a sávon belül (nem dobozban). */
+.dash-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  background:color-mix(in srgb, var(--accent) 9%, #fff);border:0;border-radius:12px;padding:26px 230px 26px 30px;margin:0 0 22px;min-height:150px;}
+.dash-welcome .dw-text{min-width:0;}
 .dash-welcome h1{font-size:24px;font-weight:600;text-transform:none;color:var(--ink);}
 .dash-welcome .dw-text > p{color:var(--ink-soft);margin-top:4px;}
-.dash-welcome .page-actions{margin:18px 0 0;justify-content:flex-start;}
-.dw-illu{position:absolute;right:36px;bottom:0;height:calc(100% + 34px);width:auto;display:block;pointer-events:none;}
-@media (max-width:900px){ .dw-illu{display:none;} .dash-welcome .dw-text{max-width:none;} .dash-welcome{margin-top:0;} }
-@media (max-width:768px){ .dash-welcome{padding:20px;} }
+.dash-welcome .page-actions{flex-shrink:0;}
+.dw-illu{position:absolute;right:36px;bottom:0;height:132px;width:auto;display:block;pointer-events:none;}
+@media (max-width:900px){ .dw-illu{display:none;} .dash-welcome{padding-right:30px;flex-wrap:wrap;} }
+@media (max-width:768px){ .dash-welcome{padding:20px;} .dash-welcome .page-actions{justify-content:flex-start;} }
