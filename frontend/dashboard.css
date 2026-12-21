@@ -53,7 +53,7 @@
 
 /* Ingatlan-kártyák */
 .prop-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
-.prop-card{display:block;background:var(--surface);border:0;box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;min-width:0;
+.prop-card{display:block;background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;min-width:0;
   transition:border-color .12s ease,box-shadow .12s ease;}
 .prop-card:hover{box-shadow:var(--shadow-md);}
 .prop-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line);}
@@ -75,7 +75,7 @@
 a.event:hover .t{color:var(--accent-deep);}
 .event .date{text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 0 5px;line-height:1.1;}
 .event .date small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;}
-.event .date b{display:block;font-size:17px;font-weight:700;color:var(--ink);}
+.event .date b{display:block;font-size:17px;font-weight:600;color:var(--ink);}
 .event .what{min-width:0;}
 .event .what .t{font-size:13.5px;font-weight:600;color:var(--ink);}
 .event .what .d{font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

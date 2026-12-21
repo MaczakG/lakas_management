@@ -11,7 +11,7 @@
   --status-good:#0ca30c; --status-warning:#fab219; --status-critical:#d03b3b;
 }
 
-.viz-card{background:var(--surface);border:0;box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:18px 20px;min-width:0;}
+.viz-card{background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:18px 20px;min-width:0;}
 .viz-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
 .viz-title{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-0.01em;}
 .viz-sub{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500;}
@@ -46,7 +46,7 @@
 .viz-tip .t-title{font-weight:600;color:var(--ink);margin-bottom:6px;}
 .viz-tip .t-row{display:flex;align-items:center;gap:8px;margin-top:3px;}
 .viz-tip .t-key{width:12px;height:3px;border-radius:2px;flex-shrink:0;}
-.viz-tip .t-val{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto;padding-left:12px;}
+.viz-tip .t-val{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto;padding-left:12px;}
 .viz-tip .t-foot{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);}
 
 /* Táblázatos nézet (minden érték elérhető buborék nélkül is) */
