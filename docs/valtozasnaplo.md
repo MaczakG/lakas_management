@@ -4,6 +4,20 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.5** — Letisztultabb oldalak, popupok görgetés nélkül, új illusztrációk és ikonok.
+  - Az oldalcímek alatti állapotsor (pl. „4 ingatlan, 4 kiadva”) és a listák alatti magyarázó szövegek megszűntek.
+  - Adatlapok (ingatlan, bérlő, tulajdonos, bizonylat, dokumentum): csak a morzsamenü (a szülőoldalak), a nagy cím és
+    a gombok; az alcím és az állapotcímke lekerült.
+  - Minden lista legfeljebb 50 sort mutat, alul lapozóval.
+  - Egy sorban minden kártya egyforma magas (az adatlapok panelei is soronként igazodnak).
+  - Befizetések: a hónapra kattintva a részletek felugró ablakban nyílnak (a rácsban és az ingatlan havi csempéin is).
+  - Popupok: nincs bennük görgetés, a magasságuk a tartalomhoz igazodik. A bérlő-űrlap háromoszlopos, a devizaválasztó
+    csempékből áll, a jegyzőkönyv tömörebb.
+  - Vezérlőpult: „Szia, …!” köszönés; a Teendők és a csengő soraiban típusonként színes ikoncsempe (fizetés, szerződés,
+    rezsi, bizonylat, előfizetés), a sor egésze kattintható; a „Mentés képként” gomb megszűnt.
+  - Tulajdonosok lista: az Ingatlanok oszlop helyett a tulajdonos címe. Bérlők lista: a Beköltözésnél csak a dátum.
+  - Adókimutatás: a „Tájékoztató jellegű becslés” megjegyzés a lap tetején. Következő bizonylat: „Rezsi” felirat.
+  - Új illusztrációk (Home Owner csomag, a fő színre festve) és új menüikonok (Phosphor).
 - **2026.12.21.4** — Értesítések a csengőben; teli címkék; egyszerűbb oldalak.
   - A fejlécben csengő: minden teendő egy helyen, az összes ingatlanra (lejárt fizetés, hiányzó vagy kitöltendő rezsi,
     sikertelen vagy várakozó kiküldés, lejáró szerződés, előfizetés). A számláló a nyitott teendők száma, piros, ha

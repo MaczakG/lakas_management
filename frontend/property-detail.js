@@ -207,20 +207,6 @@ function addressLine() {
 function renderHeader() {
   document.title = `${property.name} | Lakáskezelő`;
   document.getElementById('p-name').textContent = property.name;
-  document.getElementById('crumb-name').textContent = property.name;
-  const t = currentTenant();
-  document.getElementById('p-status').innerHTML = !property.isActive
-    ? '<span class="status-tag inactive">Inaktív</span>'
-    : t ? '<span class="status-tag ok">Kiadva</span>' : '<span class="status-tag inactive">Üres</span>';
-  const s = property.sheet;
-  const facts = [
-    addressLine(),
-    s.propertyType?.toLowerCase(),
-    s.floorArea != null ? `${formatNumber(s.floorArea, s.floorArea % 1 ? 1 : 0)} m²` : null,
-    t ? `Bérlő: ${t.name}` : null,
-    property.owners.length ? `Tulajdonos${property.owners.length > 1 ? 'ok' : ''}: ${property.owners.map((o) => o.ownerName).join(', ')}` : null,
-  ].filter(Boolean);
-  document.getElementById('p-sub').textContent = facts.join(' · ') || 'Töltsd ki az adatlapot: cím, típus, alapterület…';
   document.getElementById('toggle-active-btn').textContent = property.isActive ? 'Inaktiválás' : 'Aktiválás';
   document.getElementById('utility-link').dataset.propertyId = propertyId;
 }
@@ -394,7 +380,7 @@ function renderOverview() {
     row('Kiállítás', `${formatDate(date)} ${time.slice(0, 5)}, automatikusan`),
     row('Bérlő', t ? escapeHtml(t.name) : '<span class="dim">nincs jelenlegi bérlő</span>'),
     row('Bérleti díj', escapeHtml(formatMoney(property.rentAmount, t?.rentCurrency))),
-    row(`Rezsi (${monthLower(nu.m)})`, `${formatCurrency(billed)} ${utilityStateTag(nu.state)}`),
+    row('Rezsi', `${formatCurrency(billed)} ${utilityStateTag(nu.state)}`),
     row('Várható végösszeg', huf ? `<b>${formatCurrency(Number(property.rentAmount) + billed)}</b>` : '<span class="dim">a bérleti díj a kiállításkori árfolyamon számolódik</span>'),
   ].join('');
 
@@ -915,13 +901,15 @@ function protocolDialog() {
           <td><input type="text" class="pr-m-serial" maxlength="80" value="${escapeHtml(serial || '')}" aria-label="Gyári szám"></td>
           <td><input type="text" class="pr-m-reading" maxlength="40" inputmode="decimal" aria-label="Állás"></td>
           <td class="pr-unit"><input type="text" class="pr-m-unit" maxlength="10" value="${escapeHtml(unit)}" aria-label="Mértékegység"></td></tr>`).join('')}</tbody></table>
-        <p class="hint">Csak a kitöltött (állással vagy gyári számmal megadott) mérőórák kerülnek a jegyzőkönyvre.</p>
+        <p class="hint">Csak a kitöltött mérőórák kerülnek a jegyzőkönyvre.</p>
         <h3 class="pr-h">Leltár (bútorok, eszközök)</h3>
         <table class="pr-table"><thead><tr><th>Megnevezés</th><th>Darab</th><th>Állapot, megjegyzés</th><th></th></tr></thead><tbody id="pr-inv">${(moveIn.inventory?.length ? moveIn.inventory : [{}]).map(invRow).join('')}</tbody></table>
         <button class="btn btn-secondary btn-sm" type="button" id="pr-inv-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Sor hozzáadása</button>
         ${moveIn.inventory?.length ? '<p class="hint">A leltár az előző jegyzőkönyvből töltődött be; írd át, ami változott.</p>' : ''}
-        <div class="field pr-gap"><label for="pr-keys">Kulcsok, belépők</label><input type="text" id="pr-keys" maxlength="500" placeholder="pl. 2 db bejárati ajtó, 1 db kapu, 1 db postaláda"></div>
-        <div class="field"><label for="pr-notes">Észrevételek</label><textarea id="pr-notes" rows="3" maxlength="2000" placeholder="pl. a nappali falán kisebb karcolás"></textarea></div>
+        <div class="field-row pr-gap">
+          <div class="field"><label for="pr-keys">Kulcsok, belépők</label><textarea id="pr-keys" rows="2" maxlength="500" placeholder="pl. 2 db bejárati ajtó, 1 db kapu, 1 db postaláda"></textarea></div>
+          <div class="field"><label for="pr-notes">Észrevételek</label><textarea id="pr-notes" rows="2" maxlength="2000" placeholder="pl. a nappali falán kisebb karcolás"></textarea></div>
+        </div>
         ${moveIn.items.some((i) => i.inChecklist) ? '<p class="hint">A „Jegyzőkönyv” oszlopban bepipált tudnivalók ellenőrzőlistaként szintén rákerülnek.</p>' : ''}
       </div>
       <div class="modal-footer"><button class="btn btn-secondary" type="button" data-x>Mégse</button><button class="btn btn-primary" type="submit" data-save>Jegyzőkönyv készítése</button></div>
@@ -945,7 +933,7 @@ function protocolDialog() {
   overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   $o('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const fail = (m) => { $o('[data-err]').textContent = m; $o('[data-err]').classList.add('show'); $o('.pr-body').scrollTop = 0; };
+    const fail = (m) => { $o('[data-err]').textContent = m; $o('[data-err]').classList.add('show'); overlay.scrollTop = 0; };
     const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?$/.exec($o('#pr-date').value.trim());
     if (!m) { fail('A dátumot ÉÉÉÉ. HH. NN. alakban add meg.'); return; }
     const val = (row, cls) => row.querySelector(cls).value.trim();
@@ -1018,25 +1006,17 @@ document.addEventListener('click', (e) => {
 // Új rezsi alapból a következő bizonylat rezsi-hónapjára (annak a bizonylatára kerül).
 document.getElementById('add-utility').addEventListener('click', () => window.openUtility(utilityYear, utilityMonth));
 
-// ---------- masonry: a panelek a mindenkori legrövidebb oszlopba kerülnek ----------
+// ---------- panelrács: soronként egyforma magas kártyák ----------
 
 function layoutMasonry() {
   const grid = document.getElementById('masonry');
   const panels = [...grid.querySelectorAll(':scope > .panel, :scope > .masonry-col > .panel')];
   const cols = Math.max(1, Math.min(3, Math.floor(grid.clientWidth / 330)));
+  // Sima soros rács: egy sor kártyái egyforma magasak (a régi oszlopos elrendezés maradványait visszarakja).
   grid.querySelectorAll('.masonry-col').forEach((c) => c.remove());
+  panels.forEach((p) => grid.appendChild(p));
   grid.classList.add('is-laid-out');
   grid.style.setProperty('--cols', cols);
-  const columns = Array.from({ length: cols }, () => {
-    const col = document.createElement('div');
-    col.className = 'masonry-col';
-    grid.appendChild(col);
-    return col;
-  });
-  panels.forEach((panel) => {
-    const shortest = columns.reduce((a, b) => (a.offsetHeight <= b.offsetHeight ? a : b));
-    shortest.appendChild(panel);
-  });
 }
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layoutMasonry, 120); });

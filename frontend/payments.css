@@ -62,17 +62,11 @@
 .pv-tile.vacant .pv-tile-s,.pv-tile.none .pv-tile-s{background:var(--tag-gray);}
 
 /* Részletek */
-.pv-detail{margin-bottom:16px;}
-.pv-detail-card{max-width:620px;}
-.pv-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
-.pv-detail-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
-.pv-detail-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
 .pv-dl{margin:0 0 14px;display:grid;font-size:13px;}
 .pv-dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);}
 .pv-dl dt{color:var(--ink-soft);font-weight:500;}
 .pv-dl dd{margin:0;font-weight:600;color:var(--ink);}
 .pv-dl .dim{font-weight:500;}
-.pv-detail-actions{display:flex;flex-wrap:wrap;gap:8px;}
 
 /* Lista */
 .pv-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
@@ -95,3 +89,5 @@
 .pv-chip{color:#fff !important;font-weight:600;border-color:transparent !important;}
 .pv-chip.paid{background:var(--tag-green);} .pv-chip.open{background:var(--tag-blue);} .pv-chip.partial{background:var(--tag-amber);}
 .pv-chip.overdue{background:var(--tag-red);} .pv-chip.vacant{background:var(--tag-gray);}
+.pv-detail-modal{width:min(560px,100%);}
+.pv-detail-modal .modal-body > .status-tag{margin-bottom:6px;}

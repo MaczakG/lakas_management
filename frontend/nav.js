@@ -18,15 +18,15 @@
     </a>
 
     <nav class="nav-scroll">
-      ${item('dashboard.html', 'layout-dashboard', 'Vezérlőpult')}
-      ${item('properties.html', 'house', 'Ingatlanok')}
-      ${item('owners.html', 'key-round', 'Tulajdonosok')}
-      ${item('tenants.html', 'users', 'Bérlők')}
-      ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
-      ${item('tax-report.html', 'chart-column', 'Adó és éves kimutatás')}
-      ${item('users.html', 'user-check', 'Felhasználók')}
-      ${item('subscription.html', 'circle-dollar-sign', 'Előfizetés', 'billing')}
-      ${item('settings.html', 'lock', 'Beállítások', 'admin')}
+      ${item('dashboard.html', 'ph-squares-four', 'Vezérlőpult')}
+      ${item('properties.html', 'ph-house-line', 'Ingatlanok')}
+      ${item('owners.html', 'ph-key', 'Tulajdonosok')}
+      ${item('tenants.html', 'ph-users-three', 'Bérlők')}
+      ${item('payments.html', 'ph-hand-coins', 'Befizetések')}
+      ${item('tax-report.html', 'ph-chart-bar', 'Adó és éves kimutatás')}
+      ${item('users.html', 'ph-user-gear', 'Felhasználók')}
+      ${item('subscription.html', 'ph-credit-card', 'Előfizetés', 'billing')}
+      ${item('settings.html', 'ph-gear-six', 'Beállítások', 'admin')}
     </nav>
 
     <span class="sidebar-version"><span id="version-tag"></span><br><a href="aszf.html" target="_blank">ÁSZF</a> · <a href="adatkezeles.html" target="_blank">Adatkezelés</a></span>
@@ -146,7 +146,7 @@
     if (bellNotices.todos === null) return;
     const items = [
       ...(bellNotices.sub ? [bellNotices.sub] : []),
-      ...bellNotices.todos.map((t) => { const n = todoNotice(t); return n && { ...n, tone: t.severity }; }).filter(Boolean),
+      ...bellNotices.todos.map((t) => { const n = todoNotice(t); return n && { ...n, tone: t.severity, kind: t.kind }; }).filter(Boolean),
     ];
     const urgent = items.filter((n) => n.tone === 'urgent').length;
     const count = document.getElementById('bell-count');
@@ -157,7 +157,7 @@
     document.getElementById('bell-sum').textContent = urgent ? `${urgent} sürgős` : '';
     list.innerHTML = items.length
       ? items.map((n) => `<${n.href ? `a href="${escapeHtml(n.href)}"` : 'div'} class="bell-item tone-${escapeHtml(n.tone)}">
-          <span class="bell-dot" aria-hidden="true"></span>
+          ${todoTypeTile(n.kind)}
           <span class="bell-text"><b>${escapeHtml(n.title)}</b><small>${escapeHtml(n.sub || '')}</small></span>
         </${n.href ? 'a' : 'div'}>`).join('')
       : '<div class="bell-empty">Nincs teendő, minden rendben.</div>';
@@ -196,7 +196,7 @@
       text = `Lemondtad az előfizetést: ${fmt(st.paidUntil)}-ig használható.`;
     }
     if (!text) return;
-    bellNotices.sub = { tone: tone === 'danger' ? 'urgent' : tone === 'warn' ? 'warning' : 'info', title: 'Előfizetés', sub: text,
+    bellNotices.sub = { tone: tone === 'danger' ? 'urgent' : tone === 'warn' ? 'warning' : 'info', kind: 'subscription', title: 'Előfizetés', sub: text,
       href: isAdmin() && window.__currentPage !== 'subscription.html' ? 'subscription.html' : null };
     renderBell();
   }

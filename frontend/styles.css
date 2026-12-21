@@ -251,6 +251,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .field input:disabled,.field select:disabled{opacity:0.6;cursor:not-allowed;background:var(--surface-2);}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.field-row-3 > .span-2{grid-column:span 2;}
+.modal.modal-wide{max-width:760px;}
 .checkbox-row{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500;font-size:13px;cursor:pointer;}
 .checkbox-row input{width:16px;height:16px;accent-color:var(--accent);}
 
@@ -267,15 +269,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* ============================================================
    Dialógus — minden hozzáadás/szerkesztés. A .modal-lg a nagyobb, füles dialógusokhoz.
    ============================================================ */
-.modal-overlay{position:fixed;inset:0;background:rgba(24,24,27,0.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;
-  padding:24px;z-index:250;opacity:0;pointer-events:none;transition:opacity .18s ease;}
+.modal-overlay{position:fixed;inset:0;background:rgba(24,24,27,0.45);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;
+  padding:24px;z-index:250;overflow-y:auto;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .18s ease;}
 .modal-overlay.open{opacity:1;pointer-events:auto;}
-.modal{background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+.modal{background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:520px;margin:auto;flex-shrink:0;
   transform:translateY(10px) scale(0.98);transition:transform .2s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg);border:1px solid var(--line);}
 .modal-overlay.open .modal{transform:translateY(0) scale(1);}
-/* Fix magasság: a fülváltás ne változtassa a dialógus méretét; a belső görgetést a törzs adja. */
-.modal-lg{max-width:min(960px,92vw);height:82vh;display:flex;flex-direction:column;}
-.modal-lg .modal-body{flex:1;min-height:0;overflow-y:auto;}
+/* A dialógusokban nincs belső görgetés: a doboz a tartalomhoz nő, ha nem fér ki, a háttérréteg görget.
+   A füles dialógus legalább ilyen magas, hogy a fülváltás ne ugráltassa. */
+.modal-lg{max-width:min(960px,92vw);min-height:min(82vh,760px);display:flex;flex-direction:column;}
+.modal-lg .modal-body{flex:1;}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 4px;}
 .modal-head h2{font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-0.02em;color:var(--ink);}
 .modal-head p{color:var(--ink-soft);font-size:13px;margin-top:6px;font-weight:500;line-height:1.5;}
@@ -412,8 +415,9 @@ body:has(> .login-box) > .login-box{grid-row:1;grid-column:2;margin:24px;}
   .search-box{max-width:none;width:100%;}
   .card-table table{min-width:640px;}
   .modal-overlay{padding:0;align-items:flex-end;}
-  .modal,.modal-lg{max-width:none;width:100%;max-height:92vh;border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
+  .modal,.modal-lg{max-width:none;width:100%;min-height:0;margin:auto 0 0;border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
   .field-row,.field-row-3{grid-template-columns:1fr !important;}
+  .field-row-3 > .span-2{grid-column:auto;}
   .section{padding:18px;}
 }
 
@@ -429,7 +433,7 @@ body:has(> .login-box) > .login-box{grid-row:1;grid-column:2;margin:24px;}
 .ui-dialog-field{margin:14px 0 0;}
 /* Bizonylat készítése: menjenek-e a rezsitételek csatolmányai a levéllel (invoice-progress.js) */
 .attach-ask{max-width:520px;}
-.attach-ask-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);max-height:34vh;overflow-y:auto;}
+.attach-ask-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);}
 .attach-ask-list li{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px;}
 .attach-ask-list li:first-child{border-top:none;}
 .attach-ask-name{font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
@@ -555,12 +559,8 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:v
 .bell-head span{font-size:12px;font-weight:600;color:#fff;background:var(--tag-red);border-radius:4px;padding:1px 8px;}
 .bell-head span:empty{display:none;}
 .bell-list{max-height:min(420px,60vh);overflow-y:auto;}
-.bell-item{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;}
+.bell-item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;}
 a.bell-item:hover{background:var(--surface-2);}
-.bell-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;background:var(--tag-gray);}
-.bell-item.tone-urgent .bell-dot{background:var(--tag-red);}
-.bell-item.tone-warning .bell-dot{background:var(--tag-amber);}
-.bell-item.tone-info .bell-dot{background:var(--tag-blue);}
 .bell-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .bell-text b{font-size:13.5px;font-weight:500;}
 .bell-text small{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;}
@@ -568,3 +568,17 @@ a.bell-item:hover{background:var(--surface-2);}
 .bell-foot{display:block;padding:11px 16px;text-align:center;font-size:13px;font-weight:500;color:var(--accent-deep);background:var(--surface-2);}
 .bell-foot:hover{text-decoration:underline;}
 @media (max-width:768px){ .bell-panel{position:fixed;top:68px;right:12px;left:12px;width:auto;} }
+
+/* Lapozás (app.js — paginateTables): a nem aktuális oldal sorai */
+tr.pg-off{display:none;}
+.pagination{flex-wrap:wrap;border-top:1px solid var(--line);}
+
+/* Teendő-típus csempe: 44px, mint a határidő-naptárcsempe; típusonként más szín. */
+.type-tile{--tt:var(--tag-gray);width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;
+  color:color-mix(in srgb, var(--tt) 72%, #000);background:color-mix(in srgb, var(--tt) 20%, #fff);}
+.type-tile svg{width:24px;height:24px;}
+.type-pay{--tt:var(--tag-red);}
+.type-lease{--tt:#7A4BC8;}
+.type-utility{--tt:var(--tag-amber);}
+.type-invoice{--tt:var(--tag-blue);}
+.type-sub{--tt:var(--tag-green);}

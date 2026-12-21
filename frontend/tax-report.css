@@ -46,3 +46,4 @@
 tr.is-excluded td{color:var(--muted);}
 .expense-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .tax-rows .tax-sub{font-weight:500;color:var(--muted);font-size:12px;}
+.report-note.report-note-top{margin:0 0 18px;}

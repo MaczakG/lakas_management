@@ -57,13 +57,13 @@ requireAuth();
   function todoHtml(t) {
     const tenantLink = t.tenantId ? `tenant-detail.html?id=${encodeURIComponent(t.tenantId)}` : null;
     const monthName = t.month ? MONTH_LOWER[t.month - 1] : '';
-    let title; let sub; let action;
+    let title; let sub; let href;
     switch (t.kind) {
       case 'utilityMissing':
       case 'utilityPending':
         title = t.kind === 'utilityMissing' ? `Hiányzik a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsi` : `Kitöltendő tétel a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsiben`;
         sub = `${t.propertyName} · a bizonylat ${shortDate(t.date)} készül`;
-        action = link(`property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility`, 'Rögzítés');
+        href = `property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility`;
         break;
       case 'overdue': {
         const days = -dayDiff(t.date);
@@ -71,30 +71,30 @@ requireAuth();
         sub = t.count > 1
           ? `${t.tenantName} · ${t.count} bizonylat, a legrégebbi (${t.reference}) ${days} napja lejárt`
           : `${t.tenantName} · ${t.reference}, ${days} napja lejárt`;
-        // F-44: felszólítás kiküldése (e-mail a lejárt bizonylatokról) és az egyenleg.
-        action = `<button type="button" class="dash-link" data-remind="${escapeHtml(t.tenantId)}" data-name="${escapeHtml(t.tenantName)}">Felszólítás</button> · ${link(`${tenantLink}#balance`, 'Folyószámla')}`;
+        href = tenantLink && `${tenantLink}#balance`;
         break;
       }
       case 'failed':
       case 'unsent':
         title = t.kind === 'failed' ? `${t.count} bizonylat kiküldése sikertelen` : `${t.count} bizonylat kiküldésre vár`;
         sub = names(t.names);
-        action = link('invoice-bundles.html', 'Megnyitás');
+        href = 'invoice-bundles.html';
         break;
       case 'leaseExpired':
       case 'leaseEnding':
         title = t.kind === 'leaseExpired' ? 'Lejárt szerződés' : 'Lejáró szerződés';
         sub = `${t.tenantName} · ${t.propertyName} · ${formatDate(t.date)}`;
-        action = link(tenantLink, 'Szerződés');
+        href = tenantLink;
         break;
       default:
         return '';
     }
-    return `<div class="todo">
-      <span class="todo-dot ${t.severity}" aria-hidden="true"></span>
+    // A sor egésze a teendő helyére visz (a felszólítás a Kintlévőség ablakban küldhető).
+    const tag = href ? `a href="${escapeHtml(href)}"` : 'div';
+    return `<${tag} class="todo">
+      ${todoTypeTile(t.kind)}
       <div class="todo-main"><div class="todo-title">${escapeHtml(title)}</div><div class="todo-sub">${escapeHtml(sub)}</div></div>
-      <div class="todo-action">${action}</div>
-    </div>`;
+    </${href ? 'a' : 'div'}>`;
   }
 
   function renderTodos() {
@@ -214,59 +214,7 @@ requireAuth();
 
   // Magyar névsorrend: a keresztnév a név végén.
   const name = (getAuth()?.user?.fullName || '').trim().split(/\s+/).pop();
-  const hour = new Date().getHours();
-  const hello = hour < 9 ? 'Jó reggelt' : hour < 18 ? 'Jó napot' : 'Jó estét';
-  $('greeting').textContent = name ? `${hello}, ${name}!` : `${hello}!`;
-
-  // ---------- mentés képként ----------
-  // A html-to-image (assets/html-to-image) SVG-be ágyazva rajzolja újra az oldalt; a külső ikon-sprite hivatkozásait
-  // (<use href="…icons.svg#…">) ott nem tudja feloldani, ezért mentés előtt az ikonok tartalma a helyükre kerül.
-  let sprite = null;
-  async function inlineIcons(root) {
-    const uses = [...root.querySelectorAll('svg use')].filter((u) => (u.getAttribute('href') || '').includes('icons.svg#'));
-    if (!uses.length) return;
-    sprite ??= new DOMParser().parseFromString(await (await fetch('assets/icons/icons.svg')).text(), 'image/svg+xml');
-    uses.forEach((u) => {
-      const symbol = sprite.getElementById(u.getAttribute('href').split('#')[1]);
-      if (!symbol) return;
-      const svg = u.ownerSVGElement;
-      if (symbol.getAttribute('viewBox')) svg.setAttribute('viewBox', symbol.getAttribute('viewBox'));
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      [...symbol.childNodes].forEach((n) => g.appendChild(document.importNode(n, true)));
-      u.replaceWith(g);
-    });
-  }
-
-  $('export-btn').addEventListener('click', async () => {
-    const btn = $('export-btn');
-    btn.disabled = true;
-    try {
-      const node = $('dash-export');
-      await inlineIcons(node);
-      await document.fonts.ready;
-      const padX = 28;
-      const padY = 24;
-      const width = node.offsetWidth + padX * 2;
-      const height = node.offsetHeight + padY * 2;
-      const url = await htmlToImage.toPng(node, {
-        pixelRatio: 2,
-        width,
-        height,
-        backgroundColor: getComputedStyle(document.querySelector('.main')).backgroundColor,
-        style: { padding: `${padY}px ${padX}px`, width: `${width}px`, height: `${height}px`, boxSizing: 'border-box', margin: '0' },
-        filter: (n) => !(n.classList && n.classList.contains('no-export')),
-      });
-      const a = document.createElement('a');
-      const d = new Date();
-      a.download = `vezerlopult-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.png`;
-      a.href = url;
-      a.click();
-    } catch {
-      uiDialog('alert', 'Nem sikerült elmenteni a képet. Próbáld újra.');
-    } finally {
-      btn.disabled = false;
-    }
-  });
+  $('greeting').textContent = name ? `Szia, ${name}!` : 'Szia!';
 
   $('year-select').addEventListener('change', (e) => load(Number(e.target.value)));
   $('property-select').addEventListener('change', (e) => { propertyId = e.target.value; load(data?.year); });

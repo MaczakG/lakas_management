@@ -17,7 +17,6 @@
     <div class="page-header">
       <div>
         <h1>Tulajdonosok</h1>
-        <div class="page-state" id="page-state"></div>
       </div>
       <button class="btn btn-primary" id="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új tulajdonos</button>
     </div>
@@ -32,7 +31,7 @@
     <div class="card-table">
       <table>
         <thead>
-          <tr><th>Név</th><th>Elérhetőség</th><th>Adószám</th><th>Ingatlanok</th><th></th></tr>
+          <tr><th>Név</th><th>Elérhetőség</th><th>Adószám</th><th>Cím</th><th></th></tr>
         </thead>
         <tbody id="owners-tbody">
           <tr class="empty-row"><td colspan="5">Betöltés…</td></tr>
@@ -101,7 +100,7 @@ function renderOwners() {
       <td class="cell-main"><a class="link" href="owner-detail.html?id=${encodeURIComponent(o.id)}" onclick="event.stopPropagation()">${escapeHtml(o.name)}</a></td>
       <td>${escapeHtml(o.email || '–')}${o.phone ? `<div class="cell-sub">${escapeHtml(o.phone)}</div>` : ''}</td>
       <td>${escapeHtml(o.taxId || '–')}</td>
-      <td>${o.propertyNames.length ? escapeHtml(o.propertyNames.join(', ')) : '–'}</td>
+      <td>${o.address ? escapeHtml(o.address) : '–'}</td>
       <td class="row-actions">
         <button class="icon-btn" type="button" title="Szerkesztés" aria-label="${escapeHtml(o.name)} szerkesztése" onclick="event.stopPropagation(); editOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
         <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(o.name)} törlése" onclick="event.stopPropagation(); deleteOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>

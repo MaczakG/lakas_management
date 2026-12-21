@@ -33,7 +33,6 @@
       <div class="form-error" data-pv="error"></div>
       <div class="pv-kpis" data-pv="kpis"></div>
       <div data-pv="months"></div>
-      <div class="pv-detail" data-pv="detail" hidden></div>
       <section class="card-table pv-list">
         <div class="pv-list-head">
           <div><h2>Befizetések listája</h2><p data-pv="list-sub"></p></div>
@@ -100,35 +99,50 @@
       </div>`;
     }
 
-    function renderDetail() {
-      const box = q('[data-pv="detail"]');
+    // A kiválasztott hónap részletei felugró ablakban (bezáráskor a kijelölés is megszűnik).
+    function openDetail(cell) {
       const r = selected && data.rows.find((x) => x.propertyId === selected.propertyId);
       const c = r?.months.find((x) => x.month === selected.month);
-      if (!c || !c.invoiceId) { box.hidden = true; return; }
-      box.hidden = false;
+      if (!c || !c.invoiceId) { selected = null; cell?.classList.remove('selected'); return; }
       const st = STATUS[c.status];
       const pill = c.status === 'overdue' ? `Lejárt · ${c.overdueDays} napja` : st.label;
       const paysFor = data.payments.filter((p) => p.invoiceId === c.invoiceId);
-      box.innerHTML = `
-        <div class="card pv-detail-card">
-          <div class="pv-detail-head">
-            <div><h2>${escapeHtml(single ? `${data.year}. ${MONTH_NAMES[c.month - 1].toLowerCase()}` : `${r.name} · ${MONTH_NAMES[c.month - 1].toLowerCase()}`)}</h2>
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal pv-detail-modal" role="dialog" aria-modal="true">
+          <div class="modal-head"><div><h2>${escapeHtml(single ? `${data.year}. ${MONTH_NAMES[c.month - 1].toLowerCase()}` : `${r.name} · ${MONTH_NAMES[c.month - 1].toLowerCase()}`)}</h2>
               <p>${escapeHtml(c.tenantName || '')}</p></div>
+            <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
+          <div class="modal-body">
             <span class="status-tag ${st.tag}">${escapeHtml(pill)}</span>
+            <dl class="pv-dl">
+              <div><dt>Bizonylat</dt><dd><a class="mono link" href="invoice-detail.html?id=${encodeURIComponent(c.invoiceId)}">${escapeHtml(c.number)}</a></dd></div>
+              <div><dt>Fizetési határidő</dt><dd>${shortDate(c.dueDate)}</dd></div>
+              <div><dt>Várt összeg</dt><dd>${formatCurrency(c.total)}</dd></div>
+              <div><dt>Befizetve</dt><dd>${formatCurrency(c.paid)}${c.paid < c.total ? ` <span class="dim">(hátralék: ${formatCurrency(c.total - c.paid)})</span>` : ''}</dd></div>
+              <div><dt>Befizetések</dt><dd>${paysFor.length ? paysFor.map((p) => `${shortDate(p.date)}: ${formatCurrency(p.amount)}`).join('<br>') : '<span class="dim">ehhez a bizonylathoz nincs rögzítve (a bérlő egyéb befizetéseiből számolva)</span>'}</dd></div>
+            </dl>
           </div>
-          <dl class="pv-dl">
-            <div><dt>Bizonylat</dt><dd><a class="mono link" href="invoice-detail.html?id=${encodeURIComponent(c.invoiceId)}">${escapeHtml(c.number)}</a></dd></div>
-            <div><dt>Fizetési határidő</dt><dd>${shortDate(c.dueDate)}</dd></div>
-            <div><dt>Várt összeg</dt><dd>${formatCurrency(c.total)}</dd></div>
-            <div><dt>Befizetve</dt><dd>${formatCurrency(c.paid)}${c.paid < c.total ? ` <span class="dim">(hátralék: ${formatCurrency(c.total - c.paid)})</span>` : ''}</dd></div>
-            <div><dt>Befizetések</dt><dd>${paysFor.length ? paysFor.map((p) => `${shortDate(p.date)}: ${formatCurrency(p.amount)}`).join('<br>') : '<span class="dim">ehhez a bizonylathoz nincs rögzítve (a bérlő egyéb befizetéseiből számolva)</span>'}</dd></div>
-          </dl>
-          <div class="pv-detail-actions">
+          <div class="modal-footer">
             <a class="btn btn-secondary" href="invoice-detail.html?id=${encodeURIComponent(c.invoiceId)}">Bizonylat megnyitása</a>
             ${c.paid < c.total ? '<button class="btn btn-primary" type="button" data-pv="pay-this">Befizetés rögzítése</button>' : ''}
           </div>
         </div>`;
-      q('[data-pv="pay-this"]')?.addEventListener('click', () => openPayment({ tenantId: c.tenantId, invoiceId: c.invoiceId, amount: c.total - c.paid }));
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => overlay.classList.add('open'));
+      const close = () => {
+        overlay.classList.remove('open'); setTimeout(() => overlay.remove(), 200);
+        selected = null; cell?.classList.remove('selected'); document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      overlay.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', close));
+      overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+      overlay.querySelector('[data-pv="pay-this"]')?.addEventListener('click', () => {
+        close(); openPayment({ tenantId: c.tenantId, invoiceId: c.invoiceId, amount: c.total - c.paid });
+      });
+      overlay.querySelector('[data-x]').focus();
     }
 
     function renderList() {
@@ -150,7 +164,6 @@
     function render() {
       renderKpis();
       if (single) renderTiles(); else renderGrid();
-      renderDetail();
       renderList();
     }
 
@@ -251,8 +264,7 @@
         selected = { propertyId: cell.dataset.p, month: Number(cell.dataset.m) };
         root.querySelectorAll('.pv-cell.selected, .pv-tile.selected').forEach((b) => b.classList.remove('selected'));
         cell.classList.add('selected');
-        renderDetail();
-        q('[data-pv="detail"]').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        openDetail(cell);
         return;
       }
       if (e.target.closest('[data-pv="add"]')) { openPayment(); return; }

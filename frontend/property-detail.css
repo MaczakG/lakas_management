@@ -33,7 +33,7 @@
 .pd-table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
 .pd-table-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
 .pd-table-head .btn{height:34px;}
-.pd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+.pd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;}
 .pd-dl{margin:0;display:grid;font-size:13px;}
 .pd-dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);}
 .pd-dl div:first-child{border-top:0;}
@@ -93,13 +93,12 @@
 
 /* F-23: átadás-átvételi jegyzőkönyv ablak */
 .modal.modal-wide{max-width:760px;width:calc(100vw - 32px);}
-.pr-body{max-height:72vh;overflow:auto;}
 .pr-grid3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;}
 .pr-h{font-size:13.5px;font-weight:600;color:var(--ink);margin:14px 0 6px;}
 .pr-table{width:100%;border-collapse:collapse;margin-bottom:6px;}
-.pr-table th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 6px 4px 0;}
-.pr-table td{padding:3px 6px 3px 0;}
-.pr-table input{width:100%;height:34px;}
+.pr-table th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 6px 4px 0;border:0;background:none;}
+.pr-table td{padding:2px 6px 2px 0;border:0;}
+.pr-table input{width:100%;height:32px;}
 .pr-table td.pr-unit{width:70px;}
 .pr-table td.pr-del{width:36px;}
 .pr-gap{margin-top:14px;}

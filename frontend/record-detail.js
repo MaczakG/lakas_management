@@ -100,25 +100,17 @@ function createInlineEditor({ getRecord, save }) {
   return { renderField, bind };
 }
 
-// A panelek a mindenkori legrövidebb oszlopba kerülnek (mint az ingatlan-adatlapon).
+// Panelrács: soronként egyforma magas kártyák (mint az ingatlan-adatlapon).
 function layoutMasonry() {
   const grid = document.getElementById('masonry');
   if (!grid) return;
   const panels = [...grid.querySelectorAll(':scope > .panel, :scope > .masonry-col > .panel')];
   const cols = Math.max(1, Math.min(3, Math.floor(grid.clientWidth / 330)));
+  // Sima soros rács: egy sor kártyái egyforma magasak (a régi oszlopos elrendezés maradványait visszarakja).
   grid.querySelectorAll('.masonry-col').forEach((c) => c.remove());
+  panels.forEach((p) => grid.appendChild(p));
   grid.classList.add('is-laid-out');
   grid.style.setProperty('--cols', cols);
-  const columns = Array.from({ length: cols }, () => {
-    const col = document.createElement('div');
-    col.className = 'masonry-col';
-    grid.appendChild(col);
-    return col;
-  });
-  panels.forEach((panel) => {
-    const shortest = columns.reduce((a, b) => (a.offsetHeight <= b.offsetHeight ? a : b));
-    shortest.appendChild(panel);
-  });
 }
 let detailResizeTimer;
 window.addEventListener('resize', () => { clearTimeout(detailResizeTimer); detailResizeTimer = setTimeout(layoutMasonry, 120); });

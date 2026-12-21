@@ -42,7 +42,7 @@
 .ug-chip.vacant{background:var(--tag-gray);color:#fff;}
 
 /* Alul: tételrögzítés + előző hónap */
-.ug-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start;scroll-margin-top:16px;}
+.ug-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch;scroll-margin-top:16px;}
 .ug-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;}
 .ug-card-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
 .ug-card-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}

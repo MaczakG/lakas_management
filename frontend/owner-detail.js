@@ -50,12 +50,6 @@ function hideError() { document.getElementById('load-error').classList.remove('s
 function renderHeader() {
   document.title = `${owner.name} | Lakáskezelő`;
   document.getElementById('p-name').textContent = owner.name;
-  document.getElementById('crumb-name').textContent = owner.name;
-  const active = ownedProperties.filter((p) => p.isActive).length;
-  document.getElementById('p-status').innerHTML = ownedProperties.length
-    ? `<span class="status-tag ok">${ownedProperties.length} ingatlan</span>` : '<span class="status-tag inactive">Nincs ingatlana</span>';
-  document.getElementById('p-sub').textContent = [owner.email, owner.phone, active !== ownedProperties.length ? `${active} aktív ingatlan` : null]
-    .filter(Boolean).join(', ') || 'Add meg az elérhetőségeket és a bankszámlaszámot.';
 }
 
 // A tulajdoni hányad "1/2" alakú tört; üresen egyenlő arány az ingatlan tulajdonosai között (itt nem számoljuk).

@@ -33,7 +33,7 @@ function crumbs() {
   if (back && id) {
     return `<li><a href="${back[1]}">${back[0]}</a></li>${back[3] ? `<li><a href="${back[2]}">${escapeHtml(back[3])}</a></li>` : `<li><a href="${back[2]}">Adatlap</a></li>`}<li><a href="${back[2]}">Bizonylatok</a></li>`;
   }
-  return `<li><a href="invoice-bundles.html">Bizonylatok</a></li><li>${invoice.periodYear}. ${MONTH_NAMES[invoice.periodMonth - 1]}</li>`;
+  return '<li><a href="invoice-bundles.html">Bizonylatok</a></li>';
 }
 
 // Fizetettség: teljes (dátummal), részben (befizetve / hátralék) vagy nincs; alatta a befizetések.
@@ -50,12 +50,6 @@ function render() {
   document.title = `${invoice.number} | Lakáskezelő`;
   $('crumbs').innerHTML = crumbs();
   $('i-number').textContent = invoice.cancelsInvoiceId ? `${invoice.number} (sztornó)` : invoice.number;
-  $('i-status').innerHTML = invoiceStatusTag(invoice, STATUS_LABELS);
-  $('i-sub').innerHTML = [
-    `<a class="link" href="property-detail.html?id=${encodeURIComponent(invoice.propertyId)}">${escapeHtml(invoice.propertyName)}</a>`,
-    invoice.tenantName ? escapeHtml(invoice.tenantName) : null,
-    periodText(invoice),
-  ].filter(Boolean).join('<span class="sep"></span>');
 
   const active = invoiceIsActive(invoice);
   $('download-btn').hidden = invoice.status === 'Failed';

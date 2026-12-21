@@ -18,27 +18,26 @@
   <script src="invoice-progress.js"></script>
 
   <main class="main">
-    <div id="dash-export" class="dash-export">
+    <div class="dash-export">
     <div class="page-header dash-welcome">
       <div class="dw-text">
         <h1 id="greeting">Vezérlőpult</h1>
         <p id="dash-lead"></p>
       </div>
-      <div class="page-actions no-export">
+      <div class="page-actions">
         <button class="btn btn-secondary" type="button" data-quick-utility id="go-utility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Rezsi felvétele</button>
         <button class="btn btn-primary" type="button" id="create-invoice-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#file-plus"/></svg>Bizonylat készítése</button>
       </div>
-      <img class="dw-illu no-export" src="assets/illustrations/welcome.svg" alt="" aria-hidden="true">
+      <img class="dw-illu" src="assets/illustrations/welcome.svg" alt="" aria-hidden="true">
     </div>
 
-    <div class="dash-toolbar no-export">
+    <div class="dash-toolbar">
       <div class="dash-filter">
         <label for="property-select">Ingatlan</label>
         <select id="property-select" aria-label="Ingatlan"></select>
         <label for="year-select">Év</label>
         <select id="year-select" aria-label="Év"></select>
       </div>
-      <button class="btn btn-secondary btn-sm" type="button" id="export-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#download"/></svg>Mentés képként</button>
     </div>
 
     <div class="form-error" id="page-error"></div>
@@ -98,7 +97,6 @@
 </div>
 
 <script src="charts.js"></script>
-<script src="assets/html-to-image/html-to-image.min.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>
