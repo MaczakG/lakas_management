@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.6** — Ingatlan adatlap, Pénzügyek fül: a Befizetések kártyái a fölöttük lévő Rezsi-kártyákkal egy
+  vonalban, kiérnek a szélig (nincs plusz behúzás).
 - **2026.12.21.5** — Letisztultabb oldalak, popupok görgetés nélkül, új illusztrációk és ikonok.
   - Az oldalcímek alatti állapotsor (pl. „4 ingatlan, 4 kiadva”) és a listák alatti magyarázó szövegek megszűntek.
   - Adatlapok (ingatlan, bérlő, tulajdonos, bizonylat, dokumentum): csak a morzsamenü (a szülőoldalak), a nagy cím és

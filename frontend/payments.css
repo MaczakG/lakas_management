@@ -1,5 +1,4 @@
 /* Befizetések nézet (payments-view.js): a Befizetések oldalon és az ingatlan adatlapjának Befizetések fülén. */
-.record-tab-pane > .pv{padding:16px;}
 .pv-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:6px;}
 .pv-toolbar .field{width:260px;max-width:100%;}
 .pv-toolbar .pv-year{width:120px;}
