@@ -597,3 +597,16 @@ body.form-only:has(> .login-box) > .login-box{grid-column:1;}
 .auth-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:12.5px;font-weight:500;}
 .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line);}
 .google-btn{display:flex;justify-content:center;min-height:44px;}
+
+/* Fülsáv minden füles oldalon (ingatlan, bérlő, tulajdonos adatlap, Beállítások): halványkék sáv, benne az aktív
+   fül fehér, lekerekített „chip” enyhe árnyékkal és kék felirattal (szegmentált kapcsoló). */
+.app .pd-tabs,.app .record-tablist,.app .settings-tabs{display:flex;flex-wrap:wrap;gap:4px;background:color-mix(in srgb, var(--accent) 9%, #fff);
+  border:0;border-radius:10px;padding:5px;margin:0 0 16px;}
+.app .record-tabbar{border-bottom:0;padding:0;background:none;align-items:center;}
+.app .record-tabbar .record-tablist{margin:0;}
+.app .record-tab,.app .settings-tabs button,.app .settings-tabs a{font-size:14px;font-weight:500;color:var(--ink-soft);border:0;border-radius:7px;
+  padding:9px 16px;margin:0;background:none;white-space:nowrap;}
+.app .record-tab:hover,.app .settings-tabs button:hover,.app .settings-tabs a:hover{color:var(--accent);}
+.app .record-tab.active,.app .settings-tabs button.active,.app .settings-tabs a.active{background:#fff;color:var(--accent);font-weight:600;
+  box-shadow:0 1px 3px rgba(29,63,166,.15),0 1px 2px rgba(16,24,40,.06);}
+@media (max-width:760px){ .app .pd-tabs,.app .record-tablist,.app .settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} }
