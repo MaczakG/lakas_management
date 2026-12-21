@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett; új design-környezet a `design` ágnak
+  (https://lakaskezelo.alts.hu:8444), a deploy-fájlokban és a VPS-szkriptekben is. Felhasználói változás nincs.
 - **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).
   - Fix rezsitétel szerkesztésekor „Hatály” választható (az elmúlt 12 hónap): a már kiszámlázott hónapok
     különbözete bérlőnként egy „Egyenleg-korrekció” sorként kerül az egyenlegbe; új bizonylat nem készül (F-61).
