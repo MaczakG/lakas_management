@@ -610,3 +610,9 @@ body.form-only:has(> .login-box) > .login-box{grid-column:1;}
 .app .record-tab.active,.app .settings-tabs button.active,.app .settings-tabs a.active{background:#fff;color:var(--accent);font-weight:600;
   box-shadow:0 1px 3px rgba(29,63,166,.15),0 1px 2px rgba(16,24,40,.06);}
 @media (max-width:760px){ .app .pd-tabs,.app .record-tablist,.app .settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} }
+
+/* Listaoldalak (Ingatlanok, Tulajdonosok, Bérlők): a kereső a lista kártyájának tetején, saját sávban; vízszintesen
+   görgetett táblánál is a helyén marad. A cím és a gombok egy sorban, függőlegesen középre igazítva. */
+.list-toolbar{position:sticky;left:0;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface);}
+.list-toolbar .search-box{flex:0 1 320px;min-width:0;max-width:320px;}
+@media (min-width:761px){ .main:has(.list-toolbar) > .page-header{align-items:center;} }

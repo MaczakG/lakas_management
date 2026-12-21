@@ -5,6 +5,7 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 ## Csak a teszten (staging) — még nincs élesben
 
 - **2026.12.21.15** — Egységesebb listák.
+  - Ingatlanok, Tulajdonosok, Bérlők: a kereső a lista kártyájának tetején, saját sávban; a cím és a gombok egy sorban.
   - Bérlők és Tulajdonosok lista: a sor végén a szerkesztés- és törlés-gomb helyett nyíl, mint az Ingatlanok listában;
     a sorra kattintva az adatlap nyílik, ott van a szerkesztés (kártyák) és a törlés.
   - Dokumentumok: a PDF-fájlok csempéjén egyszerű, nagyobb PDF-ikon (külön „PDF” felirat nélkül); az ikon a menüvel
