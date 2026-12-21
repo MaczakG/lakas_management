@@ -64,11 +64,13 @@ function renderSummary() {
   const thisYear = issued.filter((i) => i.periodYear === year).reduce((s, i) => s + Number(i.amountTotal), 0);
   const active = ownedProperties.filter((p) => p.isActive);
   const rented = active.filter((p) => p.tenantName).length;
+  // Négy csempe, csak címmel és adattal.
+  const tile = (label, value) => `<div class="pd-kpi"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`;
   document.getElementById('summary').innerHTML = [
-    detailRow('Ingatlanok', `${ownedProperties.length} db${active.length !== ownedProperties.length ? ` (${active.length} aktív)` : ''}`),
-    detailRow('Kiadva', active.length ? `${rented} / ${active.length}` : '<span class="dim">–</span>'),
-    detailRow(`Kiállítva ${year}-ben`, `${formatCurrency(thisYear)} <span class="dim">(az ingatlanok teljes összege)</span>`),
-    detailRow('Bizonylatok', `${issued.length} db`),
+    tile('Ingatlanok', `${ownedProperties.length} db`),
+    tile('Kiadva', active.length ? `${rented} / ${active.length}` : '–'),
+    tile(`Kiállítva ${year}-ben`, formatCurrency(thisYear)),
+    tile('Bizonylatok', `${issued.length} db`),
   ].join('');
 }
 
