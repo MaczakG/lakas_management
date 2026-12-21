@@ -4,7 +4,11 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
-- **2026.12.21.15** — Dokumentumok: a PDF-fájlok csempéjén egyszerű, nagyobb PDF-ikon (külön „PDF” felirat nélkül); az ikon a menüvel egyező Phosphor készletből.
+- **2026.12.21.15** — Egységesebb listák.
+  - Bérlők és Tulajdonosok lista: a sor végén a szerkesztés- és törlés-gomb helyett nyíl, mint az Ingatlanok listában;
+    a sorra kattintva az adatlap nyílik, ott van a szerkesztés (kártyák) és a törlés.
+  - Dokumentumok: a PDF-fájlok csempéjén egyszerű, nagyobb PDF-ikon (külön „PDF” felirat nélkül); az ikon a menüvel
+    egyező Phosphor készletből.
 - **2026.12.21.14** — Láthatóbb fülek, egyszerűbb csempék.
   - Minden füles oldalon (ingatlan, bérlő, tulajdonos adatlap, Beállítások) a fülsáv halványkék, az aktív fül fehér,
     lekerekített „chip” kék felirattal; mobilon a sáv vízszintesen görgethető.
