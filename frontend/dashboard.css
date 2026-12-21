@@ -49,21 +49,27 @@ a.todo:hover .todo-title{color:var(--accent);}
 .dash-section-head .dash-link{font-size:13px;}
 
 /* Ingatlan-kártyák */
-.prop-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
-.prop-card{display:block;background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;min-width:0;
+.prop-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+.prop-card{display:block;background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:22px 24px 18px;min-width:0;
   transition:border-color .12s ease,box-shadow .12s ease;}
 .prop-card:hover{box-shadow:var(--shadow-md);}
-.prop-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line);}
+.prop-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);}
 .prop-card-name{min-width:0;}
-.prop-card-name b{display:block;font-size:14px;font-weight:600;color:var(--ink);}
-.prop-card-name small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;overflow-wrap:anywhere;}
+.prop-card-name b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;}
+.prop-card-name small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px;overflow-wrap:anywhere;}
 .prop-card-head .status-tag{flex-shrink:0;}
-.prop-card-rows{margin:0;display:grid;gap:7px;font-size:13px;}
-.prop-card-rows div{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.prop-card-rows dt{color:var(--ink-soft);font-weight:500;}
+/* Kiemelt egyenleg: a kártya legfontosabb adata nagy számmal. */
+.prop-card-balance{display:flex;flex-direction:column;gap:2px;padding:16px 0;border-bottom:1px solid var(--line);}
+.prop-card-balance span{font-size:12px;font-weight:500;color:var(--muted);}
+.prop-card-balance b{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
+.prop-card-balance small{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
+.prop-card-balance.neg b,.prop-card-balance.neg small{color:var(--coral);}
+.prop-card-balance.pos small{color:var(--green);}
+.prop-card-rows{margin:0;display:grid;font-size:13px;}
+.prop-card-rows div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);}
+.prop-card-rows div:last-child{border-bottom:0;padding-bottom:0;min-height:38px;}
+.prop-card-rows dt{color:var(--muted);font-weight:500;}
 .prop-card-rows dd{margin:0;font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;}
-.prop-card-rows .neg{color:var(--coral);}
-.prop-card-rows .pos{color:var(--green);}
 
 /* Közelgő határidők: dátumlap + leírás */
 .events{display:flex;flex-direction:column;}
