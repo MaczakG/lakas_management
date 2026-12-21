@@ -59,7 +59,12 @@ public record UpdateUtilityCostEntryRequest(string Label, decimal Amount, string
 
 // Rezsitétel: az ingatlan havonta ismétlődő rezsije (ld. UtilityItem).
 public record UtilityItemDto(Guid Id, string Label, bool IsFixed, decimal? Amount, bool ForwardBilled);
-public record UpsertUtilityItemRequest(string Label, bool IsFixed, decimal? Amount, bool ForwardBilled);
+// EffectiveYear/EffectiveMonth (F-61): fix tétel módosításakor a hatály kezdete. Ha korábbi a következő ki nem
+// számlázott hónapnál, a már kiszámlázott hónapok különbözete egyenleg-korrekcióként kerül a bérlő egyenlegébe.
+public record UpsertUtilityItemRequest(string Label, bool IsFixed, decimal? Amount, bool ForwardBilled, int? EffectiveYear = null, int? EffectiveMonth = null);
+
+public record RetroMonthDto(int Year, int Month, decimal Billed, string? InvoiceNumber, string? TenantName);
+public record RetroPreviewDto(List<RetroMonthDto> Months, decimal Difference);
 
 // A rezsi ablak megnyitásakor küldi a felület — csak akkor készít elő, ha az biztonságos (ld.
 // UtilityPeriods.ShouldAutoPrepare), különben nem csinál semmit (hibát sem ad).

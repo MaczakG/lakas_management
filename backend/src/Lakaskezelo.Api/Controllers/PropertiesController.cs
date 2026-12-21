@@ -291,9 +291,52 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         Apply(item, request);
         var property = await db.Properties.SingleAsync(p => p.Id == id, ct);
         await UtilityPeriods.ApplyItemChangeAsync(db, property, item, oldLabel, oldAmount, oldForwardBilled, BudapestClock.Now, ct);
+        // F-61: visszamenőleges hatály — a már kiszámlázott hónapok különbözete bérlőnként egy egyenleg-korrekció.
+        if (item.IsFixed && request.EffectiveYear is int fy && request.EffectiveMonth is int fm)
+        {
+            var newAmount = item.Amount ?? 0;
+            foreach (var g in (await RetroEntriesAsync(id, item.Id, fy, fm, ct)).GroupBy(u => u.Invoice!.TenantId!.Value))
+            {
+                var diff = g.Sum(u => newAmount - u.Amount - u.RetroAdjustment);
+                foreach (var u in g) u.RetroAdjustment = newAmount - u.Amount;
+                if (diff == 0) continue;
+                var (first, last) = (g.First(), g.Last());
+                db.TenantPayments.Add(new TenantPayment
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = g.Key,
+                    Date = DateOnly.FromDateTime(BudapestClock.Now),
+                    Amount = -diff,
+                    Note = $"{item.Label} {first.Year}.{first.Month:00}–{last.Year}.{last.Month:00}: új összeg {MoneyFormat.Huf(newAmount)}/hó",
+                    IsAdjustment = true,
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedByUserId = User.GetUserId(),
+                });
+            }
+        }
         await db.SaveChangesAsync(ct);
         return Ok(ToDto(item));
     }
+
+    // F-61: mit érintene a fix tétel új összege a megadott hónaptól (a már kiszámlázott hónapok különbözete).
+    [HttpGet("{id:guid}/utility-items/{itemId:guid}/retro")]
+    public async Task<ActionResult<RetroPreviewDto>> RetroPreview(Guid id, Guid itemId, int fromYear, int fromMonth, decimal amount, CancellationToken ct)
+    {
+        if (!await db.UtilityItems.AnyAsync(i => i.Id == itemId && i.PropertyId == id, ct)) return NotFound();
+        var entries = await RetroEntriesAsync(id, itemId, fromYear, fromMonth, ct);
+        return Ok(new RetroPreviewDto(
+            [.. entries.Select(u => new RetroMonthDto(u.Year, u.Month, u.Amount + u.RetroAdjustment, u.Invoice!.Number, u.Invoice.Tenant?.Name))],
+            entries.Sum(u => amount - u.Amount - u.RetroAdjustment)));
+    }
+
+    // A tétel érvényes (nem sztornózott, bérlőhöz kiállított) bizonylatra került havi sorai a megadott hónaptól; a
+    // továbbszámlázott (bérlőre nem terhelt) sorok kimaradnak.
+    private Task<List<UtilityCostEntry>> RetroEntriesAsync(Guid propertyId, Guid itemId, int fromYear, int fromMonth, CancellationToken ct) =>
+        db.UtilityCostEntries.Include(u => u.Invoice).ThenInclude(i => i!.Tenant)
+            .Where(u => u.PropertyId == propertyId && u.UtilityItemId == itemId && u.InvoiceId != null && !u.ForwardBilled
+                && u.Year * 12 + u.Month >= fromYear * 12 + fromMonth
+                && u.Invoice!.TenantId != null && u.Invoice.Status != Lakaskezelo.Domain.Enums.InvoiceStatus.Failed && u.Invoice.CancelledAt == null)
+            .OrderBy(u => u.Year).ThenBy(u => u.Month).ToListAsync(ct);
 
     // Törléskor az előre kitöltött hónapok érintetlen tételei is törlődnek (a következő bizonylat hónapjától); a
     // többi, már elkészült havi tétel megmarad (egyedi tételként él tovább).

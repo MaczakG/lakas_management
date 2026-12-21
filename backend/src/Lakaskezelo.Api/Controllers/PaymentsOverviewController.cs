@@ -94,7 +94,7 @@ public class PaymentsOverviewController(LakaskezeloDbContext db) : ControllerBas
         var yearStart = new DateOnly(y, 1, 1);
         var yearEnd = new DateOnly(y, 12, 31);
         var payments = await db.TenantPayments
-            .Where(p => p.Date >= yearStart && p.Date <= yearEnd)
+            .Where(p => !p.IsAdjustment && p.Date >= yearStart && p.Date <= yearEnd)
             .Select(p => new
             {
                 p.Id, p.Date, p.Amount, p.Note, p.TenantId, TenantName = p.Tenant!.Name, p.CreatedAt,

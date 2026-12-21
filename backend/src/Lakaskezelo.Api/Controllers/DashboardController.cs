@@ -173,7 +173,7 @@ public class DashboardController(LakaskezeloDbContext db) : ControllerBase
         var yearStart = new DateOnly(y, 1, 1);
         var yearEnd = new DateOnly(y, 12, 31);
         var paidInYear = await db.TenantPayments
-            .Where(p => p.Date >= yearStart && p.Date <= yearEnd
+            .Where(p => !p.IsAdjustment && p.Date >= yearStart && p.Date <= yearEnd
                 && (propertyId == null || (p.InvoiceId != null ? p.Invoice!.PropertyId == propertyId : p.Tenant!.PropertyId == propertyId)))
             .SumAsync(p => p.Amount, ct);
 
@@ -187,9 +187,12 @@ public class DashboardController(LakaskezeloDbContext db) : ControllerBase
         foreach (var o in await TenantBalances.LateUtilitiesAsync(db, null, ct))
             expectedBy[o.Entry.PropertyId] = expectedBy.GetValueOrDefault(o.Entry.PropertyId) + o.Entry.Amount;
         var payments = await db.TenantPayments
-            .Select(p => new { p.Amount, PropertyId = p.InvoiceId != null ? (Guid?)p.Invoice!.PropertyId : p.Tenant!.PropertyId })
+            .Select(p => new { p.Amount, p.IsAdjustment, PropertyId = p.InvoiceId != null ? (Guid?)p.Invoice!.PropertyId : p.Tenant!.PropertyId })
             .ToListAsync(ct);
-        var paidBy = payments.Where(p => p.PropertyId != null).GroupBy(p => p.PropertyId!.Value).ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
+        // Az egyenleg-korrekció (F-61) a várt összeget módosítja, nem befizetés.
+        foreach (var a in payments.Where(p => p.IsAdjustment && p.PropertyId != null))
+            expectedBy[a.PropertyId!.Value] = expectedBy.GetValueOrDefault(a.PropertyId!.Value) - a.Amount;
+        var paidBy = payments.Where(p => p.PropertyId != null && !p.IsAdjustment).GroupBy(p => p.PropertyId!.Value).ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
         var balanceByProperty = allProperties
             .Where(p => propertyId == null || p.Id == propertyId)
             .Select(p => new PropertyBalance(p.Id, p.Name, expectedBy.GetValueOrDefault(p.Id), paidBy.GetValueOrDefault(p.Id)))

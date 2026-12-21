@@ -25,7 +25,7 @@ public static class AuditTrail
     ];
 
     // Per típus: a rezsitétel bizonylathoz kötése a bizonylat kiállításának mellékterméke (a bizonylat külön sor).
-    private static readonly HashSet<(Type, string)> IgnoredOn = [(typeof(UtilityCostEntry), "InvoiceId")];
+    private static readonly HashSet<(Type, string)> IgnoredOn = [(typeof(UtilityCostEntry), "InvoiceId"), (typeof(UtilityCostEntry), "RetroAdjustment")];
 
     public static bool IsSecret(string field) =>
         field.Contains("Password") || field.Contains("ApiKey") || field.Contains("AgentKey") || field.Contains("Hash") || field == "SecurityStamp";

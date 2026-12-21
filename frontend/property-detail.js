@@ -607,9 +607,48 @@ function syncItemForm() {
   amount.placeholder = fixed ? '' : 'havonta kell kitölteni';
   if (!fixed) amount.value = '';
   document.getElementById('ui-item-fixed-hint').textContent = fixed
-    ? `Minden hónapban ezzel az összeggel kerül a hónap rezsijébe.${editingItemId ? ' A módosítás csak a még ki nem számlázott hónapokra hat; a már bizonylatra került hónapok nem változnak.' : ''}`
+    ? 'Minden hónapban ezzel az összeggel kerül a hónap rezsijébe.'
     : 'Az összeget havonta kell kitölteni. Amíg nincs kitöltve, a tétel nem kerül bizonylatra.';
   document.getElementById('ui-item-forward-hint').textContent = FORWARD_HINT[document.getElementById('ui-item-forward').checked];
+  // F-61: fix tétel szerkesztésekor a hatály visszamenőleg is megadható.
+  const editingFixed = !!editingItemId && fixed && utilityItems.find((i) => i.id === editingItemId)?.isFixed;
+  document.getElementById('ui-item-effective-field').hidden = !editingFixed;
+  if (!editingFixed) document.getElementById('ui-item-effective').value = '';
+  updateRetroPreview();
+}
+
+function fillEffectiveOptions() {
+  const now = new Date();
+  const opts = ['<option value="">A következő ki nem számlázott hónaptól</option>'];
+  for (let k = 0; k < 12; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+    opts.push(`<option value="${d.getFullYear()}-${d.getMonth() + 1}">${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. hónaptól (visszamenőleg)</option>`);
+  }
+  document.getElementById('ui-item-effective').innerHTML = opts.join('');
+}
+
+let retroSeq = 0;
+async function updateRetroPreview() {
+  const el = document.getElementById('ui-item-retro');
+  const value = document.getElementById('ui-item-effective').value;
+  const amount = Number(document.getElementById('ui-item-amount').value);
+  const seq = ++retroSeq;
+  if (!value || document.getElementById('ui-item-effective-field').hidden) {
+    el.textContent = 'A már bizonylatra került hónapok nem változnak.';
+    return;
+  }
+  if (!(amount > 0)) { el.textContent = ''; return; }
+  const [y, m] = value.split('-');
+  const res = await apiFetch(`/api/properties/${propertyId}/utility-items/${editingItemId}/retro?fromYear=${y}&fromMonth=${m}&amount=${amount}`);
+  if (seq !== retroSeq) return;
+  const data = res.ok ? await readJson(res) : null;
+  if (!data) { el.textContent = ''; return; }
+  if (!data.months.length) { el.textContent = 'Ettől a hónaptól még nincs kiszámlázott hónap, korrekció nem keletkezik.'; return; }
+  const months = data.months.map((x) => `${x.year}.${String(x.month).padStart(2, '0')}`).join(', ');
+  const diff = Number(data.difference);
+  el.textContent = diff === 0
+    ? `Kiszámlázott hónapok: ${months}. Az összeg nem tér el, korrekció nem keletkezik.`
+    : `Kiszámlázott hónapok: ${months}. A különbözet (${diff > 0 ? 'pótlólagos terhelés' : 'jóváírás'}: ${formatCurrency(Math.abs(diff))}) egy összegben egyenleg-korrekcióként kerül a bérlő egyenlegébe; új bizonylat nem készül.`;
 }
 
 function openItemDialog(item = null) {
@@ -620,6 +659,7 @@ function openItemDialog(item = null) {
   document.getElementById('ui-item-amount').value = item?.amount ?? '';
   document.getElementById('ui-item-forward').checked = item?.forwardBilled || false;
   document.getElementById('ui-item-error').classList.remove('show');
+  fillEffectiveOptions();
   syncItemForm();
   document.getElementById('ui-item-overlay').classList.add('open');
   setTimeout(() => document.getElementById('ui-item-label').focus(), 50);
@@ -644,6 +684,8 @@ document.querySelectorAll('[data-close-item]').forEach((b) => b.addEventListener
 document.getElementById('ui-item-overlay').addEventListener('mousedown', (e) => { if (e.target.id === 'ui-item-overlay') closeItemDialog(); });
 document.getElementById('ui-item-fixed').addEventListener('change', syncItemForm);
 document.getElementById('ui-item-forward').addEventListener('change', syncItemForm);
+document.getElementById('ui-item-effective').addEventListener('change', updateRetroPreview);
+document.getElementById('ui-item-amount').addEventListener('input', () => { clearTimeout(window.retroTimer); window.retroTimer = setTimeout(updateRetroPreview, 300); });
 document.getElementById('ui-item-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const errorEl = document.getElementById('ui-item-error');
@@ -656,6 +698,8 @@ document.getElementById('ui-item-form').addEventListener('submit', async (e) => 
     amount: isFixed ? amount : null,
     forwardBilled: document.getElementById('ui-item-forward').checked,
   };
+  const effective = document.getElementById('ui-item-effective-field').hidden ? '' : document.getElementById('ui-item-effective').value;
+  if (effective) [payload.effectiveYear, payload.effectiveMonth] = effective.split('-').map(Number);
   if (!payload.label) { fail('Add meg a tétel megnevezését.'); return; }
   if (isFixed && !(amount > 0)) { fail('Fix tételnél add meg az összeget.'); return; }
   const save = document.getElementById('ui-item-save');

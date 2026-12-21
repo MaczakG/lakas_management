@@ -1450,6 +1450,9 @@ namespace Lakaskezelo.Data.Migrations
                     b.Property<Guid?>("InvoiceId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsAdjustment")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -1598,6 +1601,9 @@ namespace Lakaskezelo.Data.Migrations
 
                     b.Property<Guid>("PropertyId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("RetroAdjustment")
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<Guid?>("UtilityItemId")
                         .HasColumnType("uuid");

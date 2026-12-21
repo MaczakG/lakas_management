@@ -14,6 +14,10 @@ public class TenantPayment : ICompanyOwned
     // Ha egy bizonylat fizetettre állításából jött: a bizonylat (törléskor a bizonylat fizetett jelölése is megszűnik).
     public Guid? InvoiceId { get; set; }
     public Invoice? Invoice { get; set; }
+    // F-61: egyenleg-korrekció (nem valódi befizetés), pl. a fix rezsitétel visszamenőleges módosításának különbözete:
+    // pozitív összeg = jóváírás (a tartozás csökken), negatív = pótlólagos terhelés. Az egyenlegbe számít, a
+    // „Befizetve” összesítőkbe és a befizetések listájába nem.
+    public bool IsAdjustment { get; set; }
     public DateTime CreatedAt { get; set; }
     public Guid? CreatedByUserId { get; set; }
 }

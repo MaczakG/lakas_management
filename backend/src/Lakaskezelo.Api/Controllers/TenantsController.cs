@@ -56,7 +56,8 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
             .Concat(payments.Select(p => new
             {
                 Sort = (Date: p.Date, At: p.CreatedAt),
-                Entry = new TenantLedgerEntryDto("payment", p.Id, p.Date, p.Invoice is null ? "Befizetés" : "Befizetés a bizonylatra",
+                Entry = new TenantLedgerEntryDto(p.IsAdjustment ? "adjustment" : "payment", p.Id, p.Date,
+                    p.IsAdjustment ? "Egyenleg-korrekció" : p.Invoice is null ? "Befizetés" : "Befizetés a bizonylatra",
                     -p.Amount, 0, p.InvoiceId, p.Invoice?.Number, false, false, p.Note),
             }))
             .Concat(lateUtilities.Select(u => new
@@ -79,8 +80,10 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
         entries.Reverse(); // a legfrissebb elöl
         var charged = invoices.Sum(i => i.AmountTotal);
         var late = lateUtilities.Sum(u => u.Amount);
-        var paid = payments.Sum(p => p.Amount);
-        return Ok(new TenantLedgerDto(charged + late - paid, charged, paid, entries, late));
+        // Az egyenleg-korrekció (F-61) külön összesítő: nem kiállított bizonylat és nem befizetés (pozitív = terhelés).
+        var adjustment = -payments.Where(p => p.IsAdjustment).Sum(p => p.Amount);
+        var paid = payments.Where(p => !p.IsAdjustment).Sum(p => p.Amount);
+        return Ok(new TenantLedgerDto(charged + late + adjustment - paid, charged, paid, entries, late, adjustment));
     }
 
     private static readonly string[] HuMonths = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
@@ -120,6 +123,10 @@ public class TenantsController(LakaskezeloDbContext db, Lakaskezelo.Api.Document
     {
         var payment = await db.TenantPayments.Include(p => p.Invoice).FirstOrDefaultAsync(p => p.Id == paymentId && p.TenantId == id, ct);
         if (payment is null) return NotFound();
+        if (payment.IsAdjustment)
+        {
+            return BadRequest(new { message = "Az egyenleg-korrekció nem törölhető: a rezsitétel összegének újabb visszamenőleges módosításával igazítható." });
+        }
         db.TenantPayments.Remove(payment);
         await db.SaveChangesAsync(ct);
         // Bizonylatra rögzített befizetés törlésével a bizonylat fizetettsége is újraszámolódik.
