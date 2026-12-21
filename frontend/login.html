@@ -68,6 +68,7 @@
   if (prefillEmail) document.getElementById('login-email').value = prefillEmail;
   // F-70: tétlenség miatti kijelentkeztetés után rövid tájékoztatás.
   if (new URLSearchParams(location.search).get('idle')) {
+    document.body.classList.add('is-idle'); // a bal oldali illusztráció: „viszlát”
     const el = document.getElementById('login-error');
     el.textContent = '60 perc tétlenség miatt kijelentkeztettünk. Lépj be újra.';
     el.classList.add('show');

@@ -123,7 +123,7 @@ document.getElementById('delete-btn').addEventListener('click', async () => {
   const [oRes, pRes, iRes] = await Promise.all([
     apiFetch(`/api/owners/${ownerId}`), apiFetch(`/api/owners/${ownerId}/properties`), apiFetch(`/api/owners/${ownerId}/invoices`),
   ]);
-  if (oRes.status === 404) { showError('A tulajdonos nem található.'); document.getElementById('p-name').textContent = 'Nem található'; return; }
+  if (oRes.status === 404) { showProblemState({ title: 'Ez a tulajdonos nem található', text: 'Lehet, hogy törölték, vagy hibás a hivatkozás.', backHref: 'owners.html', backLabel: 'Vissza a tulajdonosokhoz' }); return; }
   owner = await readJson(oRes);
   ownedProperties = pRes.ok ? await readJson(pRes) : [];
   invoices = iRes.ok ? await readJson(iRes) : [];

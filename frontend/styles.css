@@ -1,9 +1,9 @@
 /* ============================================================
    Lakáskezelő — közös dizájnrendszer
    Arculat (2026.12, design ág, a „Nowa” admin-sablon kinézete alapján, saját kóddal): nagyon halvány háttér, fehér
-   oldalsáv nagybetűs csoportcímekkel (az aktív menüpontot türkiz szín és az oldalsáv szélén függőleges csík jelzi),
+   oldalsáv nagybetűs csoportcímekkel (az aktív menüpontot a fő szín és az oldalsáv szélén függőleges csík jelzi),
    fehér felső sáv lágy, lilás árnyékkal. Fehér kártyák halvány kerettel és árnyékkal; a kártyacímek nagybetűsek,
-   előttük türkiz csík. Egy fő szín (türkiz); halványan színezett címkék. Betű: Poppins.
+   előttük a fő szín csíkja. Egy saját fő szín (kobalt éjkék, #1D3FA6); halványan színezett címkék. Betű: Poppins.
 
    Minden oldal ezt tölti be; az oldalak saját <style> blokkja csak elrendezést ad hozzá, és ezeket a
    tokeneket/osztályokat használja. Az adatlapok (property-detail.html) komponensei a detail.css-ben.
@@ -25,19 +25,19 @@
   --muted:#7987A1;
   --on-accent:#FFFFFF;
 
-  /* ---------- fő szín (türkiz) ---------- */
-  --primary:#38CAB3;
-  --primary-hover:#2EB39E;
-  --accent:#38CAB3;        /* kijelölés, kapcsoló, fókusz, diagram-sávok */
-  --accent-deep:#239C89;   /* a fő szín szövegként */
-  --accent-bright:#5ED8C4;
-  --accent-bg:rgba(56,202,179,0.1);
-  --accent-border:rgba(56,202,179,0.35);
-  --accent-ring:rgba(56,202,179,0.25);
-  --accent-wash:rgba(56,202,179,0.07);  /* diagram: a kijelölt oszlop háttere */
-  --grad-brand:#38CAB3;
-  --violet:#239C89;        /* „rendben” állapotcímke */
-  --violet-bg:rgba(56,202,179,0.1);
+  /* ---------- fő szín (kobalt éjkék) ---------- */
+  --primary:#1D3FA6;
+  --primary-hover:#162F7E;
+  --accent:#1D3FA6;        /* kijelölés, kapcsoló, fókusz, diagram-sávok */
+  --accent-deep:#162F7E;   /* a fő szín szövegként */
+  --accent-bright:#3A5BC4;
+  --accent-bg:rgba(29,63,166,0.08);
+  --accent-border:rgba(29,63,166,0.3);
+  --accent-ring:rgba(29,63,166,0.22);
+  --accent-wash:rgba(29,63,166,0.06);  /* diagram: a kijelölt oszlop háttere */
+  --grad-brand:#1D3FA6;
+  --violet:#162F7E;        /* „rendben” állapotcímke */
+  --violet-bg:rgba(29,63,166,0.08);
 
   /* ---------- szemantikus (állapotok) ---------- */
   --green:#17A386;
@@ -310,7 +310,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .nav-item .ico{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:color .2s ease;}
 .nav-item .ico svg{width:18px;height:18px;}
 .nav-item:hover,.nav-item:hover .ico{color:var(--accent);}
-/* Az aktív menüpont türkiz, és az oldalsáv jobb szélén függőleges türkiz csík jelzi. */
+/* Az aktív menüpont a fő színű, és az oldalsáv jobb szélén függőleges csík jelzi. */
 .nav-item.active{color:var(--accent);font-weight:600;}
 .nav-item.active .ico{color:var(--accent);}
 .nav-item.active::after{content:"";position:absolute;right:0;top:2px;bottom:2px;width:3px;background:var(--accent);}
@@ -385,6 +385,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
    ============================================================ */
 .login-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);padding:28px 26px;}
 .login-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px;}
+/* Belépés-jellegű oldalak (belépés, regisztráció, jelszó, meghívó): két hasáb — balra illusztráció (unDraw), jobbra a
+   doboz. Tétlenség miatti kiléptetés után (login.html?idle=1) „viszlát” rajz. Keskeny kijelzőn csak a doboz. */
+body:has(> .login-box){display:grid !important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;justify-items:center;
+  min-height:100vh;padding:0 !important;background:var(--bg);}
+body:has(> .login-box)::before{content:"";grid-row:1;grid-column:1;align-self:stretch;justify-self:stretch;
+  background:var(--accent-bg) url(assets/illustrations/login.svg) center / min(66%, 440px) auto no-repeat;border-right:1px solid var(--line);}
+body.is-idle:has(> .login-box)::before{background-image:url(assets/illustrations/logged-out.svg);}
+body:has(> .login-box) > .login-box{grid-row:1;grid-column:2;margin:24px;}
+@media (max-width:900px){
+  body:has(> .login-box){grid-template-columns:1fr;padding:24px !important;}
+  body:has(> .login-box)::before{display:none;}
+  body:has(> .login-box) > .login-box{grid-column:1;margin:0;}
+}
 
 @media (max-width:768px){
   .mobile-nav-toggle{display:flex;}
@@ -534,10 +547,19 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:v
 .settings-tabs button:hover,.settings-tabs a:hover{color:var(--ink);}
 .settings-tabs button.active,.settings-tabs a.active{color:var(--ink);border-bottom-color:var(--accent);font-weight:600;}
 
-/* Kártyacímek az oldalankénti stíluslapokban is egységesen: nagybetű, előttük türkiz csík. */
+/* Kártyacímek az oldalankénti stíluslapokban is egységesen: nagybetű, előttük a fő szín csíkja. */
 .app :is(.panel-title,.dash-section-title,.viz-title,.pv-tiles-head h2,.pv-detail-head h2,.pv-list-head h2,.pd-card-head h2,.pd-table-head h2,
   .pd-group-title,.report-table-head h2,.ug-card-head h2){font-size:13.6px;font-weight:600;letter-spacing:0;text-transform:uppercase;position:relative;padding-left:10px;}
 .app :is(.panel-title,.dash-section-title,.viz-title,.pv-tiles-head h2,.pv-detail-head h2,.pv-list-head h2,.pd-card-head h2,.pd-table-head h2,
   .pd-group-title,.report-table-head h2,.ug-card-head h2)::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--accent);}
 .app .panel-title svg{display:none;}
 .modal-head h2{font-weight:500;letter-spacing:0;}
+
+/* Illusztrációk (unDraw): üres lista és „nem található” állapot */
+.empty-illu{display:block;width:150px;max-width:60%;height:auto;margin:0 auto 14px;}
+.panel-empty .empty-illu{width:120px;}
+.problem-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 20px;max-width:520px;margin:0 auto;}
+.problem-state img{width:min(300px,80%);height:auto;margin-bottom:12px;}
+.problem-state h2{font-size:20px;font-weight:500;color:var(--ink);}
+.problem-state p{color:var(--muted);font-size:14px;margin-bottom:8px;}
+.panel-empty:has(.empty-illu){flex-direction:column;}

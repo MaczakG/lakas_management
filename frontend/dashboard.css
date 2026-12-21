@@ -117,3 +117,12 @@ button.dash-link{border:0;background:none;padding:0;font:inherit;cursor:pointer;
 .os-table .num{text-align:right;}
 .os-note{font-size:12.5px;color:var(--muted);margin-top:8px;}
 .os-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+
+/* Üdvözlő kártya a Vezérlőpult tetején: köszönés és összefoglaló, a gombok, jobbra illusztráció (unDraw). */
+.dash-welcome{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:24px;background:var(--surface);
+  border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 26px;margin-bottom:20px;}
+.dash-welcome h1{font-size:22px;font-weight:500;text-transform:none;}
+.dash-welcome .page-actions{align-self:center;}
+.dw-illu{width:170px;height:auto;display:block;}
+@media (max-width:1100px){ .dw-illu{display:none;} .dash-welcome{grid-template-columns:minmax(0,1fr) auto;} }
+@media (max-width:768px){ .dash-welcome{grid-template-columns:1fr;padding:18px;} }
