@@ -4,6 +4,7 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.12** — Vezérlőpult: az ingatlankártyákon nem látszik a bérlő neve (csak az ingatlan neve és állapota).
 - **2026.12.21.11** — Belépés és regisztráció Google-lel; cím és telefon a regisztrációnál.
   - Belépés: „Bejelentkezés Google-lel” gomb. Meglévő fióknál azonnal belép (e-mailes belépési kód nélkül, mert a
     Google igazolta a fiókot); új e-mail-címnél a regisztráció kiegészítése következik (név és e-mail kitöltve,
