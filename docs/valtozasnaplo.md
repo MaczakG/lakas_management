@@ -4,6 +4,17 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.3** — Saját fő szín és illusztrációk.
+  - Fő szín: kobalt éjkék (#1D3FA6) a türkiz helyett.
+  - Rajzolt illusztrációk (unDraw, a fő színre festve): üdvözlő kártya a Vezérlőpulton; kéthasábos belépés és
+    regisztráció (tétlenség miatti kiléptetés után „viszlát” rajz); üres listák (ingatlan, bérlő, bizonylat,
+    dokumentum, befizetés, nincs találat); „nem található” adatlapok rajzzal és vissza-gombbal.
+- **2026.12.21.2** — Új arculat a „Nowa” admin-sablon kinézete alapján, saját kóddal.
+  - Betű: Poppins (a Geist helyett). Türkiz fő szín, nagyon halvány háttér; fehér oldalsáv nagybetűs „Menü” felirattal,
+    az aktív menüpontot türkiz szín és az oldalsáv szélén függőleges csík jelzi; fehér felső sáv a felhasználóval és a
+    kilépéssel. Kártyák halvány kerettel és lágy árnyékkal; nagybetűs oldal- és kártyacímek, előttük türkiz csík;
+    halványan színezett állapotcímkék.
+  - A figyelmeztető sávok (ingatlan: Hátralék / Rezsi; előfizetés) a tartalom teljes szélességében.
 - **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett; új design-környezet a `design` ágnak
   (https://lakaskezelo.alts.hu:8444), a deploy-fájlokban és a VPS-szkriptekben is. Felhasználói változás nincs.
 - **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).

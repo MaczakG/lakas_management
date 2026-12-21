@@ -1190,7 +1190,7 @@ async function load() {
   paymentsData = payRes.ok ? await payRes.json() : null;
   if (pRes.status === 404) {
     document.getElementById('p-name').textContent = 'Nincs ilyen ingatlan';
-    showError('Az ingatlan nem található. Lehet, hogy törölték.');
+    showProblemState({ title: 'Ez az ingatlan nem található', text: 'Lehet, hogy törölték, vagy hibás a hivatkozás.', backHref: 'properties.html', backLabel: 'Vissza az ingatlanokhoz' });
     return;
   }
   property = await pRes.json();

@@ -175,7 +175,7 @@ async function load() {
   const res = await apiFetch(`/api/invoices/${invoiceId}`);
   if (res.status === 404) {
     $('i-number').textContent = 'Nem található';
-    showError('A bizonylat nem található.');
+    showProblemState({ title: 'Ez a bizonylat nem található', text: 'Lehet, hogy törölték, vagy hibás a hivatkozás.', backHref: 'dashboard.html', backLabel: 'Vissza a Vezérlőpultra' });
     return;
   }
   if (!res.ok) { showError(errorMessage(res, await readJson(res), 'Nem sikerült betölteni a bizonylatot.')); return; }

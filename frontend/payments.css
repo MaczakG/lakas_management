@@ -8,7 +8,7 @@
 .pv-toggle input{accent-color:var(--accent);width:15px;height:15px;}
 
 .pv-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px;}
-.pv-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
+.pv-kpi{background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
 .pv-kpi span{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
 .pv-kpi b{font-family:var(--font-display);font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
 .pv-kpi.is-due b{color:var(--coral);}
@@ -32,14 +32,14 @@
 .pv-cell{width:100%;height:30px;padding:0 2px;font-size:11.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;}
 .pv-cell:disabled{cursor:default;}
 .pv-chip{display:inline-flex;min-width:34px;height:20px;padding:0 6px;border-radius:5px;font-size:11px;}
-.pv-cell.paid,.pv-chip.paid{background:#E6F6EC;color:#15803D;}
+.pv-cell.paid,.pv-chip.paid{background:var(--green-bg);color:var(--green);}
 .pv-cell.open,.pv-chip.open{background:var(--violet-bg);color:var(--violet);}
-.pv-cell.partial,.pv-chip.partial{background:#FFF4D6;color:#8A5A00;}
-.pv-cell.overdue,.pv-chip.overdue{background:#FDECEC;color:var(--coral);border-color:#F5B5AE;}
+.pv-cell.partial,.pv-chip.partial{background:var(--amber-bg);color:var(--amber);}
+.pv-cell.overdue,.pv-chip.overdue{background:var(--coral-bg);color:var(--coral);border-color:#F5B5AE;}
 .pv-cell.vacant,.pv-chip.vacant{background:var(--surface-sunken);color:var(--muted);}
 .pv-cell.none{background:var(--surface);border-color:var(--line);}
 .pv-cell:not(:disabled):hover{border-color:var(--line-strong);}
-.pv-cell.selected,.pv-tile.selected{box-shadow:0 0 0 2px #2563EB;border-color:#2563EB;}
+.pv-cell.selected,.pv-tile.selected{box-shadow:0 0 0 2px var(--accent);border-color:var(--accent);}
 .pv-legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:500;}
 .pv-legend > span{display:inline-flex;align-items:center;gap:6px;}
 
@@ -56,12 +56,12 @@
   font:inherit;cursor:pointer;color:var(--ink);}
 .pv-tile:disabled{cursor:default;}
 .pv-tile .pv-tile-m{font-size:11.5px;color:var(--muted);font-weight:500;}
-.pv-tile b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.pv-tile b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
 .pv-tile .pv-tile-s{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;}
-.pv-tile.paid .pv-tile-s{background:#E6F6EC;color:#15803D;}
+.pv-tile.paid .pv-tile-s{background:var(--green-bg);color:var(--green);}
 .pv-tile.open .pv-tile-s{background:var(--violet-bg);color:var(--violet);}
-.pv-tile.partial .pv-tile-s{background:#FFF4D6;color:#8A5A00;}
-.pv-tile.overdue .pv-tile-s{background:#FDECEC;color:var(--coral);}
+.pv-tile.partial .pv-tile-s{background:var(--amber-bg);color:var(--amber);}
+.pv-tile.overdue .pv-tile-s{background:var(--coral-bg);color:var(--coral);}
 .pv-tile.vacant .pv-tile-s,.pv-tile.none .pv-tile-s{background:var(--surface-sunken);color:var(--muted);}
 
 /* Részletek */
@@ -81,7 +81,7 @@
 .pv-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
 .pv-list-head h2{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink);}
 .pv-list-head p{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;}
-.pv-inv{display:inline-block;padding:1px 7px;border-radius:5px;background:#E6F6EC;color:#15803D;font-size:11.5px;font-weight:600;}
+.pv-inv{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--green-bg);color:var(--green);font-size:11.5px;font-weight:600;}
 .pv-inv:hover{text-decoration:underline;}
 .icon-btn.danger-ghost{color:var(--muted);}
 .icon-btn.danger-ghost:hover{color:var(--coral);border-color:var(--coral-border);}

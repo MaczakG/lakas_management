@@ -559,3 +559,52 @@ function scrollToMonth(scroller, headCells, month) {
   // A kiválasztott hónap után még két hónap (vagy a sor vége) látszódjon.
   scroller.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth * 3 - scroller.clientWidth);
 }
+
+// ---------- Illusztrációk (assets/illustrations — unDraw, a fő színre festve) ----------
+
+// Üres lista: a táblák üres sora (.empty-row) és a panelek üres állapota (.panel-empty) egy kis rajzot kap a szöveg
+// fölé, a szöveg tartalma szerint. A „Betöltés…” és a hibaüzenetek nem kapnak rajzot.
+const EMPTY_ILLUSTRATIONS = [
+  [/nincs találat|szűrés/i, 'empty-search'], [/bérlő/i, 'empty-tenants'], [/bizonylat|számla/i, 'empty-invoices'],
+  [/dokumentum|fájl|csatolmány/i, 'empty-documents'], [/befizet|díjfizet|költség|tétel|rezsi|időszak/i, 'empty-payments'],
+  [/ingatlan|tulajdonos/i, 'empty-properties'],
+];
+function decorateEmptyStates(root = document) {
+  root.querySelectorAll('.empty-row td, .panel-empty').forEach((el) => {
+    if (el.querySelector('.empty-illu')) return;
+    const text = el.textContent.trim();
+    if (!text || /betöltés|nem sikerült|nem érhető el/i.test(text)) return;
+    const kind = (EMPTY_ILLUSTRATIONS.find(([re]) => re.test(text)) || [null, 'empty-search'])[1];
+    const img = document.createElement('img');
+    img.className = 'empty-illu';
+    img.src = `assets/illustrations/${kind}.svg`;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    el.prepend(img);
+  });
+}
+(function watchEmptyStates() {
+  let queued = false;
+  const run = () => { queued = false; decorateEmptyStates(); };
+  const start = () => {
+    run();
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// Nem található / nincs jogosultság: a tartalom helyén rajz, egy mondat és egy „vissza” gomb (adatlapok).
+function showProblemState({ kind = 'not-found', title, text, backHref, backLabel }) {
+  const main = document.querySelector('.main');
+  if (!main) return;
+  const box = document.createElement('div');
+  box.className = 'problem-state';
+  box.innerHTML = `<img src="assets/illustrations/${kind === 'forbidden' ? 'access-denied' : 'not-found'}.svg" alt="" aria-hidden="true">
+    <h2></h2><p></p>${backHref ? '<a class="btn btn-primary"></a>' : ''}`;
+  box.querySelector('h2').textContent = title;
+  box.querySelector('p').textContent = text || '';
+  if (backHref) { const a = box.querySelector('a'); a.href = backHref; a.textContent = backLabel || 'Vissza'; }
+  [...main.children].forEach((c) => { if (!c.classList.contains('sub-banner')) c.hidden = true; });
+  main.appendChild(box);
+}

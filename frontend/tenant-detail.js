@@ -334,7 +334,7 @@ document.getElementById('delete-btn').addEventListener('click', async () => {
     apiFetch(`/api/tenants/${tenantId}`), apiFetch('/api/properties'), apiFetch(`/api/tenants/${tenantId}/invoices`),
     apiFetch(`/api/tenants/${tenantId}/ledger`), apiFetch('/api/company'), apiFetch('/api/exchange-rates'),
   ]);
-  if (tRes.status === 404) { showError('A bérlő nem található.'); document.getElementById('p-name').textContent = 'Nem található'; return; }
+  if (tRes.status === 404) { showProblemState({ title: 'Ez a bérlő nem található', text: 'Lehet, hogy törölték, vagy hibás a hivatkozás.', backHref: 'tenants.html', backLabel: 'Vissza a bérlőkhöz' }); return; }
   tenant = await readJson(tRes);
   properties = pRes.ok ? await readJson(pRes) : [];
   invoices = iRes.ok ? await readJson(iRes) : [];

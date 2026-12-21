@@ -246,7 +246,7 @@ async function loadMeta() {
   ]);
   if (dRes.status === 404) {
     $('d-name').textContent = 'Nem található';
-    showError('A dokumentum nem található. Lehet, hogy törölték.');
+    showProblemState({ title: 'Ez a dokumentum nem található', text: 'Lehet, hogy törölték, vagy hibás a hivatkozás.', backHref: 'properties.html', backLabel: 'Vissza az ingatlanokhoz' });
     document.querySelectorAll('.detail-actions .btn').forEach((b) => { b.disabled = true; });
     return;
   }

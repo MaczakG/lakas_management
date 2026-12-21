@@ -28,7 +28,7 @@
 .todo-list > .todo:first-child{border-top:0;}
 .todo-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--muted);}
 .todo-dot.urgent{background:var(--coral);}
-.todo-dot.warning{background:#E0A100;}
+.todo-dot.warning{background:var(--amber-solid);}
 .todo-title{font-size:13.5px;font-weight:600;color:var(--ink);}
 .todo-sub{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;overflow-wrap:anywhere;}
 .todo-action{font-size:13px;white-space:nowrap;padding-top:1px;}
@@ -53,9 +53,9 @@
 
 /* Ingatlan-kártyák */
 .prop-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
-.prop-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;min-width:0;
+.prop-card{display:block;background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;min-width:0;
   transition:border-color .12s ease,box-shadow .12s ease;}
-.prop-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-sm);}
+.prop-card:hover{box-shadow:var(--shadow-md);}
 .prop-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line);}
 .prop-card-name{min-width:0;}
 .prop-card-name b{display:block;font-size:14px;font-weight:600;color:var(--ink);}
@@ -75,7 +75,7 @@
 a.event:hover .t{color:var(--accent-deep);}
 .event .date{text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 0 5px;line-height:1.1;}
 .event .date small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;}
-.event .date b{display:block;font-size:17px;font-weight:700;color:var(--ink);}
+.event .date b{display:block;font-size:17px;font-weight:600;color:var(--ink);}
 .event .what{min-width:0;}
 .event .what .t{font-size:13.5px;font-weight:600;color:var(--ink);}
 .event .what .d{font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -117,3 +117,12 @@ button.dash-link{border:0;background:none;padding:0;font:inherit;cursor:pointer;
 .os-table .num{text-align:right;}
 .os-note{font-size:12.5px;color:var(--muted);margin-top:8px;}
 .os-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+
+/* Üdvözlő kártya a Vezérlőpult tetején: köszönés és összefoglaló, a gombok, jobbra illusztráció (unDraw). */
+.dash-welcome{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:24px;background:var(--surface);
+  border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 26px;margin-bottom:20px;}
+.dash-welcome h1{font-size:22px;font-weight:500;text-transform:none;}
+.dash-welcome .page-actions{align-self:center;}
+.dw-illu{width:170px;height:auto;display:block;}
+@media (max-width:1100px){ .dw-illu{display:none;} .dash-welcome{grid-template-columns:minmax(0,1fr) auto;} }
+@media (max-width:768px){ .dash-welcome{grid-template-columns:1fr;padding:18px;} }

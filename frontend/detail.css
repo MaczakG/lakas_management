@@ -25,7 +25,7 @@
 
 /* Az oldal egy magasságú: fent a panelek, alatta a füles lista tölti ki az ablakot (min. 420px). */
 .detail-page{display:flex;flex-direction:column;min-height:100%;}
-.record-tabs{flex:1 1 0;min-height:420px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+.record-tabs{flex:1 1 0;min-height:420px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--card-border);
   border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);min-width:0;}
 /* A fülsáv (és a táblák fejléce, ld. .panel-head) halvány szürke, hogy elváljon a fehér tartalomtól. */
 .record-tabbar{display:flex;align-items:flex-end;gap:12px;padding:6px 12px 0 8px;border-bottom:1px solid var(--line);
@@ -49,7 +49,7 @@
 @media (max-width:760px){.record-tabbar{flex-direction:column;align-items:stretch;}.record-tablist{flex-wrap:nowrap;overflow-x:auto;}.record-tab-actions{padding:0 0 8px 4px;}}
 
 /* Összegző csempék az adatlap tetején: egy közös keretben, függőleges hajszálvonallal elválasztva. */
-.stat-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden;}
+.stat-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px;border:1px solid var(--card-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden;}
 .stat-tiles:empty{display:none;}
 /* Csempesor diagrammal (ingatlan adatlap): az első, szélesebb csempében körcikk-diagram és jelmagyarázat áll. */
 .stat-tiles.has-chart{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);}
@@ -83,7 +83,7 @@
   .stat-tile + .stat-tile{border-top:1px solid var(--line);}
 }
 
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);min-width:0;}
+.panel{background:var(--surface);border:1px solid var(--card-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);min-width:0;}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);
   background:var(--surface-head);border-radius:calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;}
 .panel-title{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);}
@@ -203,7 +203,7 @@
 .movein-hint{margin:0;font-size:12px;font-weight:500;color:var(--muted);line-height:1.5;}
 .movein-hint:empty{display:none;}
 .movein-side{display:flex;flex-direction:column;gap:12px;padding-left:24px;border-left:1px solid var(--line);}
-.movein-side h3{margin:0;font-size:13.5px;font-weight:700;color:var(--ink);}
+.movein-side h3{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);}
 .movein-side .field{margin:0;}
 .movein-side .field[hidden]{display:none;}
 .movein-recipient{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-soft);overflow-wrap:anywhere;}

@@ -1,8 +1,8 @@
-// Megosztott oldalsáv — minden oldal <div class="app"> után rögtön behúzza <script src="nav.js">.
+// Megosztott oldalsáv és felső sáv — minden oldal <div class="app"> után rögtön behúzza <script src="nav.js">.
 // document.write() a script-tag helyére teszi a markupot (klasszikus, szinkron script). A csak
 // adminisztrátornak szóló menüpontok (data-admin-only) munkatársnál rejtve vannak — a szerver úgyis
 // ellenőrzi a jogosultságot, ez csak a felületet tisztítja.
-// Az ikonok a Lucide-sprite-ból jönnek (assets/icons/icons.svg).
+// Az ikonok a Phosphor-sprite-ból jönnek (assets/icons/icons.svg).
 (function () {
   const icon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${id}"/></svg>`;
   // only: 'admin' (adminisztrátor), 'billing' (fizető cég adminisztrátora — az üzemeltető saját cége nem fizet)
@@ -29,13 +29,15 @@
       ${item('settings.html', 'lock', 'Beállítások', 'admin')}
     </nav>
 
+    <span class="sidebar-version"><span id="version-tag"></span><br><a href="aszf.html" target="_blank">ÁSZF</a> · <a href="adatkezeles.html" target="_blank">Adatkezelés</a></span>
+  </aside>
+  <header class="topbar">
     <div class="sidebar-footer">
       <div class="avatar" id="avatar"></div>
       <div class="who"><span id="who-name">–</span><small id="who-company"></small></div>
     </div>
     <button class="btn btn-secondary btn-sm logout-btn" type="button" id="logout-link">${icon('log-out')}Kilépés</button>
-    <span class="sidebar-version"><span id="version-tag"></span><br><a href="aszf.html" target="_blank">ÁSZF</a> · <a href="adatkezeles.html" target="_blank">Adatkezelés</a></span>
-  </aside>`);
+  </header>`);
 
   // Az adatlap (property-detail.html) az Ingatlanok menüpont alá tartozik.
   const page = location.pathname.split('/').pop() || 'dashboard.html';
