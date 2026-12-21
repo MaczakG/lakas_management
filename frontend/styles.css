@@ -519,6 +519,9 @@ tr.is-inactive td{color:var(--muted);}
 
 /* Bizonylattáblák: a fizetés rögzítése zöld pipa; a megtekintés (szem) link is gombként néz ki */
 a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft);text-decoration:none;}
+/* Minden szerkesztés gomb kék: a ceruzás ikon-gomb is. */
+.icon-btn.edit{color:#fff;background:var(--accent);border-color:var(--accent);}
+.icon-btn.edit:not(:disabled):hover{color:#fff;background:var(--primary-hover);border-color:var(--primary-hover);}
 .icon-btn.pay{color:var(--green);border-color:var(--green-border);background:var(--green-bg);}
 .icon-btn.pay:not(:disabled):hover{color:#fff;background:var(--green-solid);border-color:var(--green-solid);}
 

@@ -230,3 +230,18 @@
 .item-hint{margin:-8px 0 14px;line-height:1.5;}
 #ui-item-form .checkbox-row{margin-bottom:12px;}
 #ui-item-form .item-hint:last-child{margin-bottom:4px;}
+
+/* Kártyák szerkesztése popupban (card-editor.js): a kártya fejlécében kék „Szerkesztés” gomb, a popupban keretes
+   mezők; a régi, táblába épített Mentés/Mégse itt nem kell (a popup lábán van). */
+.panel-head .card-edit-btn{margin-left:auto;flex-shrink:0;}
+.prop dd.pre{white-space:pre-wrap;}
+.prop dd[data-empty]{color:var(--muted);}
+.card-edit-modal{max-width:620px;}
+.card-edit-modal .panel{border:0;box-shadow:none;background:none;}
+.card-edit-modal .panel-head{border:0;background:none;padding:20px 22px 4px;}
+.card-edit-modal .panel-save{display:none !important;}
+.card-edit-modal .props{padding:10px 22px 4px;}
+.card-edit-modal .prop{border-top:0;padding:5px 0;}
+.card-edit-modal .ifield .iinput{width:100%;margin-left:0;border-color:var(--line-strong);background-color:#fff;height:38px;}
+.card-edit-modal .ifield textarea.iinput-auto{min-height:38px;padding:8px;}
+.card-edit-modal .ifield textarea.iinput{min-height:96px;}

@@ -244,7 +244,7 @@
               ? `<a class="link mono" href="invoice-detail.html?id=${encodeURIComponent(e.invoiceId)}" title="Ezen a bizonylaton szerepel; sztornóig zárolt">${escapeHtml(e.invoiceNumber || 'Bizonylaton')}</a>`
               : '<span class="status-tag inactive">Lezárva</span>')
             : `${e.isPending ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.__umFillEntry('${e.id}')">Mentés</button>` : ''}
-               <button class="btn btn-ghost btn-sm" type="button" onclick="window.__umEditEntry('${e.id}', this)">Szerkesztés</button>
+               <button class="btn btn-primary btn-sm" type="button" onclick="window.__umEditEntry('${e.id}', this)">Szerkesztés</button>
                <button class="btn btn-danger btn-sm" type="button" onclick="window.__umDeleteEntry('${e.id}')">Törlés</button>`}</td>
         </tr>
       `).join('');

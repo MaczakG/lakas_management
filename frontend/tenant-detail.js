@@ -1,4 +1,4 @@
-// Bérlő adatlap (tenant-detail.html?id=...) — az ingatlan-adatlap mintájára: helyben szerkeszthető adatok
+// Bérlő adatlap (tenant-detail.html?id=...) — az ingatlan-adatlap mintájára: popupban szerkeszthető adatkártyák
 // panelekben (minden módosítás a teljes bérlő PUT-jával mentődik), alatta a bérlő bizonylatai.
 requireAuth();
 
@@ -168,7 +168,7 @@ function renderSummary() {
   const tile = (label, value, subHtml, extra = '') => `<div class="stat-tile"><span class="stat-tile-label">${escapeHtml(label)}</span>`
     + `<span class="stat-tile-value">${value}</span><span class="stat-tile-sub">${subHtml || ''}</span>${extra}</div>`;
   // A szerződés lejárata a csempén szerkeszthető (a Bérlet táblában nincs külön mezője).
-  const leaseEdit = `<button class="icon-btn stat-tile-edit" type="button" id="lease-edit" title="Szerződés lejáratának módosítása" aria-label="Szerződés lejáratának módosítása">${DETAIL_ICON('pen-line')}</button>`;
+  const leaseEdit = `<button class="icon-btn edit stat-tile-edit" type="button" id="lease-edit" title="Szerződés lejáratának módosítása" aria-label="Szerződés lejáratának módosítása">${DETAIL_ICON('pen-line')}</button>`;
   const none = '<span class="dim">–</span>';
   let leaseSub = 'nincs megadva';
   if (tenant.leaseEndDate) {
@@ -210,11 +210,7 @@ async function editLeaseEnd() {
 }
 
 function renderPanels() {
-  const lease = FIELDS.lease();
-  document.getElementById('props-basic').innerHTML = FIELDS.basic.map(editor.renderField).join('');
-  document.getElementById('props-lease').innerHTML = lease.map(editor.renderField).join('');
-  document.getElementById('props-notes').innerHTML = FIELDS.notes.map(editor.renderField).join('');
-  editor.bind([...FIELDS.basic, ...lease, ...FIELDS.notes]);
+  editor.cards([['props-basic', FIELDS.basic], ['props-lease', FIELDS.lease()], ['props-notes', FIELDS.notes]], renderPanels);
 }
 
 // Pozitív egyenleg = a bérlő tartozik; negatív = túlfizetés.

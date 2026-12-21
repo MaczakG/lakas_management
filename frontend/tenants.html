@@ -138,7 +138,7 @@ function renderTenants() {
       <td>${formatDate(t.moveInDate)}</td>
       <td class="nowrap">${formatDate(t.moveOutDate)}</td>
       <td class="row-actions">
-        <button class="icon-btn" type="button" title="Szerkesztés" aria-label="${escapeHtml(t.name)} szerkesztése" onclick="event.stopPropagation(); editTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
+        <button class="icon-btn edit" type="button" title="Szerkesztés" aria-label="${escapeHtml(t.name)} szerkesztése" onclick="event.stopPropagation(); editTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
         <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(t.name)} törlése" onclick="event.stopPropagation(); deleteTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>
       </td>
     </tr>

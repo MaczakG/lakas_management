@@ -102,7 +102,7 @@ function renderUsers() {
         ${u.pending
           ? `<button class="btn btn-ghost btn-sm" onclick="resendInvite(${jsArg(u.id)}, this)">Meghívó újraküldése</button>`
           : `<button class="btn btn-ghost btn-sm" onclick="sendPasswordReset(${jsArg(u.id)}, this)">Jelszó-visszaállító küldése</button>`}
-        <button class="btn btn-ghost btn-sm" onclick="editUser(${jsArg(u.id)})">Szerkesztés</button>
+        <button class="btn btn-primary btn-sm" onclick="editUser(${jsArg(u.id)})">Szerkesztés</button>
         <button class="btn btn-danger btn-sm" onclick="deleteUser(${jsArg(u.id)})">Törlés</button>` : ''}
       </td>
     </tr>
