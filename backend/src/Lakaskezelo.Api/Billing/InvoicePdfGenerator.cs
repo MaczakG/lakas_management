@@ -196,7 +196,7 @@ public static class InvoicePdfGenerator
 
                         if (szja != 0)
                         {
-                            items.Item().ShowEntire().PaddingTop(6).AlignRight().Width(250).PaddingHorizontal(14).Column(c =>
+                            items.Item().ShowEntire().PaddingTop(6).AlignRight().Width(300).PaddingHorizontal(14).Column(c =>
                             {
                                 c.Item().Row(r =>
                                 {
@@ -205,7 +205,7 @@ public static class InvoicePdfGenerator
                                 });
                                 c.Item().PaddingTop(3).Row(r =>
                                 {
-                                    r.RelativeItem().Text("Átutalandó").FontSize(10.5f).Bold();
+                                    r.RelativeItem().Text("Átutalandó tárgyhóra vonatkozóan").FontSize(10.5f).Bold();
                                     r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(lines.Sum(l => l.Amount) + szja)).FontSize(10.5f).Bold();
                                 });
                             });

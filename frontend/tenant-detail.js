@@ -144,6 +144,7 @@ function renderBalanceBand() {
     </div>
     <div class="bb-stats">
       ${stat('Kiállítva', formatCurrency(ledger ? ledger.chargedTotal : 0))}
+      ${ledger && Number(ledger.adjustmentTotal) !== 0 ? stat('Egyenleg-korrekció', `${formatCurrency(ledger.adjustmentTotal)} <small>az egyenlegben</small>`) : ''}
       ${ledger && Number(ledger.lateTotal) !== 0 ? stat('Utólagos rezsi', `${formatCurrency(ledger.lateTotal)} <small>az egyenlegben</small>`) : ''}
       ${stat('Befizetve', formatCurrency(ledger ? ledger.paidTotal : 0))}
       ${stat('Lejárt hátralék', overdueSum > 0 ? `${formatCurrency(overdueSum)} <small>${overdue.length} lejárt bizonylatból</small>` : '–', overdueSum > 0 ? 'is-alert' : '')}
@@ -240,6 +241,7 @@ function renderLedger() {
   }
   body.innerHTML = `<div class="ledger-totals">
       <div><span>Kiállítva</span><b>${formatCurrency(ledger.chargedTotal)}</b></div>
+      ${Number(ledger.adjustmentTotal) !== 0 ? `<div><span>Egyenleg-korrekció</span><b>${formatCurrency(ledger.adjustmentTotal)}</b></div>` : ''}
       ${Number(ledger.lateTotal) !== 0 ? `<div><span>Utólagos rezsi</span><b>${formatCurrency(ledger.lateTotal)}</b></div>` : ''}
       <div><span>Befizetve</span><b>${formatCurrency(ledger.paidTotal)}</b></div>
       <div><span>Egyenleg</span><b>${balanceHtml(ledger.balance)}</b></div>

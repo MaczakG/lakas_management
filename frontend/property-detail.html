@@ -57,9 +57,11 @@
       <nav class="pd-tabs" role="tablist">
         <button class="record-tab" type="button" role="tab" data-tab="overview">Áttekintés</button>
         <button class="record-tab" type="button" role="tab" data-tab="finance">Pénzügyek</button>
+        <button class="record-tab" type="button" role="tab" data-tab="invoices">Bizonylatok <span class="panel-count" id="count-invoices"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="data">Adatok</button>
         <button class="record-tab" type="button" role="tab" data-tab="documents">Dokumentumok <span class="panel-count" id="count-documents"></span></button>
         <button class="record-tab" type="button" role="tab" data-tab="log">Napló</button>
+        <button class="record-tab" type="button" role="tab" data-tab="settings">Beállítások</button>
       </nav>
 
       <!-- Áttekintés -->
@@ -72,9 +74,9 @@
       </div>
 
       <!-- Rezsi -->
-      <!-- Pénzügyek (F-58, F-59): rezsi havi csempékkel, befizetések, bizonylatok, ismétlődő rezsitételek -->
+      <!-- Pénzügyek (F-58, F-59): rezsi havi csempékkel és befizetések -->
       <div class="record-tab-pane" data-pane="finance" role="tabpanel" hidden>
-        <nav class="pd-jump" aria-label="Ugrás"><a href="#pd-rezsi">Rezsi</a><a href="#pd-befizetesek">Befizetések</a><a href="#pd-bizonylatok">Bizonylatok</a><a href="#pd-ismetlodo">Ismétlődő rezsitételek</a></nav>
+        <nav class="pd-jump" aria-label="Ugrás"><a href="#pd-rezsi">Rezsi</a><a href="#pd-befizetesek">Befizetések</a></nav>
         <section class="card pv-tiles-card" id="pd-rezsi">
           <div class="pd-card-head">
             <h2 id="pd-chart-title">Havi rezsi</h2>
@@ -91,31 +93,18 @@
         </section>
         <h2 class="pd-group-title" id="pd-befizetesek">Befizetések</h2>
         <div id="payments-body"></div>
-        <h2 class="pd-group-title" id="pd-bizonylatok">Bizonylatok <span class="panel-count" id="count-invoices"></span></h2>
-        <div class="card-table"><div id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
-        <!-- Rezsitételek: a havi rezsi, amelyből a hónapok rezsije készül -->
-        <section class="card-table pd-section" id="pd-ismetlodo">
-          <div class="pd-table-head">
-            <div><h2>Havonta ismétlődő rezsitételek <span class="panel-count" id="count-utilityitems"></span></h2>
-              <p>Ezekből készül el a hónapok rezsije: a fix tétel a megadott összeggel, a nem fix kitöltendőként.</p></div>
-            <button class="btn btn-secondary" type="button" id="add-utility-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új rezsitétel</button>
-          </div>
-          <div id="utilityitems-body"><div class="panel-empty">Betöltés…</div></div>
-        </section>
       </div>
 
 
-      <!-- Befizetések -->
 
-      <!-- Adatok: bérlő és szerződés, tulajdonosok, az ingatlan adatai, beköltözési tudnivalók, bérlők -->
+      <!-- Bizonylatok (F-67) -->
+      <div class="record-tab-pane" data-pane="invoices" role="tabpanel" hidden>
+        <div class="card-table"><div id="invoices-body"><div class="panel-empty">Betöltés…</div></div></div>
+      </div>
+
+      <!-- Adatok: bérlő, tulajdonosok, az ingatlan adatai, bérlők -->
       <div class="record-tab-pane" data-pane="data" role="tabpanel" hidden>
-        <div class="pd-two">
-          <section class="card pd-card" id="tenant-card"></section>
-          <section class="panel">
-            <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#receipt"/></svg>Szerződés és bizonylat</h2></div>
-            <dl class="panel-body props" id="props-billing"></dl>
-          </section>
-        </div>
+        <section class="card pd-card" id="tenant-card"></section>
         <section class="card-table pd-section">
           <div class="pd-table-head">
             <div><h2>Tulajdonosok <span class="panel-count" id="count-owners"></span></h2><p>A tulajdonosok adatai a Tulajdonosok menüpontban szerkeszthetők; itt a hányad módosítható.</p></div>
@@ -138,6 +127,44 @@
             <dl class="panel-body props" id="props-notes"></dl>
           </section>
         </div>
+        <section class="card-table pd-section">
+          <div class="pd-table-head"><div><h2>Bérlők <span class="panel-count" id="count-tenants"></span></h2><p>Az ingatlan összes bérlője, a jelenlegi és a korábbiak.</p></div></div>
+          <div id="tenants-body"><div class="panel-empty">Betöltés…</div></div>
+        </section>
+      </div>
+
+      <!-- Dokumentumok -->
+      <div class="record-tab-pane" data-pane="documents" role="tabpanel" hidden>
+        <section class="card-table">
+          <div class="pd-table-head"><div><h2>Dokumentumok</h2><p>Szerződések, számlák, jegyzőkönyvek és egyéb fájlok az ingatlanhoz.</p></div>
+            <button class="btn btn-secondary" type="button" id="upload-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#upload"/></svg>Feltöltés</button></div>
+          <div id="documents-body"></div>
+        </section>
+      </div>
+      <div class="record-tab-pane" data-pane="log" role="tabpanel" hidden>
+        <section class="card-table">
+          <div class="pd-table-head"><div><h2>Ingatlannapló</h2><p>Az ingatlan fontos dátumai: be- és kiköltözés, bérleti díj változás, jegyzőkönyvek, javítások és a kézi bejegyzések.</p></div>
+            <button class="btn btn-secondary" type="button" id="log-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Bejegyzés</button></div>
+          <div id="log-body"><div class="panel-empty">Betöltés…</div></div>
+        </section>
+      </div>
+
+      <!-- Beállítások (F-66): szerződés és bizonylat, havonta ismétlődő rezsitételek, beköltözési tudnivalók -->
+      <div class="record-tab-pane" data-pane="settings" role="tabpanel" hidden>
+        <p class="detail-hint">Kattints egy adatra, és írd át, majd nyomd meg a tábla jobb felső sarkában megjelenő Mentés gombot.</p>
+        <section class="panel">
+          <div class="panel-head"><h2 class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#receipt"/></svg>Szerződés és bizonylat</h2></div>
+          <dl class="panel-body props" id="props-billing"></dl>
+        </section>
+        <!-- Rezsitételek: a havi rezsi, amelyből a hónapok rezsije készül -->
+        <section class="card-table pd-section" id="pd-ismetlodo">
+          <div class="pd-table-head">
+            <div><h2>Havonta ismétlődő rezsitételek <span class="panel-count" id="count-utilityitems"></span></h2>
+              <p>Ezekből készül el a hónapok rezsije: a fix tétel a megadott összeggel, a nem fix kitöltendőként.</p></div>
+            <button class="btn btn-secondary" type="button" id="add-utility-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új rezsitétel</button>
+          </div>
+          <div id="utilityitems-body"><div class="panel-empty">Betöltés…</div></div>
+        </section>
         <section class="card pd-section pd-movein">
           <div class="pd-card-head">
             <h2>Beköltözési tudnivalók</h2>
@@ -174,27 +201,8 @@
             </div>
           </div>
         </section>
-        <section class="card-table pd-section">
-          <div class="pd-table-head"><div><h2>Bérlők <span class="panel-count" id="count-tenants"></span></h2><p>Az ingatlan összes bérlője, a jelenlegi és a korábbiak.</p></div></div>
-          <div id="tenants-body"><div class="panel-empty">Betöltés…</div></div>
-        </section>
       </div>
 
-      <!-- Dokumentumok -->
-      <div class="record-tab-pane" data-pane="documents" role="tabpanel" hidden>
-        <section class="card-table">
-          <div class="pd-table-head"><div><h2>Dokumentumok</h2><p>Szerződések, számlák, jegyzőkönyvek és egyéb fájlok az ingatlanhoz.</p></div>
-            <button class="btn btn-secondary" type="button" id="upload-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#upload"/></svg>Feltöltés</button></div>
-          <div id="documents-body"></div>
-        </section>
-      </div>
-      <div class="record-tab-pane" data-pane="log" role="tabpanel" hidden>
-        <section class="card-table">
-          <div class="pd-table-head"><div><h2>Ingatlannapló</h2><p>Az ingatlan fontos dátumai: be- és kiköltözés, bérleti díj változás, jegyzőkönyvek, javítások és a kézi bejegyzések.</p></div>
-            <button class="btn btn-secondary" type="button" id="log-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Bejegyzés</button></div>
-          <div id="log-body"><div class="panel-empty">Betöltés…</div></div>
-        </section>
-      </div>
     </div>
   </main>
 </div>
@@ -231,6 +239,8 @@
       <div class="field" id="ui-item-amount-field"><label for="ui-item-amount">Összeg (Ft)</label><input type="number" id="ui-item-amount" min="1" step="1" inputmode="numeric"></div>
       <label class="checkbox-row"><input type="checkbox" id="ui-item-fixed">Fix (minden hónapban ugyanannyi)</label>
       <p class="hint item-hint" id="ui-item-fixed-hint"></p>
+      <div class="field" id="ui-item-effective-field" hidden><label for="ui-item-effective">Hatály</label><select id="ui-item-effective"></select>
+        <p class="hint item-hint" id="ui-item-retro"></p></div>
       <label class="checkbox-row"><input type="checkbox" id="ui-item-forward">Tovább számlázandó</label>
       <p class="hint item-hint" id="ui-item-forward-hint"></p>
     </form>

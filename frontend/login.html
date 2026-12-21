@@ -66,6 +66,12 @@
   APP_INFO.then((v) => { document.getElementById('register-alt').hidden = !v.registrationEnabled; });
   const prefillEmail = new URLSearchParams(location.search).get('email');
   if (prefillEmail) document.getElementById('login-email').value = prefillEmail;
+  // F-70: tétlenség miatti kijelentkeztetés után rövid tájékoztatás.
+  if (new URLSearchParams(location.search).get('idle')) {
+    const el = document.getElementById('login-error');
+    el.textContent = '60 perc tétlenség miatt kijelentkeztettünk. Lépj be újra.';
+    el.classList.add('show');
+  }
 
 let challengeId = null;
 

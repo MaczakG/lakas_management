@@ -69,12 +69,23 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         return Ok(ToDetailDto(property, states[key], utility));
     }
 
+    // F-69: a bizonylat-előtag egyedi a cégen belül (a bizonylatszámok ne ütközzenek). 409 + a foglaló ingatlan neve.
+    private async Task<ActionResult?> PrefixConflictAsync(Guid? selfId, string? prefix, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(prefix)) return null;
+        var p = prefix.Trim().ToUpperInvariant();
+        var other = await db.Properties.Where(x => x.Id != selfId && x.InvoicePrefix != null && x.InvoicePrefix.ToUpper() == p)
+            .Select(x => x.Name).FirstOrDefaultAsync(ct);
+        return other is null ? null : Conflict(new { code = "prefixTaken", message = $"A(z) „{p}” bizonylat-előtag már a(z) {other} ingatlané. Adj meg másik előtagot." });
+    }
+
     [HttpPost]
     public async Task<ActionResult<PropertyDetailDto>> Create(UpsertPropertyRequest request, CancellationToken ct)
     {
         if (ValidateShares(request.Owners) is { } shareError) return BadRequest(new { message = shareError });
         if (ValidateSheet(request.Sheet) is { } sheetError) return BadRequest(new { message = sheetError });
         if (!await OwnersExistAsync(request.Owners, ct)) return BadRequest(new { message = "A megadott tulajdonos nem található." });
+        if (await PrefixConflictAsync(null, request.InvoicePrefix, ct) is { } taken) return taken;
 
         var property = new Property { Id = Guid.NewGuid(), CreatedAt = DateTime.UtcNow };
         Apply(property, request);
@@ -93,6 +104,7 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
 
         var property = await db.Properties.Include(p => p.PropertyOwners).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (property is null) return NotFound();
+        if (await PrefixConflictAsync(id, request.InvoicePrefix, ct) is { } taken) return taken;
 
         Apply(property, request);
         SyncOwners(property, request.Owners);
@@ -279,9 +291,52 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         Apply(item, request);
         var property = await db.Properties.SingleAsync(p => p.Id == id, ct);
         await UtilityPeriods.ApplyItemChangeAsync(db, property, item, oldLabel, oldAmount, oldForwardBilled, BudapestClock.Now, ct);
+        // F-61: visszamenőleges hatály — a már kiszámlázott hónapok különbözete bérlőnként egy egyenleg-korrekció.
+        if (item.IsFixed && request.EffectiveYear is int fy && request.EffectiveMonth is int fm)
+        {
+            var newAmount = item.Amount ?? 0;
+            foreach (var g in (await RetroEntriesAsync(id, item.Id, fy, fm, ct)).GroupBy(u => u.Invoice!.TenantId!.Value))
+            {
+                var diff = g.Sum(u => newAmount - u.Amount - u.RetroAdjustment);
+                foreach (var u in g) u.RetroAdjustment = newAmount - u.Amount;
+                if (diff == 0) continue;
+                var (first, last) = (g.First(), g.Last());
+                db.TenantPayments.Add(new TenantPayment
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = g.Key,
+                    Date = DateOnly.FromDateTime(BudapestClock.Now),
+                    Amount = -diff,
+                    Note = $"{item.Label} {first.Year}.{first.Month:00}–{last.Year}.{last.Month:00}: új összeg {MoneyFormat.Huf(newAmount)}/hó",
+                    IsAdjustment = true,
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedByUserId = User.GetUserId(),
+                });
+            }
+        }
         await db.SaveChangesAsync(ct);
         return Ok(ToDto(item));
     }
+
+    // F-61: mit érintene a fix tétel új összege a megadott hónaptól (a már kiszámlázott hónapok különbözete).
+    [HttpGet("{id:guid}/utility-items/{itemId:guid}/retro")]
+    public async Task<ActionResult<RetroPreviewDto>> RetroPreview(Guid id, Guid itemId, int fromYear, int fromMonth, decimal amount, CancellationToken ct)
+    {
+        if (!await db.UtilityItems.AnyAsync(i => i.Id == itemId && i.PropertyId == id, ct)) return NotFound();
+        var entries = await RetroEntriesAsync(id, itemId, fromYear, fromMonth, ct);
+        return Ok(new RetroPreviewDto(
+            [.. entries.Select(u => new RetroMonthDto(u.Year, u.Month, u.Amount + u.RetroAdjustment, u.Invoice!.Number, u.Invoice.Tenant?.Name))],
+            entries.Sum(u => amount - u.Amount - u.RetroAdjustment)));
+    }
+
+    // A tétel érvényes (nem sztornózott, bérlőhöz kiállított) bizonylatra került havi sorai a megadott hónaptól; a
+    // továbbszámlázott (bérlőre nem terhelt) sorok kimaradnak.
+    private Task<List<UtilityCostEntry>> RetroEntriesAsync(Guid propertyId, Guid itemId, int fromYear, int fromMonth, CancellationToken ct) =>
+        db.UtilityCostEntries.Include(u => u.Invoice).ThenInclude(i => i!.Tenant)
+            .Where(u => u.PropertyId == propertyId && u.UtilityItemId == itemId && u.InvoiceId != null && !u.ForwardBilled
+                && u.Year * 12 + u.Month >= fromYear * 12 + fromMonth
+                && u.Invoice!.TenantId != null && u.Invoice.Status != Lakaskezelo.Domain.Enums.InvoiceStatus.Failed && u.Invoice.CancelledAt == null)
+            .OrderBy(u => u.Year).ThenBy(u => u.Month).ToListAsync(ct);
 
     // Törléskor az előre kitöltött hónapok érintetlen tételei is törlődnek (a következő bizonylat hónapjától); a
     // többi, már elkészült havi tétel megmarad (egyedi tételként él tovább).
@@ -358,6 +413,10 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
             property.ElectricityMeter = Clean(s.ElectricityMeter);
             property.GasMeter = Clean(s.GasMeter);
             property.WaterMeter = Clean(s.WaterMeter);
+            // A gyakoriság változásakor a számlálás elölről indul (a következő ellenőrzéskor megy az első levél).
+            if (property.ElectricityReadingDays != s.ElectricityReadingDays) (property.ElectricityReadingDays, property.ElectricityReadingSentOn) = (s.ElectricityReadingDays, null);
+            if (property.GasReadingDays != s.GasReadingDays) (property.GasReadingDays, property.GasReadingSentOn) = (s.GasReadingDays, null);
+            if (property.WaterReadingDays != s.WaterReadingDays) (property.WaterReadingDays, property.WaterReadingSentOn) = (s.WaterReadingDays, null);
             property.Deposit = s.Deposit;
             property.Notes = Clean(s.Notes);
             property.RentVat = Clean(s.RentVat);
@@ -375,6 +434,8 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         if (s.BuildYear is { } y && (y < 1500 || y > DateTime.UtcNow.Year + 5)) return "Érvénytelen építési év.";
         if (s.Deposit is < 0) return "A kaució nem lehet negatív.";
         if ((s.Notes?.Length ?? 0) > 4000) return "A megjegyzés legfeljebb 4000 karakter lehet.";
+        if (new[] { s.ElectricityReadingDays, s.GasReadingDays, s.WaterReadingDays }.Any(d => d is not null and not (30 or 60 or 90)))
+            return "A leolvasási emlékeztető gyakorisága 30, 60 vagy 90 nap lehet.";
         if ((!string.IsNullOrWhiteSpace(s.RentVat) && !Lakaskezelo.Domain.VatCodes.IsValid(s.RentVat.Trim()))
             || (!string.IsNullOrWhiteSpace(s.UtilityVat) && !Lakaskezelo.Domain.VatCodes.IsValid(s.UtilityVat.Trim())))
             return "Érvénytelen áfakulcs.";
@@ -459,7 +520,8 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         [.. property.Tenants.Select(t => new TenantDto(t.Id, t.Name, t.Email, t.Phone, t.Address, t.TaxId, t.PropertyId, property.Name, t.MoveInDate, t.MoveOutDate, t.Notes, t.RentCurrency, t.RentPaymentTiming, t.TenantPaysSzja, 0, t.InvoiceAttachments, t.LeaseEndDate, t.UtilityBillingTiming))],
         new PropertySheetDto(property.PropertyType, property.PostalCode, property.City, property.Street, property.FloorDoor, property.Hrsz,
             property.FloorArea, property.Rooms, property.BuildYear, property.ElectricityMeter, property.GasMeter, property.WaterMeter,
-            property.Deposit, property.Notes, property.RentVat, property.UtilityVat),
+            property.Deposit, property.Notes, property.RentVat, property.UtilityVat,
+            property.ElectricityReadingDays, property.GasReadingDays, property.WaterReadingDays),
         next.At, next.Period.Year, next.Period.Month, utilityState, utility?.Year ?? next.Period.Year, utility?.Month ?? next.Period.Month);
     }
 

@@ -4,6 +4,18 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).
+  - Fix rezsitétel szerkesztésekor „Hatály” választható (az elmúlt 12 hónap): a már kiszámlázott hónapok
+    különbözete bérlőnként egy „Egyenleg-korrekció” sorként kerül az egyenlegbe; új bizonylat nem készül (F-61).
+  - Mérőóránként (villany, gáz, víz) „Leolvasás e-mailben”: 30 / 60 / 90 naponta levél a bérlőnek, hogy olvassa
+    le az órát és válaszoljon az állással (F-62).
+  - Bizonylaton és a bizonylat adatlapján: „Átutalandó tárgyhóra vonatkozóan” (F-63).
+  - A havi csempék teljes szélességben, széles kijelzőn 12 egy sorban, kisebben 2×6 (F-65).
+  - Ingatlan adatlap fülei: Áttekintés · Pénzügyek · Bizonylatok · Adatok · Dokumentumok · Napló · Beállítások;
+    a Beállítások fülön a szerződés és bizonylat adatai, az ismétlődő rezsitételek és a beköltözési tudnivalók
+    (F-66, F-67). Az Adatok fülön a bérlő kártyáján nincs Egyenleg sor (F-68).
+  - A bizonylat-előtag egyedi: foglalt előtagnál felugró ablak jelzi, melyik ingatlané (F-69).
+  - 60 perc tétlenség után automatikus kijelentkezés; minden kattintás újraindítja az időt (F-70).
 - **2026.12.15** — Előző egyenleg a bizonylaton; Pénzügyek fül az ingatlan adatlapján (F-41, F-58, F-59).
   - A bizonylaton a végösszeg alatt az előző egyenleg (hátralék vagy túlfizetés) és a „Fizetendő összesen”,
     tájékoztatásul (a bizonylat összegének nem része); a kísérő e-mailben és a bizonylat adatlapján is (F-41).

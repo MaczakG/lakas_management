@@ -33,6 +33,14 @@ public class Property : ICompanyOwned
     public string? ElectricityMeter { get; set; } // mérőóra-gyári számok
     public string? GasMeter { get; set; }
     public string? WaterMeter { get; set; }
+    // F-62: mérőóra-leolvasási emlékeztető a bérlőnek, mérőnként (napokban: 30/60/90; null = nincs), és mikor ment ki
+    // utoljára (ld. MeterReadingReminderService).
+    public int? ElectricityReadingDays { get; set; }
+    public int? GasReadingDays { get; set; }
+    public int? WaterReadingDays { get; set; }
+    public DateOnly? ElectricityReadingSentOn { get; set; }
+    public DateOnly? GasReadingSentOn { get; set; }
+    public DateOnly? WaterReadingSentOn { get; set; }
     public decimal? Deposit { get; set; }     // kaució, Ft
     public string? Notes { get; set; }
 

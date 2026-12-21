@@ -29,6 +29,10 @@ public class UtilityCostEntry : ICompanyOwned
     // Tovább számlázandó: a bérleti díj már tartalmazza, ezért nem kerül a bérlő bizonylatára (és az egyenlegébe sem);
     // csak a tulajdonossal való elszámolásban szerepel.
     public bool ForwardBilled { get; set; }
+    // F-61: a már bizonylatra került havi összeghez utólag egyenleg-korrekcióval elszámolt különbözet (a bizonylat
+    // nem változik). Az elszámolt havi összeg = Amount + RetroAdjustment; ismételt visszamenőleges módosításkor ehhez
+    // képest számolunk, így nincs dupla korrekció.
+    public decimal RetroAdjustment { get; set; }
 
     // A tételhez csatolt dokumentumok (Document.UtilityCostEntryId).
     public List<Document> Attachments { get; set; } = [];
