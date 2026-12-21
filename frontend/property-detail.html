@@ -72,8 +72,9 @@
       <!-- Rezsi -->
       <!-- Pénzügyek (F-58, F-59): rezsi havi csempékkel és befizetések -->
       <div class="record-tab-pane" data-pane="finance" role="tabpanel" hidden>
-        <nav class="pd-jump" aria-label="Ugrás"><a href="#pd-rezsi">Rezsi</a><a href="#pd-befizetesek">Befizetések</a></nav>
-        <section class="card pv-tiles-card" id="pd-rezsi">
+        <section class="pd-group" id="pd-rezsi">
+        <h2 class="pd-group-title">Rezsi</h2>
+        <section class="card pv-tiles-card">
           <div class="pd-card-head">
             <h2 id="pd-chart-title">Havi rezsi</h2>
             <div class="pd-card-tools"><span class="pd-chart-total" id="pd-chart-total"></span><select id="pd-utility-year" aria-label="Év"></select></div>
@@ -87,8 +88,11 @@
           </div>
           <div id="utility-body"><div class="panel-empty">Betöltés…</div></div>
         </section>
-        <h2 class="pd-group-title" id="pd-befizetesek">Befizetések</h2>
-        <div id="payments-body"></div>
+        </section>
+        <section class="pd-group" id="pd-befizetesek">
+          <h2 class="pd-group-title">Befizetések</h2>
+          <div id="payments-body"></div>
+        </section>
       </div>
 
 

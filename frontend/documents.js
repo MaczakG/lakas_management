@@ -583,7 +583,7 @@
             </td>
             <td>${d.documentTypeName ? `<span class="doc-cat">${escapeHtml(d.documentTypeName)}</span>` : '<span class="dim">–</span>'}</td>
             <td class="doc-links">${linkChips(d)}</td>
-            <td class="doc-when">${formatDate(d.uploadedAt)}${d.uploadedByName ? `<small>${escapeHtml(d.uploadedByName)}</small>` : ''}</td>
+            <td class="doc-when">${formatDate(d.uploadedAt)}</td>
             <td class="num">${formatSize(d.sizeBytes)}</td>
             <td class="num doc-actions">
               <button class="icon-btn" type="button" data-download="${i}" title="Letöltés" aria-label="Letöltés">${ICO('download')}</button>

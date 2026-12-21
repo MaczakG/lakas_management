@@ -65,7 +65,7 @@
         <div class="card-table pv-grid-card"><div class="pv-scroll"><table class="pv-table">
           <thead><tr><th class="pv-name-col">Ingatlan</th>${MONTH_SHORT.map((m) => `<th class="pv-m">${m}</th>`).join('')}<th class="num">Hátralék</th></tr></thead>
           <tbody>${rows.length ? rows.map((r) => `<tr>
-            <td class="pv-name-col"><a class="link" href="property-detail.html?id=${encodeURIComponent(r.propertyId)}#payments">${escapeHtml(r.name)}</a><div class="cell-sub">${escapeHtml(r.tenantNames || 'üres')}</div></td>
+            <td class="pv-name-col"><a class="link" href="property-detail.html?id=${encodeURIComponent(r.propertyId)}#payments">${escapeHtml(r.name)}</a></td>
             ${r.months.map((c) => `<td class="pv-td"><button type="button" class="pv-cell ${STATUS[c.status].cls}${isSel(r.propertyId, c.month) ? ' selected' : ''}" data-p="${escapeHtml(r.propertyId)}" data-m="${c.month}"
               ${c.invoiceId ? '' : ' disabled'} title="${escapeHtml(c.number ? `${c.number}: ${formatCurrency(c.paid)} / ${formatCurrency(c.total)}` : c.status === 'vacant' ? 'Nem lakott bérlő' : 'Nincs bizonylat')}">${escapeHtml(cellText(c))}</button></td>`).join('')}
             <td class="num pv-arrears${r.arrears > 0 ? ' is-due' : ''}">${r.arrears > 0 ? formatCurrency(r.arrears) : r.expected ? '0 Ft' : '–'}</td>

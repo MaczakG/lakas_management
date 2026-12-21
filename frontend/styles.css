@@ -141,14 +141,14 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
 .section .card-table,.modal .card-table{box-shadow:none;}
 
 /* ============================================================
-   Státusz-címkék: kis, pasztell hátterű címke (ikon nélkül); a szín a jelentést erősíti, a felirat mondja ki.
+   Státusz-címkék (pillék): halvány háttér, élénk színű felirat (mint a teendő-csempék); a --pc adja a színt.
    ============================================================ */
 .status-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:4px;border:0;
-  background:var(--tag-gray);color:#fff;white-space:nowrap;line-height:1.5;vertical-align:middle;letter-spacing:.01em;}
-.status-tag.ok,.status-tag.Sent,.status-tag.paid{background:var(--tag-green);color:#fff;}
-.status-tag.warn,.status-tag.Generated{background:var(--tag-amber);color:#fff;}
-.status-tag.missing,.status-tag.Failed,.status-tag.storno{background:var(--tag-red);color:#fff;}
-.status-tag.inactive,.status-tag.cancelled{background:var(--tag-gray);color:#fff;}
+  --pc:var(--tag-gray);background:color-mix(in srgb, var(--pc) 15%, #fff);color:color-mix(in srgb, var(--pc) 88%, #000);white-space:nowrap;line-height:1.5;vertical-align:middle;letter-spacing:.01em;}
+.status-tag.ok,.status-tag.Sent,.status-tag.paid{--pc:var(--tag-green);}
+.status-tag.warn,.status-tag.Generated{--pc:var(--tag-amber);}
+.status-tag.missing,.status-tag.Failed,.status-tag.storno{--pc:var(--tag-red);}
+.status-tag.inactive,.status-tag.cancelled{--pc:var(--tag-gray);}
 
 /* ============================================================
    Fülek — egy oldal (vagy dialógus) nevesített részei.
@@ -185,6 +185,9 @@ td.nowrap{white-space:nowrap;}
 tr.is-archived td{color:var(--muted);}
 tr.is-archived .link{color:var(--muted);}
 .cell-sub{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400;}
+/* A listák sorai egységesen 67px magasak (mint a korábbi kétsoros sorok), a második sor nélkül is. */
+.card-table tbody tr:not(.empty-row):not(.bundle-detail) > td{height:67px;}
+.modal .card-table tbody tr > td{height:auto;}
 .mono{font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);letter-spacing:0;}
 .empty-row td{text-align:center;color:var(--muted);padding:44px 20px;font-weight:500;}
 /* td-n nem flex (különben kiesik a táblázatcella-elrendezésből, és megszakad a sorvonal). */
@@ -503,7 +506,6 @@ body:has(> .login-box) > .login-box{grid-row:1;grid-column:2;margin:24px;}
 .seg-tabs button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13px;font-weight:500;color:var(--ink-soft);cursor:pointer;white-space:nowrap;}
 .seg-tabs button:hover{color:var(--ink);background:var(--surface-sunken);}
 .seg-tabs button.active{background:var(--ink);color:#fff;}
-.table-foot-note{margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:500;}
 td.chev-col,th.chev-col{width:36px;text-align:right;}
 td.chev-col svg{width:14px;height:14px;color:var(--muted);transform:scaleX(-1);vertical-align:middle;}
 td.bal-due{color:var(--coral);font-weight:600;}
@@ -556,7 +558,7 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:v
 .bell-panel{position:absolute;top:calc(100% + 10px);right:-8px;z-index:300;width:min(380px,calc(100vw - 24px));background:var(--surface);
   border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);overflow:hidden;}
 .bell-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;}
-.bell-head span{font-size:12px;font-weight:600;color:#fff;background:var(--tag-red);border-radius:4px;padding:1px 8px;}
+.bell-head span{--pc:var(--tag-red);font-size:12px;font-weight:600;background:color-mix(in srgb, var(--pc) 15%, #fff);color:color-mix(in srgb, var(--pc) 88%, #000);border-radius:4px;padding:1px 8px;}
 .bell-head span:empty{display:none;}
 .bell-list{max-height:min(420px,60vh);overflow-y:auto;}
 .bell-item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;}
