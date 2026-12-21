@@ -48,6 +48,8 @@ services:
       Auth__TwoFactorEnabled: "true"
       # Az első Platform admin fiók e-mail címe (a .env-ből), ld. az api-staging szolgáltatásnál.
       PlatformAdmin__Email: ${PLATFORM_ADMIN_EMAIL:-}
+      # „Belépés Google-lel” kliensazonosító, ld. az api-staging szolgáltatásnál.
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       # A számla-PDF-ek S3-tárolójához: gépszerepkör nélküli szerveren (sybell VPS) csak erre a tárolóra szóló
       # IAM-kulcs a .env-ből (deploy/vps/README.md, 4.3). Üresen az AWS SDK alapértelmezése (EC2: gépszerepkör).
       S3__AccessKeyId: ${S3_ACCESS_KEY_ID:-}
@@ -102,6 +104,8 @@ services:
       Email__OnlyToUsers: "true"
       # Önregisztráció (új cég) — a teszten nyitva; élesben csak a SaaS indulásakor kapcsoljuk be.
       Registration__Enabled: "true"
+      # „Belépés Google-lel”: a Google Cloud OAuth kliensazonosító (nyilvános adat, a .env-ből); üresen a gomb nem jelenik meg.
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       # Az első Platform admin fiók e-mail címe (a .env-ből; az első jelszót a platform-login.html-en, e-mailben
       # kapott linkkel állítja be). Csak akkor jön létre, ha még nincs platform admin.
       PlatformAdmin__Email: ${PLATFORM_ADMIN_EMAIL:-}

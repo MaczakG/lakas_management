@@ -4,6 +4,15 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.11** — Belépés és regisztráció Google-lel; cím és telefon a regisztrációnál.
+  - Belépés: „Bejelentkezés Google-lel” gomb. Meglévő fióknál azonnal belép (e-mailes belépési kód nélkül, mert a
+    Google igazolta a fiókot); új e-mail-címnél a regisztráció kiegészítése következik (név és e-mail kitöltve,
+    jelszó nem kell). A gomb csak akkor jelenik meg, ha a szerveren be van állítva a Google kliensazonosító.
+  - Regisztráció: „Regisztráció Google-lel” gomb; új kötelező mezők: cím és telefonszám. A cím a bizonylat
+    kiállítói adataiba is bekerül kezdőértéknek (a Beállításokban módosítható).
+  - A belépő és a regisztrációs oldalon csak az űrlap látszik (az illusztráció lekerült).
+- **2026.12.21.10** — Vezérlőpult: szellősebb, átláthatóbb ingatlankártyák; az egyenleg kiemelve nagy számmal
+  (pirosan, ha tartozás), alatta a bérleti díj, a rezsi és a következő bizonylat tágabb sorokban.
 - **2026.12.21.9** — Javítások.
   - Ingatlan adatlap, Adatok fül: a Tulajdonosok kártya és az alatta lévő kártyák között újra van hézag.
   - Vezérlőpult, üdvözlő sáv: a gombok újra jobbra, az illusztráció előtt; az illusztráció nem lóg ki a sávból.

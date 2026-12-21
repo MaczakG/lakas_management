@@ -11,6 +11,8 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.HasKey(c => c.Id);
         builder.Property(c => c.TermsVersion).HasMaxLength(20);
         builder.Property(c => c.Name).IsRequired().HasMaxLength(200);
+        builder.Property(c => c.ContactAddress).HasMaxLength(300);
+        builder.Property(c => c.ContactPhone).HasMaxLength(40);
         // Az első cég: a SaaS előtti adatok ide kerülnek (CompanyTenancy migráció).
         builder.HasData(new Company
         {

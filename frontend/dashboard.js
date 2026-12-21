@@ -142,9 +142,10 @@ requireAuth();
     $('prop-cards').innerHTML = list.map((p) => {
       const rented = !!p.tenantNames;
       const bal = balances.get(p.id) ?? 0;
-      const balHtml = !rented && bal === 0 ? '–'
-        : bal > 0 ? `<span class="neg">${huf(bal)} tartozás</span>`
-          : bal < 0 ? `<span class="pos">${huf(-bal)} túlfizetés</span>` : '<span class="pos">Rendezett</span>';
+      // Kiemelt egyenleg: nagy szám, alatta a jelentése (tartozás / túlfizetés / rendezett).
+      const [balValue, balNote, balCls] = !rented && bal === 0 ? ['–', '', '']
+        : bal > 0 ? [huf(bal), 'tartozás', 'neg']
+          : bal < 0 ? [huf(-bal), 'túlfizetés', 'pos'] : [huf(0), 'rendezett', 'pos'];
       const uMonth = MONTH_NAMES[(p.utilityPeriodMonth || p.nextPeriodMonth) - 1];
       const next = new Date(p.nextBillingAt);
       return `<a class="prop-card" href="property-detail.html?id=${encodeURIComponent(p.id)}">
@@ -152,9 +153,9 @@ requireAuth();
           <div class="prop-card-name"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.tenantNames || 'Nincs bérlő')}</small></div>
           <span class="status-tag ${rented ? 'ok' : 'inactive'}">${rented ? 'Kiadva' : 'Üres'}</span>
         </div>
+        <div class="prop-card-balance ${balCls}"><span>Egyenleg</span><b>${escapeHtml(balValue)}</b>${balNote ? `<small>${balNote}</small>` : ''}</div>
         <dl class="prop-card-rows">
           <div><dt>Bérleti díj</dt><dd>${rented && p.rentAmount ? escapeHtml(formatMoney(p.rentAmount, p.rentCurrency)) : '–'}</dd></div>
-          <div><dt>Egyenleg</dt><dd>${balHtml}</dd></div>
           <div><dt>${escapeHtml(uMonth)}i rezsi</dt><dd>${utilityStateTag(p.utilityState)}</dd></div>
           <div><dt>Következő bizonylat</dt><dd>${next.toLocaleDateString('hu-HU')}</dd></div>
         </dl>

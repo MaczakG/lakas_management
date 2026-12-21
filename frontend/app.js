@@ -681,3 +681,27 @@ function todoTypeTile(kind) {
   const [cls, icon, label] = TODO_TYPES[kind] || ['other', 'ph-receipt', 'Teendő'];
   return `<span class="type-tile type-${cls}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${icon}"/></svg></span>`;
 }
+
+// ---------- Belépés / regisztráció Google-lel (Google Identity Services) ----------
+// A gomb csak akkor jelenik meg, ha a szerveren be van állítva a Google kliensazonosító (/api/version).
+// onCredential(credential): a Google ID tokenje, amit a backend ellenőriz (/api/auth/google, /api/auth/register).
+async function mountGoogleButton(container, { text = 'signin_with', onCredential }) {
+  const info = await APP_INFO;
+  if (!info?.googleClientId || !container) return false;
+  if (!window.google?.accounts?.id) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client?hl=hu';
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    }).catch(() => null);
+  }
+  if (!window.google?.accounts?.id) return false;
+  google.accounts.id.initialize({ client_id: info.googleClientId, callback: (r) => onCredential(r.credential), ux_mode: 'popup' });
+  google.accounts.id.renderButton(container, { type: 'standard', theme: 'outline', size: 'large', text, shape: 'rectangular',
+    logo_alignment: 'center', locale: 'hu', width: Math.min(container.clientWidth || 360, 400) });
+  container.closest('[data-google]')?.removeAttribute('hidden');
+  return true;
+}

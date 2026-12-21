@@ -99,6 +99,7 @@ if (string.IsNullOrWhiteSpace(jwtOptions.SigningKey) || jwtOptions.SigningKey.Le
 
 builder.Services.AddSingleton<PasswordHasher<User>>();
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddSingleton<GoogleIdTokenValidator>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -363,6 +364,8 @@ app.MapGet("/api/version", () => Results.Ok(new
     environment = environmentName,
     productName = app.Configuration["App:ProductName"] is { Length: > 0 } productName ? productName : "Lakáskezelő",
     registrationEnabled = app.Configuration.GetValue("Registration:Enabled", false),
+    // A „Belépés Google-lel” gomb kliensazonosítója (nyilvános adat); üresen a gomb nem jelenik meg.
+    googleClientId = app.Configuration["Google:ClientId"] is { Length: > 0 } googleClientId ? googleClientId.Trim() : null,
 }));
 
 app.MapControllers();

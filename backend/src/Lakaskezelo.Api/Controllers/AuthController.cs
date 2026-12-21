@@ -26,6 +26,7 @@ public class AuthController(
     IConfiguration configuration,
     ICompanyContext companyContext,
     Subscriptions.PlatformSettingsService platform,
+    GoogleIdTokenValidator google,
     ILogger<AuthController> logger) : ControllerBase
 {
     // A bejelentkezési végpontok IP-címenkénti korlátja (ld. Program.cs AddRateLimiter).
@@ -301,13 +302,25 @@ public class AuthController(
     {
         if (!RegistrationEnabled) return NotFound(new { message = "A regisztráció jelenleg nem elérhető." });
 
+        // Google-lel regisztrálva az e-mail-címet a Google igazolta: nem kell jelszó és megerősítő e-mail.
+        GoogleIdTokenValidator.GoogleUser? googleUser = null;
+        if (!string.IsNullOrWhiteSpace(request.GoogleCredential))
+        {
+            googleUser = await google.ValidateAsync(request.GoogleCredential, ct);
+            if (googleUser is null) return BadRequest(new { message = "A Google-fiók ellenőrzése nem sikerült vagy lejárt. Kattints újra a Google-gombra." });
+        }
+
         var companyName = request.CompanyName?.Trim() ?? "";
         var fullName = request.FullName?.Trim() ?? "";
-        var email = request.Email?.Trim().ToLowerInvariant() ?? "";
+        var email = googleUser?.Email ?? request.Email?.Trim().ToLowerInvariant() ?? "";
+        var address = request.Address?.Trim() ?? "";
+        var phone = request.Phone?.Trim() ?? "";
         if (companyName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a cég (vagy a saját) nevét (2–200 karakter)." });
         if (fullName.Length is < 2 or > 200) return BadRequest(new { message = "Add meg a neved (2–200 karakter)." });
         if (!LooksLikeEmail(email)) return BadRequest(new { message = "Érvénytelen e-mail-cím." });
-        if (PasswordError(request.Password) is { } passwordError) return BadRequest(new { message = passwordError });
+        if (address.Length is < 5 or > 300) return BadRequest(new { message = "Add meg a címed (irányítószám, település, utca, házszám)." });
+        if (PhoneError(phone) is { } phoneError) return BadRequest(new { message = phoneError });
+        if (googleUser is null && PasswordError(request.Password) is { } passwordError) return BadRequest(new { message = passwordError });
         if (!request.AcceptTerms) return BadRequest(new { message = "A regisztrációhoz el kell fogadnod az ÁSZF-et és az adatkezelési tájékoztatót." });
 
         // Mindkét ágon ugyanez a válasz, és mindkét ágon megy e-mail — a válaszból nem derül ki, hogy
@@ -317,6 +330,9 @@ public class AuthController(
         var existing = await db.Users.IgnoreQueryFilters().SingleOrDefaultAsync(u => u.Email == email, ct);
         if (existing is not null)
         {
+            // Google-lel a cím tulajdonosa igazolt, így megmondhatjuk, hogy már van fiókja.
+            if (googleUser is not null && !await IsAbandonedRegistrationAsync(existing, ct))
+                return Conflict(new { message = "Ehhez a Google-fiókhoz már tartozik felhasználó: lépj be a Google-gombbal." });
             if (!await IsAbandonedRegistrationAsync(existing, ct))
             {
                 if (!await accountEmails.SendAlreadyRegisteredAsync(email, ct))
@@ -337,9 +353,15 @@ public class AuthController(
             Id = Guid.NewGuid(), Name = companyName, CreatedAt = DateTime.UtcNow,
             TermsVersion = terms.TermsVersion, TermsAcceptedAt = DateTime.UtcNow,
             IsBusiness = request.IsBusiness,
+            ContactAddress = address, ContactPhone = phone,
         };
         db.Companies.Add(company);
         companyContext.Set(company.Id);
+        // A bizonylat kiállítójának kezdőadatai (a Beállításokban módosíthatók).
+        db.AppSettings.Add(new AppSettings
+        {
+            Id = Guid.NewGuid(), CompanyId = company.Id, IssuerName = companyName, IssuerAddress = address, UpdatedAt = DateTime.UtcNow,
+        });
 
         var user = new User
         {
@@ -351,9 +373,20 @@ public class AuthController(
             CreatedAt = DateTime.UtcNow,
             SecurityStamp = SecurityStamp.New(),
         };
-        user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+        if (googleUser is null) user.PasswordHash = passwordHasher.HashPassword(user, request.Password!);
+        else user.EmailVerifiedAt = DateTime.UtcNow;
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
+
+        if (googleUser is not null)
+        {
+            // Google-lel: azonnal bejelentkezik (nincs megerősítő e-mail és belépési kód).
+            logger.LogInformation("New company {CompanyId} registered with Google", company.Id);
+            LogLogin(user);
+            await db.SaveChangesAsync(ct);
+            var (accessToken, expiresAt) = tokenService.CreateAccessToken(user);
+            return Ok(new AuthResponse(accessToken, expiresAt, ToDto(user), companyName));
+        }
 
         var token = await userTokens.IssueAsync(user, UserTokenPurpose.EmailVerification, VerificationTokenLifetime, ct);
         await db.SaveChangesAsync(ct);
@@ -365,6 +398,36 @@ public class AuthController(
             return StatusCode(502, new { message = "A fiók elkészült, de a megerősítő e-mailt nem sikerült elküldeni. Próbálj meg bejelentkezni — ilyenkor újraküldjük." });
         }
         return Ok(okMessage);
+    }
+
+    // ---------- Belépés Google-lel ----------
+
+    // Meglévő fiók: belép (a Google igazolta az e-mail-címet, így belépési kód nem kell, és a még meg nem erősített
+    // cím is megerősül). Új e-mail-cím: a regisztráció kiegészítése következik (GoogleSignupResponse).
+    [EnableRateLimiting(RateLimitPolicy)]
+    [HttpPost("google")]
+    public async Task<IActionResult> GoogleLogin(GoogleLoginRequest request, CancellationToken ct)
+    {
+        if (google.ClientId is null) return NotFound(new { message = "A Google-belépés nincs bekapcsolva." });
+        var googleUser = await google.ValidateAsync(request.Credential, ct);
+        if (googleUser is null) return Unauthorized(new { message = "A Google-fiókkal nem sikerült belépni. Próbáld újra." });
+
+        var user = await db.Users.IgnoreQueryFilters().SingleOrDefaultAsync(u => u.Email == googleUser.Email, ct);
+        if (user is null)
+        {
+            if (!RegistrationEnabled) return Unauthorized(new { message = "Ehhez a Google-fiókhoz nem tartozik felhasználó." });
+            return Ok(new GoogleSignupResponse(true, googleUser.Email, googleUser.FullName));
+        }
+        companyContext.Set(user.CompanyId);
+        if (!user.IsActive) return Unauthorized(new { message = "Ez a felhasználó inaktív. Kérd a cég adminisztrátorát, hogy aktiválja." });
+        if (IsLockedOut(user)) return LockedOut(user);
+
+        user.EmailVerifiedAt ??= DateTime.UtcNow;
+        ResetFailedAttempts(user);
+        LogLogin(user);
+        await db.SaveChangesAsync(ct);
+        var (token, expiresAt) = tokenService.CreateAccessToken(user);
+        return Ok(new AuthResponse(token, expiresAt, ToDto(user), await CompanyNameAsync(user.CompanyId, ct)));
     }
 
     [EnableRateLimiting(RateLimitPolicy)]
@@ -435,6 +498,12 @@ public class AuthController(
 
     private async Task<string> CompanyNameAsync(Guid companyId, CancellationToken ct) =>
         await db.Companies.Where(c => c.Id == companyId).Select(c => c.Name).SingleOrDefaultAsync(ct) ?? "";
+
+    // Telefonszám: számjegyek, szóköz, +, -, /, zárójel; legalább 6 számjegy.
+    public static string? PhoneError(string? phone) =>
+        string.IsNullOrWhiteSpace(phone) || phone.Length > 40 || phone.Count(char.IsDigit) < 6
+        || phone.Any(c => !char.IsDigit(c) && " +-/()".IndexOf(c) < 0)
+            ? "Add meg a telefonszámod (pl. +36 30 123 4567)." : null;
 
     internal static string? PasswordError(string? password) =>
         string.IsNullOrEmpty(password) || password.Length < 8 ? "A jelszónak legalább 8 karakter hosszúnak kell lennie."

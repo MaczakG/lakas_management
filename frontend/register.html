@@ -17,12 +17,14 @@
   .kind-choice legend{font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
   .kind-option{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);cursor:pointer;margin-bottom:6px;}
   .kind-option:has(input:checked){border-color:var(--accent);background:var(--accent-bg);}
-  .kind-option input{margin-top:3px;accent-color:var(--accent);}
+  .kind-option input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;padding:0;}
   .kind-option span{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--ink);}
   .kind-option small{font-size:12.5px;color:var(--ink-soft);}
+  .google-note{font-size:13px;color:var(--ink-soft);background:var(--accent-bg);border-radius:var(--radius-sm);padding:10px 12px;margin:0 0 16px;}
+  .google-note b{color:var(--ink);font-weight:600;}
 </style>
 </head>
-<body>
+<body class="form-only">
 
 <div class="login-box">
   <div class="login-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#house"/></svg></span><span class="brand-name">Lakáskezelő</span></div>
@@ -31,7 +33,12 @@
 
   <div class="form-error" id="form-error"></div>
   <div class="form-success" id="form-success"></div>
+  <div class="auth-google" data-google hidden>
+    <div class="google-btn" id="google-btn"></div>
+    <div class="auth-or">vagy e-mail-címmel</div>
+  </div>
   <form id="register-form">
+    <p class="google-note" id="google-note" hidden>Google-fiók: <b id="google-email"></b>. Jelszó nem kell, a Google-lel lépsz be.</p>
     <fieldset class="field kind-choice">
       <legend>Hogyan adsz bérbe?</legend>
       <label class="kind-option"><input type="radio" name="kind" value="private" checked>
@@ -42,17 +49,25 @@
     <div class="field">
       <label for="company">Cég vagy magánszemély neve</label>
       <input type="text" id="company" autocomplete="organization" minlength="2" maxlength="200" required>
-      <span class="hint">Ez jelenik meg a felületen; a bizonylat kiállítójának adatait később a Beállításokban adod meg.</span>
+      <span class="hint">Ez jelenik meg a felületen és a bizonylaton kiállítóként (a címmel együtt); később a Beállításokban módosíthatod.</span>
     </div>
     <div class="field">
       <label for="full-name">A neved</label>
       <input type="text" id="full-name" autocomplete="name" minlength="2" maxlength="200" required>
     </div>
     <div class="field">
+      <label for="address">Cím</label>
+      <input type="text" id="address" autocomplete="street-address" minlength="5" maxlength="300" placeholder="pl. 2890 Tata, Kossuth tér 4." required>
+    </div>
+    <div class="field">
+      <label for="phone">Telefonszám</label>
+      <input type="tel" id="phone" autocomplete="tel" maxlength="40" placeholder="pl. +36 30 123 4567" required>
+    </div>
+    <div class="field" data-password-mode>
       <label for="email">E-mail-cím</label>
       <input type="email" id="email" autocomplete="email" required>
     </div>
-    <div class="field">
+    <div class="field" data-password-mode>
       <label for="password">Jelszó</label>
       <input type="password" id="password" autocomplete="new-password" minlength="8" maxlength="200" required>
       <span class="hint">Legalább 8 karakter.</span>
@@ -92,6 +107,44 @@
     }
   });
 
+  // Google-lel: az e-mail-cím a Google-fiókból jön, jelszó nem kell (a belépő oldalról vagy az itteni gombbal).
+  let googleCredential = null;
+  function enterGoogleMode({ credential, email, fullName }) {
+    googleCredential = credential;
+    document.getElementById('google-email').textContent = email;
+    document.getElementById('google-note').hidden = false;
+    document.querySelectorAll('[data-password-mode]').forEach((el) => {
+      el.hidden = true;
+      el.querySelectorAll('input').forEach((i) => { i.required = false; });
+    });
+    document.querySelector('[data-google]').hidden = true;
+    const name = document.getElementById('full-name');
+    if (fullName && !name.value) name.value = fullName;
+  }
+  if (new URLSearchParams(location.search).has('google')) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('lk_google_signup') || 'null');
+      if (saved?.credential) enterGoogleMode(saved);
+    } catch { /* privát mód */ }
+  }
+  if (!googleCredential) {
+    mountGoogleButton(document.getElementById('google-btn'), {
+      text: 'signup_with',
+      onCredential: async (credential) => {
+        hideMsgs();
+        try {
+          const { res, data } = await postJson('/api/auth/google', { credential });
+          if (!res.ok) { showMsg('form-error', errorMessage(res, data, 'A Google-fiókkal nem sikerült folytatni.')); return; }
+          // Már van fiókja ehhez a Google-címhez: beléptetjük.
+          if (data.accessToken) { storeAuth(data); location.href = 'dashboard.html'; return; }
+          if (data.needsRegistration) enterGoogleMode({ credential, email: data.email, fullName: data.fullName });
+        } catch {
+          showMsg('form-error', 'Nem sikerült elérni a szervert.');
+        }
+      },
+    });
+  }
+
   document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     hideMsgs();
@@ -102,13 +155,23 @@
       const { res, data } = await postJson('/api/auth/register', {
         companyName: document.getElementById('company').value.trim(),
         fullName: document.getElementById('full-name').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        password: document.getElementById('password').value,
+        email: googleCredential ? null : document.getElementById('email').value.trim(),
+        password: googleCredential ? null : document.getElementById('password').value,
+        address: document.getElementById('address').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        googleCredential,
         acceptTerms: document.getElementById('accept').checked,
         isBusiness: document.querySelector('input[name="kind"]:checked').value === 'business',
       });
       if (!res.ok) {
         showMsg('form-error', errorMessage(res, data, 'Nem sikerült a regisztráció.'));
+        return;
+      }
+      // Google-lel azonnal belép.
+      if (data.accessToken) {
+        try { sessionStorage.removeItem('lk_google_signup'); } catch { /* privát mód */ }
+        storeAuth(data);
+        location.href = 'dashboard.html';
         return;
       }
       showMsg('form-success', data.message);
