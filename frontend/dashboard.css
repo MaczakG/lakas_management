@@ -56,7 +56,6 @@ a.todo:hover .todo-title{color:var(--accent);}
 .prop-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);}
 .prop-card-name{min-width:0;}
 .prop-card-name b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;}
-.prop-card-name small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px;overflow-wrap:anywhere;}
 .prop-card-head .status-tag{flex-shrink:0;}
 /* Kiemelt egyenleg: a kártya legfontosabb adata nagy számmal. */
 .prop-card-balance{display:flex;flex-direction:column;gap:2px;padding:16px 0;border-bottom:1px solid var(--line);}

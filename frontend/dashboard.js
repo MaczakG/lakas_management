@@ -150,7 +150,7 @@ requireAuth();
       const next = new Date(p.nextBillingAt);
       return `<a class="prop-card" href="property-detail.html?id=${encodeURIComponent(p.id)}">
         <div class="prop-card-head">
-          <div class="prop-card-name"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.tenantNames || 'Nincs bérlő')}</small></div>
+          <div class="prop-card-name"><b>${escapeHtml(p.name)}</b></div>
           <span class="status-tag ${rented ? 'ok' : 'inactive'}">${rented ? 'Kiadva' : 'Üres'}</span>
         </div>
         <div class="prop-card-balance ${balCls}"><span>Egyenleg</span><b>${escapeHtml(balValue)}</b>${balNote ? `<small>${balNote}</small>` : ''}</div>
