@@ -10,6 +10,7 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
   - Adókimutatás: lekerült az alcím, a „Kedvezőbb: … kevesebb” címke (a kedvezőbb csempe zöld kerete maradt), a bérlő
     által levont SZJA mondata és az egyéb költségek magyarázata. Befizetések: lekerült az oldal alcíme.
   - Bérlők lista: a „Díj alapja” oszlop megszűnt (a devizanem a bérlő adatlapján és űrlapján látszik).
+  - Adatlapok (ingatlan, bérlő, tulajdonos): lekerült a „Kattints egy adatra, és írd át…” súgó.
 - **2026.12.21.7** — Egysoros listák, halvány pillék.
   - Minden listában csak egy sor szöveg van soronként (a második, kisbetűs sor megszűnt, pl. cím, telefonszám, „minden
     hó 1.”, feltöltő neve); a sorok magassága a korábbi maradt. Az Ingatlanok lista alatti megjegyzés is lekerült.
