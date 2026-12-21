@@ -33,7 +33,9 @@ public record PropertySheetDto(
     string? ElectricityMeter, string? GasMeter, string? WaterMeter,
     decimal? Deposit, string? Notes,
     // Áfa a számlázóval kiállított számlán (cégnél); null: a cég alapértelmezése.
-    string? RentVat = null, string? UtilityVat = null);
+    string? RentVat = null, string? UtilityVat = null,
+    // F-62: mérőóra-leolvasási emlékeztető gyakorisága napokban (30/60/90; null = nincs).
+    int? ElectricityReadingDays = null, int? GasReadingDays = null, int? WaterReadingDays = null);
 
 public record PropertyOwnerDto(Guid OwnerId, string OwnerName, string? Share);
 

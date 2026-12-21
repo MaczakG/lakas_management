@@ -43,13 +43,22 @@ const FIELDS = {
     { path: 'sheet.rooms', label: 'Szobák', type: 'number', step: '0.5', placeholder: 'pl. 2,5' },
     { path: 'sheet.buildYear', label: 'Építés éve', type: 'number', integer: true },
     { path: 'sheet.electricityMeter', label: 'Villanyóra száma' },
+    readingField('sheet.electricityReadingDays'),
     { path: 'sheet.gasMeter', label: 'Gázóra száma' },
+    readingField('sheet.gasReadingDays'),
     { path: 'sheet.waterMeter', label: 'Vízóra száma' },
+    readingField('sheet.waterReadingDays'),
   ],
   notes: [
     { path: 'sheet.notes', label: 'Megjegyzés', type: 'textarea', wide: true, placeholder: 'Bármi, amit az ingatlanról tudni kell (kulcsok, szerződés, felújítás…)' },
   ],
 };
+
+// F-62: mérőóra-leolvasási emlékeztető e-mail a bérlőnek (a bérlő válaszában küldi az óraállást).
+function readingField(path) {
+  return { path, label: 'Leolvasás e-mailben', type: 'select', numeric: true, emptyLabel: () => 'Nincs',
+    options: [30, 60, 90].map((d) => ({ value: String(d), label: `${d} naponta` })) };
+}
 
 function getValue(path) {
   if (path === 'billingTime') {
@@ -77,7 +86,7 @@ function renderField(field) {
   if (field.type === 'select') {
     const opts = (typeof field.options === 'function' ? field.options() : field.options).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
     control = `<select class="iinput" id="${id}"><option value="">${escapeHtml(field.emptyLabel ? field.emptyLabel() : 'Nincs megadva')}</option>${opts
-      .map((o) => `<option value="${escapeHtml(o.value)}"${o.value === value ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`;
+      .map((o) => `<option value="${escapeHtml(o.value)}"${o.value === String(value ?? '') ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`;
   } else if (field.wrap) {
     // Egysoros érték, ami keskeny oszlopban több sorba törik (nem vágódik le).
     control = `<textarea class="iinput iinput-auto iinput-oneline" id="${id}" rows="1" placeholder="${escapeHtml(field.placeholder || (field.required ? '' : '–'))}" autocomplete="off">${escapeHtml(value ?? '')}</textarea>`;
@@ -107,6 +116,7 @@ function parseInput(field, raw) {
     if (field.required) return { error: 'Kötelező mező.' };
     return { value: null };
   }
+  if (field.numeric) return { value: Number(text) };
   if (field.type === 'number') {
     const n = Number(text.replace(/[\s\u00A0]/g, '').replace(',', '.'));
     if (!Number.isFinite(n)) return { error: 'Számot adj meg.' };

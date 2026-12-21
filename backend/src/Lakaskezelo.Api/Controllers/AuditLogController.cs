@@ -126,7 +126,7 @@ public static class AuditLabels
         ["RentAmount"] = "Bérleti díj", ["InvoicePrefix"] = "Bizonylat előtag", ["BillingDayOfMonth"] = "Kiállítás napja", ["BillingHour"] = "Kiküldés órája",
         ["BillingMinute"] = "Kiküldés perce", ["PropertyType"] = "Típus", ["PostalCode"] = "Irányítószám", ["City"] = "Település", ["Street"] = "Utca, házszám",
         ["FloorDoor"] = "Emelet, ajtó", ["Hrsz"] = "Helyrajzi szám", ["FloorArea"] = "Alapterület", ["Rooms"] = "Szobák", ["BuildYear"] = "Építés éve",
-        ["ElectricityMeter"] = "Villanyóra száma", ["GasMeter"] = "Gázóra száma", ["WaterMeter"] = "Vízóra száma", ["Deposit"] = "Kaució",
+        ["ElectricityMeter"] = "Villanyóra száma", ["GasMeter"] = "Gázóra száma", ["WaterMeter"] = "Vízóra száma", ["ElectricityReadingDays"] = "Villanyóra leolvasási emlékeztető (nap)", ["GasReadingDays"] = "Gázóra leolvasási emlékeztető (nap)", ["WaterReadingDays"] = "Vízóra leolvasási emlékeztető (nap)", ["Deposit"] = "Kaució",
         ["RentVat"] = "Lakbér áfa", ["UtilityVat"] = "Rezsi áfa", ["MoveInInfoSendable"] = "Beköltözési tudnivalók kiküldhetők",
         // bérlő
         ["MoveInDate"] = "Beköltözés", ["MoveOutDate"] = "Kiköltözés", ["LeaseEndDate"] = "Szerződés lejárata", ["RentPaymentTiming"] = "Lakbér fizetése",

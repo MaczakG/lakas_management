@@ -1012,6 +1012,12 @@ namespace Lakaskezelo.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int?>("ElectricityReadingDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("ElectricityReadingSentOn")
+                        .HasColumnType("date");
+
                     b.Property<decimal?>("FloorArea")
                         .HasColumnType("numeric(9,2)");
 
@@ -1022,6 +1028,12 @@ namespace Lakaskezelo.Data.Migrations
                     b.Property<string>("GasMeter")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("GasReadingDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("GasReadingSentOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("HandoverInventory")
                         .HasColumnType("text");
@@ -1077,6 +1089,12 @@ namespace Lakaskezelo.Data.Migrations
                     b.Property<string>("WaterMeter")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("WaterReadingDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("WaterReadingSentOn")
+                        .HasColumnType("date");
 
                     b.HasKey("Id");
 

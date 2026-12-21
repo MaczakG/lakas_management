@@ -413,6 +413,10 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
             property.ElectricityMeter = Clean(s.ElectricityMeter);
             property.GasMeter = Clean(s.GasMeter);
             property.WaterMeter = Clean(s.WaterMeter);
+            // A gyakoriság változásakor a számlálás elölről indul (a következő ellenőrzéskor megy az első levél).
+            if (property.ElectricityReadingDays != s.ElectricityReadingDays) (property.ElectricityReadingDays, property.ElectricityReadingSentOn) = (s.ElectricityReadingDays, null);
+            if (property.GasReadingDays != s.GasReadingDays) (property.GasReadingDays, property.GasReadingSentOn) = (s.GasReadingDays, null);
+            if (property.WaterReadingDays != s.WaterReadingDays) (property.WaterReadingDays, property.WaterReadingSentOn) = (s.WaterReadingDays, null);
             property.Deposit = s.Deposit;
             property.Notes = Clean(s.Notes);
             property.RentVat = Clean(s.RentVat);
@@ -430,6 +434,8 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         if (s.BuildYear is { } y && (y < 1500 || y > DateTime.UtcNow.Year + 5)) return "Érvénytelen építési év.";
         if (s.Deposit is < 0) return "A kaució nem lehet negatív.";
         if ((s.Notes?.Length ?? 0) > 4000) return "A megjegyzés legfeljebb 4000 karakter lehet.";
+        if (new[] { s.ElectricityReadingDays, s.GasReadingDays, s.WaterReadingDays }.Any(d => d is not null and not (30 or 60 or 90)))
+            return "A leolvasási emlékeztető gyakorisága 30, 60 vagy 90 nap lehet.";
         if ((!string.IsNullOrWhiteSpace(s.RentVat) && !Lakaskezelo.Domain.VatCodes.IsValid(s.RentVat.Trim()))
             || (!string.IsNullOrWhiteSpace(s.UtilityVat) && !Lakaskezelo.Domain.VatCodes.IsValid(s.UtilityVat.Trim())))
             return "Érvénytelen áfakulcs.";
@@ -514,7 +520,8 @@ public class PropertiesController(LakaskezeloDbContext db, Lakaskezelo.Api.Docum
         [.. property.Tenants.Select(t => new TenantDto(t.Id, t.Name, t.Email, t.Phone, t.Address, t.TaxId, t.PropertyId, property.Name, t.MoveInDate, t.MoveOutDate, t.Notes, t.RentCurrency, t.RentPaymentTiming, t.TenantPaysSzja, 0, t.InvoiceAttachments, t.LeaseEndDate, t.UtilityBillingTiming))],
         new PropertySheetDto(property.PropertyType, property.PostalCode, property.City, property.Street, property.FloorDoor, property.Hrsz,
             property.FloorArea, property.Rooms, property.BuildYear, property.ElectricityMeter, property.GasMeter, property.WaterMeter,
-            property.Deposit, property.Notes, property.RentVat, property.UtilityVat),
+            property.Deposit, property.Notes, property.RentVat, property.UtilityVat,
+            property.ElectricityReadingDays, property.GasReadingDays, property.WaterReadingDays),
         next.At, next.Period.Year, next.Period.Month, utilityState, utility?.Year ?? next.Period.Year, utility?.Month ?? next.Period.Month);
     }
 
