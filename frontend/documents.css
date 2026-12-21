@@ -68,8 +68,7 @@
 .doc-pane.dragging .doc-dropzone{display:flex;}
 
 /* Feltöltés ablak */
-.doc-modal-wide{max-width:680px;display:flex;flex-direction:column;overflow:hidden;}
-.doc-modal-wide .modal-body{flex:1;min-height:0;overflow-y:auto;}
+.doc-modal-wide{max-width:680px;}
 .doc-modal-wide .modal-footer{border-top:1px solid var(--line);padding-top:16px;}
 .doc-up-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
 .doc-up-row{display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:var(--radius-md);}

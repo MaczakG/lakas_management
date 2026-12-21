@@ -17,7 +17,6 @@
     <div class="page-header">
       <div>
         <h1>Bérlők</h1>
-        <div class="page-state" id="page-state"></div>
       </div>
       <button class="btn btn-primary" id="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új bérlő</button>
     </div>
@@ -43,7 +42,7 @@
 </div>
 
 <div class="modal-overlay" id="modal-overlay">
-  <div class="modal">
+  <div class="modal modal-wide">
     <div class="modal-head">
       <div><h2 id="modal-title">Új bérlő</h2></div>
       <button aria-label="Bezárás" class="modal-close" id="modal-close"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button>
@@ -51,32 +50,32 @@
     <div class="modal-body">
       <div class="form-error" id="modal-error"></div>
       <form id="tenant-form">
-        <div class="field"><label for="f-name">Név *</label><input type="text" id="f-name" required></div>
-        <div class="field-row">
-          <div class="field"><label for="f-email">E-mail</label><input type="text" inputmode="email" id="f-email" autocomplete="off"><span class="hint">Több címzett: vesszővel elválasztva.</span></div>
+        <div class="field-row-3">
+          <div class="field"><label for="f-name">Név *</label><input type="text" id="f-name" required></div>
+          <div class="field"><label for="f-email">E-mail</label><input type="text" inputmode="email" id="f-email" autocomplete="off"><span class="hint">Több cím: vesszővel elválasztva.</span></div>
           <div class="field"><label for="f-phone">Telefon</label><input type="text" id="f-phone"></div>
         </div>
-        <div class="field-row">
+        <div class="field-row-3">
           <div class="field"><label for="f-address">Cím</label><input type="text" id="f-address"></div>
           <div class="field"><label for="f-taxid">Adószám</label><input type="text" id="f-taxid"></div>
-        </div>
-        <div class="field-row">
           <div class="field"><label for="f-property">Ingatlan</label>
             <select id="f-property"><option value="">Nincs hozzárendelve</option></select>
           </div>
+        </div>
+        <div class="field-row-3">
           <div class="field"><label for="f-currency">Bérleti díj alapja</label>
             <select id="f-currency"><option value="HUF">Forint (Ft)</option></select>
-            <span class="hint">A bizonylaton mindig HUF összeg jelenik meg; ez csak azt dönti el, milyen devizában van megadva az ingatlan bérleti díja.</span>
+            <span class="hint">A bizonylaton mindig Ft összeg szerepel.</span>
           </div>
-        </div>
-        <div class="field-row">
           <div class="field"><label for="f-move-in">Beköltözés dátuma</label><input type="date" id="f-move-in"></div>
           <div class="field"><label for="f-move-out">Kiköltözés dátuma</label><input type="date" id="f-move-out"></div>
         </div>
-        <div class="field"><label for="f-lease-end">Szerződés lejárata</label><input type="date" id="f-lease-end">
-          <span class="hint">A lejárat előtt értesítő megy a Beállításokban megadott címekre.</span>
+        <div class="field-row-3">
+          <div class="field"><label for="f-lease-end">Szerződés lejárata</label><input type="date" id="f-lease-end">
+            <span class="hint">Lejárat előtt értesítőt küldünk.</span>
+          </div>
+          <div class="field span-2"><label for="f-notes">Megjegyzés</label><textarea id="f-notes" rows="2"></textarea></div>
         </div>
-        <div class="field"><label for="f-notes">Megjegyzés</label><textarea id="f-notes" rows="3"></textarea></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -99,15 +98,13 @@ function fillCurrencies(current) {
   select.innerHTML = rentCurrencyOptions(rates, current).map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
   select.value = current || 'HUF';
 }
-let leaseNoticeDays = 30;   // a Beállításokban megadott értesítési idő (a lejárat-jelzéshez)
 
 async function loadData() {
-  const [tenantsRes, propertiesRes, companyRes, ratesRes] = await Promise.all([apiFetch('/api/tenants'), apiFetch('/api/properties'), apiFetch('/api/company'), apiFetch('/api/exchange-rates')]);
+  const [tenantsRes, propertiesRes, ratesRes] = await Promise.all([apiFetch('/api/tenants'), apiFetch('/api/properties'), apiFetch('/api/exchange-rates')]);
   rates = ratesRes.ok ? await ratesRes.json() : [];
   fillCurrencies();
   tenants = await tenantsRes.json();
   properties = await propertiesRes.json();
-  if (companyRes.ok) leaseNoticeDays = (await companyRes.json()).leaseExpiryNoticeDays || 30;
   const current = tenants.filter((t) => !t.moveOutDate);
   setPageState([
     { n: current.length, label: 'jelenlegi bérlő', tone: 'ok' },
@@ -139,7 +136,7 @@ function renderTenants() {
       <td class="cell-wrap">${escapeHtml(t.propertyName || '–')}</td>
       <td class="num">${Number(t.balance) > 0 ? `<span class="bal-due" title="Tartozás">${formatCurrency(t.balance)}</span>` : Number(t.balance) < 0 ? `<span class="bal-over" title="Túlfizetés">${formatCurrency(t.balance)}</span>` : '<span class="dim">–</span>'}</td>
       <td class="nowrap">${t.rentCurrency === 'HUF' ? 'Ft' : t.rentCurrency}</td>
-      <td>${formatDate(t.moveInDate)}${t.leaseEndDate && !t.moveOutDate ? `<div class="cell-sub">Szerződés: ${formatDate(t.leaseEndDate)} ${leaseEndTag(t.leaseEndDate, leaseNoticeDays)}</div>` : ''}</td>
+      <td>${formatDate(t.moveInDate)}</td>
       <td class="nowrap">${formatDate(t.moveOutDate)}</td>
       <td class="row-actions">
         <button class="icon-btn" type="button" title="Szerkesztés" aria-label="${escapeHtml(t.name)} szerkesztése" onclick="event.stopPropagation(); editTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>

@@ -19,7 +19,7 @@
 
 /* Masonry: a JS a paneleket sorrendben mindig a legrövidebb oszlopba osztja, így a rövid és hosszú
    panelek hézag nélkül illeszkednek. Szkript nélkül sima rácsként jelennek meg. */
-.masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start;margin-bottom:14px;}
+.masonry{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:stretch;margin-bottom:14px;}
 .masonry.is-laid-out{grid-template-columns:repeat(var(--cols),minmax(0,1fr));}
 .masonry-col{display:grid;gap:14px;align-content:start;min-width:0;}
 
@@ -163,7 +163,6 @@
 .record-tabbar:has(#mi-save:not([hidden])){position:sticky;top:-24px;z-index:20;background:var(--surface-head);border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
 @media (max-width:768px){
   .panel.is-dirty > .panel-head,.record-tabbar:has(#mi-save:not([hidden])){top:62px;}
-  .has-env-ribbon .panel.is-dirty > .panel-head,.has-env-ribbon .record-tabbar:has(#mi-save:not([hidden])){top:88px;}
 }
 
 .owner-list{display:grid;}

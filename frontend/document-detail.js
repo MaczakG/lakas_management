@@ -57,11 +57,6 @@ function renderHeader() {
        <li><a href="${CONTEXTS[ctx.kind].page}?id=${encodeURIComponent(ctx.id)}">${escapeHtml(ctx.name)}</a></li>
        <li><a href="${contextUrl(ctx)}">Dokumentumok</a></li>`
     : '<li>Dokumentumok</li>';
-  const parts = [];
-  if (doc.propertyId) parts.push(`Ingatlan: <a class="link" href="property-detail.html?id=${encodeURIComponent(doc.propertyId)}#documents">${escapeHtml(doc.propertyName)}</a>`);
-  if (doc.tenantId) parts.push(`Bérlő: <a class="link" href="tenant-detail.html?id=${encodeURIComponent(doc.tenantId)}#documents">${escapeHtml(doc.tenantName)}</a>`);
-  if (doc.ownerId) parts.push(`Tulajdonos: <a class="link" href="owner-detail.html?id=${encodeURIComponent(doc.ownerId)}#documents">${escapeHtml(doc.ownerName)}</a>`);
-  $('d-sub').innerHTML = parts.join('<span class="sep"></span>');
 }
 
 const FIELDS = () => [

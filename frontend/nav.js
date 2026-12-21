@@ -18,20 +18,28 @@
     </a>
 
     <nav class="nav-scroll">
-      ${item('dashboard.html', 'layout-dashboard', 'Vezérlőpult')}
-      ${item('properties.html', 'house', 'Ingatlanok')}
-      ${item('owners.html', 'key-round', 'Tulajdonosok')}
-      ${item('tenants.html', 'users', 'Bérlők')}
-      ${item('payments.html', 'circle-dollar-sign', 'Befizetések')}
-      ${item('tax-report.html', 'chart-column', 'Adó és éves kimutatás')}
-      ${item('users.html', 'user-check', 'Felhasználók')}
-      ${item('subscription.html', 'circle-dollar-sign', 'Előfizetés', 'billing')}
-      ${item('settings.html', 'lock', 'Beállítások', 'admin')}
+      ${item('dashboard.html', 'ph-squares-four', 'Vezérlőpult')}
+      ${item('properties.html', 'ph-house-line', 'Ingatlanok')}
+      ${item('owners.html', 'ph-key', 'Tulajdonosok')}
+      ${item('tenants.html', 'ph-users-three', 'Bérlők')}
+      ${item('payments.html', 'ph-hand-coins', 'Befizetések')}
+      ${item('tax-report.html', 'ph-chart-bar', 'Adó és éves kimutatás')}
+      ${item('users.html', 'ph-user-gear', 'Felhasználók')}
+      ${item('subscription.html', 'ph-credit-card', 'Előfizetés', 'billing')}
+      ${item('settings.html', 'ph-gear-six', 'Beállítások', 'admin')}
     </nav>
 
     <span class="sidebar-version"><span id="version-tag"></span><br><a href="aszf.html" target="_blank">ÁSZF</a> · <a href="adatkezeles.html" target="_blank">Adatkezelés</a></span>
   </aside>
   <header class="topbar">
+    <div class="bell" id="bell">
+      <button class="bell-btn" type="button" id="bell-btn" aria-label="Értesítések" aria-haspopup="true" aria-expanded="false">${icon('bell')}<span class="bell-count" id="bell-count" hidden></span></button>
+      <div class="bell-panel" id="bell-panel" hidden>
+        <div class="bell-head"><b>Értesítések</b><span id="bell-sum"></span></div>
+        <div class="bell-list" id="bell-list"><div class="bell-empty">Betöltés…</div></div>
+        <a class="bell-foot" href="dashboard.html">Összes teendő a Vezérlőpulton</a>
+      </div>
+    </div>
     <div class="sidebar-footer">
       <div class="avatar" id="avatar"></div>
       <div class="who"><span id="who-name">–</span><small id="who-company"></small></div>
@@ -89,7 +97,11 @@
       renderWho();
     }).catch(() => {});
 
-    // Előfizetés: figyelmeztető sáv (próbaidő vége közel, sikertelen fizetés, lemondva, csak olvasható).
+    // Teendők a csengőbe (a Vezérlőpult teendői, az összes ingatlanra).
+    apiFetch('/api/dashboard/todos').then((r) => (r.ok ? r.json() : [])).then((list) => { bellNotices.todos = list; renderBell(); })
+      .catch(() => { bellNotices.todos = []; renderBell(); });
+
+    // Előfizetés: értesítés a csengőben (próbaidő vége közel, sikertelen fizetés, lemondva, csak olvasható).
     apiFetch('/api/subscription/status').then((r) => (r.ok ? r.json() : null)).then((st) => {
       const auth = getAuth();
       if (!st || !auth) return;
@@ -99,6 +111,70 @@
       showSubscriptionBanner(st);
     }).catch(() => {});
   }
+
+  // ---------- Csengő: minden teendő egy helyen (a számláló a nyitott teendők száma; piros, ha van sürgős) ----------
+  const bellNotices = { sub: null, todos: null };
+  const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+  const art = (w) => (/^[aáeéiíoóöőuúüű]/i.test(w) ? 'az' : 'a');
+  const namesText = (list) => (!list || !list.length ? '' : list.length <= 2 ? list.join(', ') : `${list.slice(0, 2).join(', ')} és még ${list.length - 2}`);
+  function todoNotice(t) {
+    const month = t.month ? MONTHS[t.month - 1] : '';
+    const tenant = t.tenantId ? `tenant-detail.html?id=${encodeURIComponent(t.tenantId)}` : null;
+    switch (t.kind) {
+      case 'utilityMissing':
+      case 'utilityPending':
+        return { title: t.kind === 'utilityMissing' ? `Hiányzik ${art(month)} ${month}i rezsi` : `Kitöltendő tétel ${art(month)} ${month}i rezsiben`,
+          sub: `${t.propertyName} · a bizonylat ${formatDate(t.date)} készül`, href: `property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility` };
+      case 'overdue':
+        return { title: `Lejárt fizetés: ${formatCurrency(t.amount)}`,
+          sub: `${t.tenantName} · ${t.count > 1 ? `${t.count} lejárt bizonylat` : t.reference}`, href: tenant && `${tenant}#balance` };
+      case 'failed':
+      case 'unsent':
+        return { title: t.kind === 'failed' ? `${t.count} bizonylat kiküldése sikertelen` : `${t.count} bizonylat kiküldésre vár`,
+          sub: namesText(t.names), href: 'invoice-bundles.html' };
+      case 'leaseExpired':
+      case 'leaseEnding':
+        return { title: t.kind === 'leaseExpired' ? 'Lejárt szerződés' : 'Lejáró szerződés',
+          sub: `${t.tenantName} · ${t.propertyName} · ${formatDate(t.date)}`, href: tenant };
+      default:
+        return null;
+    }
+  }
+  function renderBell() {
+    const list = document.getElementById('bell-list');
+    if (!list) return;
+    if (bellNotices.todos === null) return;
+    const items = [
+      ...(bellNotices.sub ? [bellNotices.sub] : []),
+      ...bellNotices.todos.map((t) => { const n = todoNotice(t); return n && { ...n, tone: t.severity, kind: t.kind }; }).filter(Boolean),
+    ];
+    const urgent = items.filter((n) => n.tone === 'urgent').length;
+    const count = document.getElementById('bell-count');
+    count.hidden = !items.length;
+    count.textContent = items.length > 99 ? '99+' : String(items.length);
+    count.classList.toggle('is-urgent', urgent > 0);
+    document.getElementById('bell-btn').setAttribute('aria-label', items.length ? `Értesítések: ${items.length}` : 'Értesítések');
+    document.getElementById('bell-sum').textContent = urgent ? `${urgent} sürgős` : '';
+    list.innerHTML = items.length
+      ? items.map((n) => `<${n.href ? `a href="${escapeHtml(n.href)}"` : 'div'} class="bell-item tone-${escapeHtml(n.tone)}">
+          ${todoTypeTile(n.kind)}
+          <span class="bell-text"><b>${escapeHtml(n.title)}</b><small>${escapeHtml(n.sub || '')}</small></span>
+        </${n.href ? 'a' : 'div'}>`).join('')
+      : '<div class="bell-empty">Nincs teendő, minden rendben.</div>';
+  }
+  (function wireBell() {
+    const btn = document.getElementById('bell-btn');
+    const panel = document.getElementById('bell-panel');
+    if (!btn || !panel) return;
+    const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('#bell')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  })();
 
   function showSubscriptionBanner(st) {
     const fmt = (d) => new Date(d).toLocaleDateString('hu-HU');
@@ -120,20 +196,9 @@
       text = `Lemondtad az előfizetést: ${fmt(st.paidUntil)}-ig használható.`;
     }
     if (!text) return;
-    const main = document.querySelector('.main');
-    if (!main || document.getElementById('sub-banner')) return;
-    const banner = document.createElement('div');
-    banner.id = 'sub-banner';
-    banner.className = `sub-banner ${tone}`;
-    banner.innerHTML = `${icon(tone === 'info' ? 'hourglass' : 'triangle-alert')}<span></span>`;
-    banner.querySelector('span').textContent = text;
-    if (isAdmin() && window.__currentPage !== 'subscription.html') {
-      const link = document.createElement('a');
-      link.href = 'subscription.html';
-      link.innerHTML = 'Előfizetés<svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#arrow-right"/></svg>';
-      banner.appendChild(link);
-    }
-    main.prepend(banner);
+    bellNotices.sub = { tone: tone === 'danger' ? 'urgent' : tone === 'warn' ? 'warning' : 'info', kind: 'subscription', title: 'Előfizetés', sub: text,
+      href: isAdmin() && window.__currentPage !== 'subscription.html' ? 'subscription.html' : null };
+    renderBell();
   }
 
   // Melyik verzió fut éppen — nem hitelesített végpont, támogatáshoz/hibakereséshez hasznos.

@@ -24,6 +24,14 @@ public class DashboardController(LakaskezeloDbContext db) : ControllerBase
     // A hiányzó rezsi ennyi nappal a bizonylat előtt már sürgős.
     private const int UrgentUtilityDays = 7;
 
+    // A fejléc csengője (nav.js): a mai teendők az összes ingatlanra — ugyanaz a lista, mint a Vezérlőpulton.
+    [HttpGet("todos")]
+    public async Task<ActionResult<List<DashboardTodo>>> Todos(CancellationToken ct)
+    {
+        var result = await Get(null, null, ct);
+        return Ok((result.Result as OkObjectResult)?.Value is DashboardDto dto ? dto.Todos : []);
+    }
+
     [HttpGet]
     public async Task<ActionResult<DashboardDto>> Get([FromQuery] int? year, [FromQuery] Guid? propertyId, CancellationToken ct)
     {

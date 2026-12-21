@@ -51,16 +51,13 @@
 <div class="modal-overlay" id="cur-overlay">
   <div class="modal cur-modal" role="dialog" aria-modal="true" aria-labelledby="cur-title">
     <div class="modal-head">
-      <div><h2 id="cur-title">Deviza hozzáadása</h2><p>Válaszd ki a listából a felvenni kívánt devizát. Az árfolyamát az MNB adja; felvétel után óránként frissül, és a bérlőknél is választható.</p></div>
+      <div><h2 id="cur-title">Deviza hozzáadása</h2><p>Kattints a felvenni kívánt devizára. Az árfolyamát az MNB adja; felvétel után óránként frissül, és a bérlőknél is választható.</p></div>
       <button aria-label="Bezárás" class="modal-close" id="cur-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-error" id="cur-error"></div>
       <div class="search-box cur-search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg><input type="text" id="cur-search" placeholder="Keresés kód vagy név alapján…" autocomplete="off"></div>
-      <div class="card-table cur-list"><table>
-        <thead><tr><th>Deviza</th><th>Megnevezés</th><th class="num">Árfolyam (Ft)</th><th></th></tr></thead>
-        <tbody id="cur-tbody"><tr class="empty-row"><td colspan="4">Betöltés…</td></tr></tbody>
-      </table></div>
+      <div class="cur-list" id="cur-tbody"><p class="cur-msg">Betöltés…</p></div>
     </div>
     <div class="modal-footer"><button class="btn btn-secondary" id="cur-cancel" type="button">Bezárás</button></div>
   </div>
@@ -69,11 +66,19 @@
 <style>
   .page-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
   #rates-tbody td.row-actions{width:1%;}
-  .cur-modal{max-width:640px;}
+  .cur-modal{max-width:900px;}
   .cur-search{max-width:none;margin-bottom:12px;}
-  .cur-list{max-height:46vh;overflow-y:auto;}
-  .cur-list thead th{position:sticky;top:0;z-index:1;}
-  .cur-list .btn{height:30px;padding:0 10px;font-size:12.5px;}
+  /* Görgetés nélkül: a devizák kattintható csempékként, négy oszlopban. */
+  .cur-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .cur-item{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
+    background:var(--surface);font:inherit;text-align:left;cursor:pointer;min-width:0;}
+  .cur-item:hover{border-color:var(--accent);background:var(--surface-2);}
+  .cur-item:disabled{opacity:.5;cursor:default;}
+  .cur-item b{font-weight:600;color:var(--ink);font-size:13.5px;}
+  .cur-item span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .cur-msg{grid-column:1/-1;color:var(--muted);font-size:13.5px;margin:6px 0;}
+  @media (max-width:900px){ .cur-list{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:640px){ .cur-list{grid-template-columns:repeat(2,minmax(0,1fr));} }
 </style>
 
 <script>
@@ -171,27 +176,24 @@ function renderAvailable() {
   const rows = availableCurrencies.filter((c) => c.currencyCode.toLowerCase().includes(term) || (c.name || '').toLowerCase().includes(term));
   const tbody = document.getElementById('cur-tbody');
   if (!availableCurrencies.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Minden deviza szerepel már a listán, amelyre az MNB árfolyamot közöl.</td></tr>';
+    tbody.innerHTML = '<p class="cur-msg">Minden deviza szerepel már a listán, amelyre az MNB árfolyamot közöl.</p>';
     return;
   }
   if (!rows.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Nincs találat.</td></tr>';
+    tbody.innerHTML = '<p class="cur-msg">Nincs találat.</p>';
     return;
   }
   tbody.innerHTML = rows.map((c) => `
-    <tr>
-      <td class="cell-main">${escapeHtml(c.currencyCode)}</td>
-      <td>${escapeHtml(c.name || '')}</td>
-      <td class="num">${formatNumber(c.rateToHuf, 2)} Ft</td>
-      <td class="row-actions"><button class="btn btn-secondary" type="button" data-add-currency="${escapeHtml(c.currencyCode)}">Hozzáadás</button></td>
-    </tr>`).join('');
+    <button class="cur-item" type="button" data-add-currency="${escapeHtml(c.currencyCode)}" title="Hozzáadás: ${escapeHtml(c.currencyCode)}">
+      <b>${escapeHtml(c.currencyCode)} · ${formatNumber(c.rateToHuf, 2)} Ft</b><span>${escapeHtml(c.name || '')}</span>
+    </button>`).join('');
 }
 
 async function openCurrencyPicker() {
   const errorEl = document.getElementById('cur-error');
   errorEl.classList.remove('show');
   document.getElementById('cur-search').value = '';
-  document.getElementById('cur-tbody').innerHTML = '<tr class="empty-row"><td colspan="4">Betöltés…</td></tr>';
+  document.getElementById('cur-tbody').innerHTML = '<p class="cur-msg">Betöltés…</p>';
   curOverlay.classList.add('open');
   try {
     const res = await apiFetch('/api/exchange-rates/available');
@@ -202,7 +204,7 @@ async function openCurrencyPicker() {
     document.getElementById('cur-search').focus();
   } catch (err) {
     availableCurrencies = [];
-    document.getElementById('cur-tbody').innerHTML = '<tr class="empty-row"><td colspan="4">A lista most nem érhető el.</td></tr>';
+    document.getElementById('cur-tbody').innerHTML = '<p class="cur-msg">A lista most nem érhető el.</p>';
     errorEl.textContent = err.message;
     errorEl.classList.add('show');
   }

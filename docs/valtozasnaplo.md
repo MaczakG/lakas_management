@@ -4,6 +4,28 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.5** — Letisztultabb oldalak, popupok görgetés nélkül, új illusztrációk és ikonok.
+  - Az oldalcímek alatti állapotsor (pl. „4 ingatlan, 4 kiadva”) és a listák alatti magyarázó szövegek megszűntek.
+  - Adatlapok (ingatlan, bérlő, tulajdonos, bizonylat, dokumentum): csak a morzsamenü (a szülőoldalak), a nagy cím és
+    a gombok; az alcím és az állapotcímke lekerült.
+  - Minden lista legfeljebb 50 sort mutat, alul lapozóval.
+  - Egy sorban minden kártya egyforma magas (az adatlapok panelei is soronként igazodnak).
+  - Befizetések: a hónapra kattintva a részletek felugró ablakban nyílnak (a rácsban és az ingatlan havi csempéin is).
+  - Popupok: nincs bennük görgetés, a magasságuk a tartalomhoz igazodik. A bérlő-űrlap háromoszlopos, a devizaválasztó
+    csempékből áll, a jegyzőkönyv tömörebb.
+  - Vezérlőpult: „Szia, …!” köszönés; a Teendők és a csengő soraiban típusonként színes ikoncsempe (fizetés, szerződés,
+    rezsi, bizonylat, előfizetés), a sor egésze kattintható; a „Mentés képként” gomb megszűnt.
+  - Tulajdonosok lista: az Ingatlanok oszlop helyett a tulajdonos címe. Bérlők lista: a Beköltözésnél csak a dátum.
+  - Adókimutatás: a „Tájékoztató jellegű becslés” megjegyzés a lap tetején. Következő bizonylat: „Rezsi” felirat.
+  - Új illusztrációk (Home Owner csomag, a fő színre festve) és új menüikonok (Phosphor).
+- **2026.12.21.4** — Értesítések a csengőben; teli címkék; egyszerűbb oldalak.
+  - A fejlécben csengő: minden teendő egy helyen, az összes ingatlanra (lejárt fizetés, hiányzó vagy kitöltendő rezsi,
+    sikertelen vagy várakozó kiküldés, lejáró szerződés, előfizetés). A számláló a nyitott teendők száma, piros, ha
+    van sürgős. A figyelmeztető sávok (ingatlan: Rezsi / Hátralék; előfizetés) és a „Tesztkörnyezet” sáv megszűntek.
+  - A címkék (pl. Kiadva, Hiányzik, Rögzítve, „5 sürgős”) teli, erős színűek, fehér betűvel.
+  - Vezérlőpult: a Teendők listában legfeljebb 4 sor, a többi a „+ N további teendő” alatt.
+  - Bérlő adatlap: az „Egyenleg” fül neve „Folyószámla”, rajta csak a tranzakciók (az összesítők a lap tetején).
+  - Befizetések: a „Csak a hátralékkal rendelkezők” kapcsoló megszűnt.
 - **2026.12.21.3** — Saját fő szín és illusztrációk.
   - Fő szín: kobalt éjkék (#1D3FA6) a türkiz helyett.
   - Rajzolt illusztrációk (unDraw, a fő színre festve): üdvözlő kártya a Vezérlőpulton; kéthasábos belépés és
@@ -15,8 +37,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
     kilépéssel. Kártyák halvány kerettel és lágy árnyékkal; nagybetűs oldal- és kártyacímek, előttük türkiz csík;
     halványan színezett állapotcímkék.
   - A figyelmeztető sávok (ingatlan: Hátralék / Rezsi; előfizetés) a tartalom teljes szélességében.
-- **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett; új design-környezet a `design` ágnak
-  (https://lakaskezelo.alts.hu:8444), a deploy-fájlokban és a VPS-szkriptekben is. Felhasználói változás nincs.
+- **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett. A rövid ideig futó design-környezet (8444-es port,
+  `design` ág) megszűnt, az új arculat a tesztre került. Felhasználói változás nincs.
 - **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).
   - Fix rezsitétel szerkesztésekor „Hatály” választható (az elmúlt 12 hónap): a már kiszámlázott hónapok
     különbözete bérlőnként egy „Egyenleg-korrekció” sorként kerül az egyenlegbe; új bizonylat nem készül (F-61).

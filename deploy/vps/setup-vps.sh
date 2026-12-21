@@ -25,16 +25,15 @@ systemctl enable --now docker
 echo "== a kitételt végző felhasználó: ubuntu (docker csoport)"
 id ubuntu >/dev/null 2>&1 || useradd -m -s /bin/bash ubuntu
 usermod -aG docker ubuntu
-install -d -o ubuntu -g ubuntu -m 755 "$APP" "$APP/certbot-webroot" "$APP/staging" "$APP/design"
+install -d -o ubuntu -g ubuntu -m 755 "$APP" "$APP/certbot-webroot" "$APP/staging"
 install -d -o root -g root -m 700 "$BACKUPS" /etc/lakaskezelo
 
-echo "== tűzfal: 80, 443, 8443, 8444 nyitva; SSH korlátozva"
+echo "== tűzfal: 80, 443, 8443 nyitva; SSH korlátozva"
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw allow 8443/tcp >/dev/null
-ufw allow 8444/tcp >/dev/null
 ufw limit 22/tcp >/dev/null
 ufw --force enable >/dev/null
 ufw status | sed -n '1,12p'

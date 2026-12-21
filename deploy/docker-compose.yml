@@ -1,7 +1,6 @@
 # Docker Compose (a szerveren: /home/ubuntu/lakaskezelo/docker-compose.yml): az éles rendszer (postgres, api)
-# és a teszt-környezet (postgres-staging, api-staging), valamint a design-környezet (postgres-design, api-design),
-# egy közös nginx-szel. A titkok (DB_PASSWORD, JWT_SIGNING_KEY, STAGING_DB_PASSWORD, STAGING_JWT_SIGNING_KEY,
-# DESIGN_DB_PASSWORD, DESIGN_JWT_SIGNING_KEY) a mellette lévő .env fájlból jönnek
+# és a teszt-környezet (postgres-staging, api-staging), egy közös nginx-szel. A titkok (DB_PASSWORD,
+# JWT_SIGNING_KEY, STAGING_DB_PASSWORD, STAGING_JWT_SIGNING_KEY) a mellette lévő .env fájlból jönnek
 # (jogosultság: 600), soha nem kerülnek a repóba. Élesítés és teszt-kirakás menete: deploy/README.md.
 
 # Minden konténer naplója legfeljebb 5 × 10 MB — ne tölthesse meg a lemezt.
@@ -114,58 +113,6 @@ services:
       - no-new-privileges:true
     logging: *default-logging
 
-  # ---------- Design-környezet (design ág) — https://lakaskezelo.alts.hu:8444 ----------
-  # A felület (design) kipróbálására: külön adatbázis, a teszt adatbázisának másolatával (az első kitételkor,
-  # ld. deploy/vps/deploy.sh design). E-mail csak a felhasználóknak; az emlékeztetők ki vannak kapcsolva
-  # (CheckHour 99), hogy a teszttel együtt ne menjenek duplán.
-  postgres-design:
-    image: postgres:18
-    restart: unless-stopped
-    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
-    environment:
-      POSTGRES_DB: lakaskezelo_design
-      POSTGRES_USER: lakaskezelo
-      POSTGRES_PASSWORD: ${DESIGN_DB_PASSWORD}
-    volumes:
-      - pgdata-design:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lakaskezelo -d lakaskezelo_design"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    mem_limit: 160m
-    security_opt:
-      - no-new-privileges:true
-    logging: *default-logging
-
-  api-design:
-    build:
-      context: ./design/backend
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__LakaskezeloDb: "Host=postgres-design;Port=5432;Database=lakaskezelo_design;Username=lakaskezelo;Password=${DESIGN_DB_PASSWORD}"
-      Jwt__Issuer: lakaskezelo-api-design
-      Jwt__Audience: lakaskezelo-frontend-design
-      Jwt__SigningKey: ${DESIGN_JWT_SIGNING_KEY}
-      Cors__AllowedOrigins__0: "https://lakaskezelo.alts.hu:8444"
-      Frontend__BaseUrl: "https://lakaskezelo.alts.hu:8444"
-      Auth__TwoFactorEnabled: "true"
-      App__EnvironmentName: design
-      Email__OnlyToUsers: "true"
-      Registration__Enabled: "true"
-      UtilityReminder__CheckHour: "99"
-      LeaseExpiry__CheckHour: "99"
-      MeterReading__CheckHour: "99"
-    depends_on:
-      postgres-design:
-        condition: service_healthy
-    mem_limit: 300m
-    security_opt:
-      - no-new-privileges:true
-    logging: *default-logging
-
   nginx:
     # A mindenkori stabil (biztonsági javításokat kapó) nginx ág — az élesítés "docker compose pull"
     # lépése frissíti. (Az 1.27-es ág már nem kapott javításokat.)
@@ -175,11 +122,9 @@ services:
       - "80:80"
       - "443:443"
       - "8443:8443"
-      - "8444:8444"
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
       - ./staging/frontend:/usr/share/nginx/staging:ro
-      - ./design/frontend:/usr/share/nginx/design:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - ./certbot-webroot:/var/www/certbot:ro
@@ -192,4 +137,3 @@ services:
 volumes:
   pgdata:
   pgdata-staging:
-  pgdata-design:

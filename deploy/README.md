@@ -21,7 +21,6 @@
 | Ág | Környezet | Cím |
 |---|---|---|
 | `staging` | teszt — kitalált adatok, e-mail csak a felhasználóknak megy | https://lakaskezelo.alts.hu:8443 |
-| `design` | design — a felület kipróbálása, a teszt adatainak másolatán | https://lakaskezelo.alts.hu:8444 |
 | `main` | éles | https://lakaskezelo.alts.hu |
 
 - **Munkamenet:** a fejlesztés munkaágon (`claude/...`) történik → PR a `staging`-be → kirakás a tesztre →
@@ -44,17 +43,6 @@
 - **Adatok:** a `deploy/staging-seed.sql` kitalált mintaadatai. A felhasználók (jelszó-hash) és az e-mail
   beállítások az élesről másolódnak, hogy a belépés és a belépési kód ugyanúgy működjön; a Rezsi-emlékeztető
   címzettje és az S3-tárhely nem. Valós ügyfél- vagy bérlői adat nem kerülhet a tesztre.
-
-## Design-környezet (design)
-
-- A felület (design) változatainak kipróbálására, a teszttől és az élestől függetlenül. Ugyanazon a szerveren,
-  külön konténerekben (`postgres-design`, `api-design`), a közös nginx 8444-es portján; a kód a
-  `/home/ubuntu/lakaskezelo/design/{backend,frontend}` mappában. Titkok a `.env`-ben: `DESIGN_DB_PASSWORD`,
-  `DESIGN_JWT_SIGNING_KEY`.
-- **Kirakás:** mint a tesztnél, csak a `design` ág commitjával, a `design/` alá és az `api-design`
-  konténerrel (előtte a design adatbázis mentése). A jóváhagyott design PR-ral megy a `staging`-be.
-- **Adatok:** az első indításkor a teszt adatbázisának másolata (ugyanazok a belépések); utána külön él.
-  E-mail csak a felhasználóknak; a rezsi-, szerződés- és leolvasási emlékeztető ki van kapcsolva.
 
 ## Élesítés (csak a `main` ágról)
 

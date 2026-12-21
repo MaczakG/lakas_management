@@ -164,8 +164,8 @@ function errorMessage(res, data, fallback) {
   return fallback;
 }
 
-// Teszt-környezetben (a szerver /api/version-je "staging"-et mond) minden oldal tetején egy jól látható
-// sáv jelzi, hogy ez nem az éles rendszer — a böngészőfül címe is "[TESZT]"-tel kezdődik.
+// Teszt-környezetben (a szerver /api/version-je "staging"-et mond) a böngészőfül címe "[TESZT]"-tel kezdődik
+// (a korábbi sáv az oldal tetején megszűnt).
 // A nyilvános /api/version (verzió, környezet, termék neve, nyitva van-e a regisztráció) — egyszer
 // kérjük le, minden oldal ezt a promise-t használja.
 // A menü alján a kiadás neve látszik (pl. „V1.1”); a pontos, dátum-alapú változat fölé állva olvasható.
@@ -181,13 +181,6 @@ const APP_INFO = fetch(`${API_BASE}/api/version`).then((r) => r.json()).catch(()
 APP_INFO.then((v) => {
   if (!v.environment || v.environment === 'production') return;
   const show = () => {
-    if (document.getElementById('env-ribbon')) return;
-    const ribbon = document.createElement('div');
-    ribbon.id = 'env-ribbon';
-    ribbon.className = 'env-ribbon';
-    ribbon.textContent = `Tesztkörnyezet (v${v.version}): kitalált adatok, e-mail csak a felhasználóknak megy`;
-    document.body.prepend(ribbon);
-    document.documentElement.classList.add('has-env-ribbon');
     if (!document.title.startsWith('[TESZT]')) document.title = `[TESZT] ${document.title}`;
   };
   if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
@@ -560,7 +553,7 @@ function scrollToMonth(scroller, headCells, month) {
   scroller.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth * 3 - scroller.clientWidth);
 }
 
-// ---------- Illusztrációk (assets/illustrations — unDraw, a fő színre festve) ----------
+// ---------- Illusztrációk (assets/illustrations — Home Owner csomag, a fő színre festve) ----------
 
 // Üres lista: a táblák üres sora (.empty-row) és a panelek üres állapota (.panel-empty) egy kis rajzot kap a szöveg
 // fölé, a szöveg tartalma szerint. A „Betöltés…” és a hibaüzenetek nem kapnak rajzot.
@@ -605,6 +598,86 @@ function showProblemState({ kind = 'not-found', title, text, backHref, backLabel
   box.querySelector('h2').textContent = title;
   box.querySelector('p').textContent = text || '';
   if (backHref) { const a = box.querySelector('a'); a.href = backHref; a.textContent = backLabel || 'Vissza'; }
-  [...main.children].forEach((c) => { if (!c.classList.contains('sub-banner')) c.hidden = true; });
+  [...main.children].forEach((c) => { c.hidden = true; });
   main.appendChild(box);
+}
+
+// ---------- Lapozás: minden táblázat legfeljebb 50 sort mutat, alatta lapozóval ----------
+// Közös, a DOM-on dolgozik (nem kell minden listát külön átírni): ha egy táblázat törzsében 50-nél több (látható)
+// sor van, csak az aktuális oldal sorai látszanak, a táblázat alatt lapozó jelenik meg. Új tartalomnál (szűrés,
+// újratöltés) az első oldalra ugrik.
+const PAGE_SIZE = 50;
+function paginateTables(root = document) {
+  root.querySelectorAll('table').forEach((table) => {
+    const tbody = table.tBodies[0];
+    if (!tbody) return;
+    const rows = [...tbody.rows].filter((r) => !r.classList.contains('empty-row') && !r.hidden);
+    const sig = `${rows.length}|${tbody.firstElementChild ? tbody.firstElementChild.textContent.slice(0, 60) : ''}`;
+    if (rows.length <= PAGE_SIZE) {
+      tbody.querySelectorAll('tr.pg-off').forEach((r) => r.classList.remove('pg-off'));
+      if (table._pager) { table._pager.remove(); table._pager = null; }
+      table._pgSig = sig;
+      return;
+    }
+    if (table._pgSig !== sig) { table._pgSig = sig; table._page = 1; }
+    const pages = Math.ceil(rows.length / PAGE_SIZE);
+    const page = Math.min(Math.max(table._page || 1, 1), pages);
+    table._page = page;
+    rows.forEach((r, i) => r.classList.toggle('pg-off', Math.floor(i / PAGE_SIZE) + 1 !== page));
+    if (!table._pager) {
+      const pager = document.createElement('nav');
+      pager.className = 'pagination';
+      pager.setAttribute('aria-label', 'Lapozás');
+      pager.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-page]');
+        if (!b || b.disabled) return;
+        table._page = Number(b.dataset.page);
+        paginateTables(table.parentElement);
+        table.scrollIntoView({ block: 'nearest' });
+      });
+      table.after(pager);
+      table._pager = pager;
+    }
+    const from = (page - 1) * PAGE_SIZE + 1;
+    const to = Math.min(page * PAGE_SIZE, rows.length);
+    const nums = [];
+    for (let p = 1; p <= pages; p++) {
+      if (p === 1 || p === pages || Math.abs(p - page) <= 1) nums.push(p);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    const html = `<button type="button" data-page="${page - 1}"${page === 1 ? ' disabled' : ''}>‹ Előző</button>
+      ${nums.map((p) => (p === '…' ? '<span class="page-info">…</span>'
+        : `<button type="button" data-page="${p}"${p === page ? ' class="active" aria-current="page"' : ''}>${p}</button>`)).join('')}
+      <button type="button" data-page="${page + 1}"${page === pages ? ' disabled' : ''}>Következő ›</button>
+      <span class="page-info">${from}–${to} / ${rows.length}</span>`;
+    if (table._pagerHtml !== html) { table._pager.innerHTML = html; table._pagerHtml = html; }
+  });
+}
+(function watchTables() {
+  let queued = false;
+  const run = () => { queued = false; paginateTables(); };
+  const start = () => {
+    run();
+    new MutationObserver((muts) => {
+      if (queued) return;
+      // A lapozó saját változásai nem indítanak újabb kört.
+      if (muts.every((m) => m.target.closest && m.target.closest('.pagination'))) return;
+      queued = true; requestAnimationFrame(run);
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// ---------- Teendő-típus csempe (vezérlőpult Teendők, csengő) ----------
+// A sor elején a határidő-naptárcsempével egyforma (44px), típusszínű ikoncsempe.
+const TODO_TYPES = {
+  overdue: ['pay', 'ph-currency-circle-dollar', 'Fizetés'],
+  leaseExpired: ['lease', 'ph-scroll', 'Szerződés'], leaseEnding: ['lease', 'ph-scroll', 'Szerződés'],
+  utilityMissing: ['utility', 'ph-lightning', 'Rezsi'], utilityPending: ['utility', 'ph-lightning', 'Rezsi'],
+  failed: ['invoice', 'ph-receipt', 'Bizonylat'], unsent: ['invoice', 'ph-receipt', 'Bizonylat'],
+  subscription: ['sub', 'ph-credit-card', 'Előfizetés'],
+};
+function todoTypeTile(kind) {
+  const [cls, icon, label] = TODO_TYPES[kind] || ['other', 'ph-receipt', 'Teendő'];
+  return `<span class="type-tile type-${cls}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${icon}"/></svg></span>`;
 }
