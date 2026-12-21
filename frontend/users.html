@@ -90,10 +90,9 @@ function renderUsers() {
     return;
   }
   const admin = isAdmin();
-  const me = getAuth()?.user?.id;
   tbody.innerHTML = users.map((u) => `
     <tr>
-      <td class="cell-main">${escapeHtml(u.fullName)}${u.id === me ? ' <span class="hint">(te)</span>' : ''}</td>
+      <td class="cell-main">${escapeHtml(u.fullName)}</td>
       <td>${escapeHtml(u.email)}</td>
       <td>${escapeHtml(ROLE_LABEL[u.role] || u.role)}</td>
       <td>${statusTag(u)}</td>

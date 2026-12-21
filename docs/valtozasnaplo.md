@@ -4,6 +4,14 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.14** — Láthatóbb fülek, egyszerűbb csempék.
+  - Minden füles oldalon (ingatlan, bérlő, tulajdonos adatlap, Beállítások) a fülsáv halványkék, az aktív fül fehér,
+    lekerekített „chip” kék felirattal; mobilon a sáv vízszintesen görgethető.
+  - Ingatlan adatlap, Áttekintés: a négy csempén csak a cím és az összeg (a harmadik, magyarázó sor lekerült).
+- **2026.12.21.13** — Apróságok.
+  - Felhasználók lista: a saját név mellől lekerült a „(te)” jelölés.
+  - Ingatlan adatlap, Legutóbbi események: a pötty helyett típus-ikoncsempe, mint a vezérlőpult Teendőinél
+    (lejárt fizetés piros, kiállított bizonylat kék, befizetés zöld).
 - **2026.12.21.12** — Vezérlőpult: az ingatlankártyákon nem látszik a bérlő neve (csak az ingatlan neve és állapota).
 - **2026.12.21.11** — Belépés és regisztráció Google-lel; cím és telefon a regisztrációnál.
   - Belépés: „Bejelentkezés Google-lel” gomb. Meglévő fióknál azonnal belép (e-mailes belépési kód nélkül, mert a

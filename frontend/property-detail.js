@@ -372,12 +372,13 @@ function renderOverview() {
   const costs = utilityEntries.filter((u) => u.year === year && u.month <= month && Number(u.amount) !== 0);
   const bal = Number(t?.balance) || 0;
   const overdue = overdueCells();
-  const kpi = (label, value, sub, cls = '') => `<div class="pd-kpi${cls}"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
+  // Csak cím és érték (a harmadik, magyarázó sor megszűnt); tartozásnál az összeg piros.
+  const kpi = (label, value, cls = '') => `<div class="pd-kpi${cls}"><span>${label}</span><b>${value}</b></div>`;
   document.getElementById('pd-kpis').innerHTML = [
-    kpi('Havi bérleti díj', escapeHtml(formatMoney(property.rentAmount, t?.rentCurrency)), `díj alapja: ${escapeHtml(rentCurrencyLabel())}`),
-    kpi('Egyenleg', formatCurrency(Math.abs(bal)), !t ? 'nincs jelenlegi bérlő' : bal > 0 ? `tartozás${overdue.length ? ` · ${overdue.length} lejárt bizonylat` : ''}` : bal < 0 ? 'túlfizetés' : 'rendezett', bal > 0 ? ' is-due' : ''),
-    kpi(`Bevétel ${year}-ban`, formatCurrency(issued.reduce((s, i) => s + Number(i.amountTotal), 0)), `${issued.length} kiállított bizonylat`),
-    kpi(`Rezsi ${year}-ban`, formatCurrency(costs.reduce((s, u) => s + Number(u.amount), 0)), costs.length ? `${costs.length} tétel, ${monthLower(month)}ig` : 'még nincs rögzített rezsi'),
+    kpi('Havi bérleti díj', escapeHtml(formatMoney(property.rentAmount, t?.rentCurrency))),
+    kpi('Egyenleg', formatCurrency(Math.abs(bal)), bal > 0 ? ' is-due' : ''),
+    kpi(`Bevétel ${year}-ban`, formatCurrency(issued.reduce((s, i) => s + Number(i.amountTotal), 0))),
+    kpi(`Rezsi ${year}-ban`, formatCurrency(costs.reduce((s, u) => s + Number(u.amount), 0))),
   ].join('');
 
   // Következő bizonylat (tervezet).
@@ -397,12 +398,12 @@ function renderOverview() {
 
   // Legutóbbi események: lejárt bizonylatok, kiállított bizonylatok, befizetések.
   const events = [
-    ...overdue.map((c) => ({ date: c.dueDate, cls: 'bad', title: `Lejárt: ${c.number}`, sub: `Határidő ${formatDate(c.dueDate)} · ${daysSince(c.dueDate)} napja`, amount: c.total - c.paid, top: true })),
-    ...activeInvoices().slice(0, 8).map((i) => ({ date: String(i.issuedAt).slice(0, 10), cls: '', title: `Bizonylat kiállítva: ${i.number}`, sub: `${i.periodYear}. ${monthLower(i.periodMonth)}`, amount: Number(i.amountTotal) })),
-    ...(paymentsData?.payments || []).slice(0, 8).map((p) => ({ date: p.date, cls: 'good', title: 'Befizetés érkezett', sub: `${formatDate(p.date)}${p.invoiceNumber ? ` · ${p.invoiceNumber}` : ''}`, amount: Number(p.amount) })),
+    ...overdue.map((c) => ({ date: c.dueDate, type: 'overdue', title: `Lejárt: ${c.number}`, sub: `Határidő ${formatDate(c.dueDate)} · ${daysSince(c.dueDate)} napja`, amount: c.total - c.paid, top: true })),
+    ...activeInvoices().slice(0, 8).map((i) => ({ date: String(i.issuedAt).slice(0, 10), type: 'invoiceIssued', title: `Bizonylat kiállítva: ${i.number}`, sub: `${i.periodYear}. ${monthLower(i.periodMonth)}`, amount: Number(i.amountTotal) })),
+    ...(paymentsData?.payments || []).slice(0, 8).map((p) => ({ date: p.date, type: 'paymentIn', title: 'Befizetés érkezett', sub: `${formatDate(p.date)}${p.invoiceNumber ? ` · ${p.invoiceNumber}` : ''}`, amount: Number(p.amount) })),
   ].sort((a, b) => (b.top || 0) - (a.top || 0) || b.date.localeCompare(a.date)).slice(0, 6);
   document.getElementById('pd-events').innerHTML = events.length ? `<div class="pd-events">${events.map((e) => `
-      <div class="pd-event"><span class="pd-dot ${e.cls}"></span><div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.sub)}</small></div><span class="num">${formatCurrency(e.amount)}</span></div>`).join('')}</div>`
+      <div class="pd-event">${todoTypeTile(e.type)}<div><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.sub)}</small></div><span class="num">${formatCurrency(e.amount)}</span></div>`).join('')}</div>`
     : '<div class="panel-empty">Még nincs esemény.</div>';
 
 }
