@@ -1,14 +1,9 @@
 /* ============================================================
    Lakáskezelő — közös dizájnrendszer
-   Arculat: világosszürke háttér, rajta fehér, lekerekített felületek hajszálvonal-kerettel. Az oldalsáv a
-   háttéren ül (fehér kártya a márkajel és az aktív menüpont), a tartalom egy nagy fehér lapon. A fő gomb
-   fekete, a kiemelő szín narancs (aktív menüpont jelölője, kijelölés, fókusz), a többi vezérlő fehér,
-   vékony szürke kerettel. Betű: Geist + Geist Mono. Táblázat: halványszürke fejléc, oszlopelválasztó
-   vonalak; állapotok: kis, pasztell hátterű címkék. A számok egymás alá igazodnak (tabular-nums).
-
-   Kontraszt (WCAG AA): a szöveg (#18181B) fehéren 17:1, a halvány szöveg (#71717A) 4,8:1; a kiemelő narancs
-   (#F4511E) kitöltésre és jelölésre való, szövegként a sötétebb --accent-deep (#C2410C, 5,2:1) használandó. A kiemelő
-   szín egy helyen, az --accent* tokenekben cserélhető; a diagramok is ezt követik.
+   Arculat (2026.12, design ág): halványszürke háttér, fehér oldalsáv (benne a márkajel) és fehér felső sáv a tartalom
+   fölött (felhasználó, kilépés). A tartalom fehér kártyákon ül, keret nélkül, puha árnyékkal, kis lekerekítéssel.
+   Egy fő szín (indigókék) a fő gombokhoz, a kijelöléshez és a fókuszhoz; mellette zöld / borostyán / piros az
+   állapotokhoz, halvány színezett hátterű címkékkel. Betű: IBM Plex Sans. A számok egymás alá igazodnak.
 
    Minden oldal ezt tölti be; az oldalak saját <style> blokkja csak elrendezést ad hozzá, és ezeket a
    tokeneket/osztályokat használja. Az adatlapok (property-detail.html) komponensei a detail.css-ben.
@@ -16,71 +11,71 @@
 
 :root{
   /* ---------- felületek ---------- */
-  --bg:#F4F4F5;            /* az app háttere — ezen ül az oldalsáv és a fehér tartalom-lap */
+  --bg:#F5F6F8;            /* az app háttere — ezen ülnek a fehér kártyák */
   --surface:#FFFFFF;
-  --surface-2:#FAFAFA;     /* táblázatfej, rámutatás */
-  --surface-sunken:#F4F4F5;--surface-head:#FAFAFA;
-  --line:#EAEAEC;          /* hajszálvonal a dolgok között */
-  --line-strong:#D9D9DE;   /* vezérlő (mező, másodlagos gomb) széle */
+  --surface-2:#F8F9FA;     /* táblázatfej, rámutatás */
+  --surface-sunken:#F1F2F5;--surface-head:#F8F9FA;
+  --line:#EFF0F2;          /* hajszálvonal a dolgok között */
+  --line-strong:#CED4DA;   /* vezérlő (mező, másodlagos gomb) széle */
 
   /* ---------- szöveg ---------- */
-  --ink:#18181B;
-  --ink-soft:#3F3F46;
-  --muted:#71717A;
+  --ink:#343747;
+  --ink-soft:#495057;
+  --muted:#74788D;
   --on-accent:#FFFFFF;
 
-  /* ---------- fő gomb (fekete) és kiemelő szín (narancs) ---------- */
-  --primary:#18181B;
-  --primary-hover:#000000;
-  --accent:#F4511E;        /* jelölő, kijelölés, kapcsoló, fókusz, diagram-sávok */
-  --accent-deep:#C2410C;   /* a kiemelő szín szövegként (fehéren 5,2:1) */
-  --accent-bright:#FB7A4B;
-  --accent-bg:#FFF3ED;
-  --accent-border:#FFD3C2;
-  --accent-ring:rgba(244,81,30,0.22);
-  --accent-wash:rgba(244,81,30,0.06);   /* diagram: a kijelölt oszlop háttere */
-  --grad-brand:var(--ink); /* a márkajel tömör fekete */
-  --violet:#5B4FCF;        /* „rendben” állapotcímke */
-  --violet-bg:#EEECFE;
+  /* ---------- fő szín (indigókék) ---------- */
+  --primary:#5B73E8;
+  --primary-hover:#4D62C5;
+  --accent:#5B73E8;        /* kijelölés, kapcsoló, fókusz, diagram-sávok */
+  --accent-deep:#4D62C5;   /* a fő szín szövegként */
+  --accent-bright:#7C8FEC;
+  --accent-bg:#EEF1FD;
+  --accent-border:#C9D1F8;
+  --accent-ring:rgba(91,115,232,0.25);
+  --accent-wash:rgba(91,115,232,0.07);  /* diagram: a kijelölt oszlop háttere */
+  --grad-brand:#5B73E8;
+  --violet:#4D62C5;        /* „rendben” állapotcímke */
+  --violet-bg:#EEF1FD;
 
   /* ---------- szemantikus (állapotok) ---------- */
-  --green:#067647;
-  --green-bg:#ECFDF3;
-  --green-border:#ABEFC6;
-  --green-solid:#079455;
-  --amber:#B54708;
-  --amber-bg:#FFFAEB;
-  --amber-border:#FEDF89;
-  --amber-solid:#DC6803;
-  --coral:#B42318;
-  --coral-bg:#FEF3F2;
-  --coral-border:#FECDCA;
-  --coral-solid:#D92D20;
+  --green:#23875F;
+  --green-bg:#E1F5EE;
+  --green-border:#B3E4D2;
+  --green-solid:#34C38F;
+  --amber:#A26F12;
+  --amber-bg:#FDF4E4;
+  --amber-border:#F7DEB0;
+  --amber-solid:#F1B44C;
+  --coral:#D04545;
+  --coral-bg:#FDEDED;
+  --coral-border:#F8C4C4;
+  --coral-solid:#F46A6A;
 
   /* ---------- lekerekítés ---------- */
-  --radius-sm:8px;         /* gomb, mező, menüpont */
-  --radius-md:10px;
-  --radius-lg:12px;        /* kártya, táblázat, panel */
-  --radius-xl:16px;        /* a tartalom-lap, ablak */
+  --radius-sm:4px;         /* gomb, mező, menüpont */
+  --radius-md:5px;
+  --radius-lg:6px;         /* kártya, táblázat, panel */
+  --radius-xl:8px;         /* ablak */
   --radius-pill:999px;
 
-  --shadow-xs:0 1px 2px rgba(24,24,27,0.05);
-  --shadow-sm:none;
-  --shadow-md:0 8px 20px -8px rgba(24,24,27,0.14),0 2px 5px -2px rgba(24,24,27,0.07);
-  --shadow-lg:0 24px 48px -16px rgba(24,24,27,0.22),0 6px 14px -6px rgba(24,24,27,0.10);
+  --shadow-xs:none;
+  --shadow-sm:0 2px 4px rgba(15,34,58,0.12);   /* a kártyák puha árnyéka */
+  --shadow-md:0 8px 20px -8px rgba(15,34,58,0.18),0 2px 5px -2px rgba(15,34,58,0.08);
+  --shadow-lg:0 24px 48px -16px rgba(15,34,58,0.25),0 6px 14px -6px rgba(15,34,58,0.10);
 
-  --font-display:'Geist','Segoe UI',system-ui,sans-serif;
-  --font-body:'Geist','Segoe UI',system-ui,sans-serif;
-  --font-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-display:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --font-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --font-mono:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
 }
 
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--font-body);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);}
+body{font-family:var(--font-body);font-size:14.4px;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);}
 a{color:inherit;text-decoration:none;}
 ul{list-style:none;}
 ::selection{background:var(--accent-bg);color:var(--accent-deep);}
 
-h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.02em;color:var(--ink);}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:0;color:var(--ink);}
 
 /* A számok oszlopba igazodnak, ahol egymás alatt olvassuk őket. */
 table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;}
@@ -92,8 +87,8 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
    ============================================================ */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  height:36px;padding:0 14px;border-radius:var(--radius-sm);
-  font-size:13px;font-weight:500;font-family:var(--font-body);letter-spacing:-0.005em;
+  height:38px;padding:0 15px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:500;font-family:var(--font-body);letter-spacing:0;
   cursor:pointer;border:1px solid transparent;white-space:nowrap;
   transition:background .2s ease,border-color .2s ease,box-shadow .18s ease,color .2s ease,transform .15s ease;
 }
@@ -101,19 +96,19 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
 .btn:disabled,.btn[disabled]{opacity:0.5;cursor:not-allowed;pointer-events:none;}
 .btn svg{width:15px;height:15px;}
 
-.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:var(--shadow-xs);}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 6px rgba(91,115,232,0.30);}
 .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);}
 
 .btn-secondary{background:#fff;color:var(--ink);border-color:var(--line-strong);box-shadow:var(--shadow-xs);}
-.btn-secondary:hover{background:var(--surface-2);border-color:#A1A1AA;}
+.btn-secondary:hover{background:var(--surface-2);border-color:#B1B8C0;}
 
 .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-strong);}
-.btn-ghost:hover{background:var(--surface-2);border-color:#A1A1AA;}
+.btn-ghost:hover{background:var(--surface-2);border-color:#B1B8C0;}
 
 .btn-danger{background:#fff;color:var(--coral);border-color:var(--coral-border);}
 .btn-danger:hover{background:var(--coral-bg);border-color:var(--coral);}
 
-.btn-sm{height:32px;padding:0 12px;font-size:12.5px;}
+.btn-sm{height:32px;padding:0 12px;font-size:13px;}
 .btn-block{width:100%;height:40px;}
 
 .link{color:var(--ink);font-weight:600;}
@@ -122,29 +117,29 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
 /* ============================================================
    Kártyák és szekciók — fehér, hajszálvonal-keret, minimális árnyék.
    ============================================================ */
-.card,.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm);}
+.card,.section{background:var(--surface);border:0;border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm);}
 .section{margin-bottom:16px;}
 .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;}
-.section-head h3,.card-head h3{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:-0.02em;color:var(--ink);}
+.section-head h3,.card-head h3{font-family:var(--font-display);font-weight:500;font-size:16px;letter-spacing:0;color:var(--ink);}
 .section-head p{color:var(--ink-soft);font-size:12.5px;margin-top:4px;font-weight:500;}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
-.section-title{font-family:var(--font-display);font-weight:600;font-size:16px;margin:0 0 14px;letter-spacing:-0.02em;color:var(--ink);}
+.section-title{font-family:var(--font-display);font-weight:500;font-size:16px;margin:0 0 14px;letter-spacing:0;color:var(--ink);}
 
 /* Táblázat kártyában. overflow-x:auto (nem hidden): a széles táblázat görgethető marad. */
-.card-table{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);
+.card-table{background:var(--surface);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);
   overflow-x:auto;overflow-y:hidden;}
 .section .card-table,.modal .card-table{box-shadow:none;}
 
 /* ============================================================
    Státusz-címkék: kis, pasztell hátterű címke (ikon nélkül); a szín a jelentést erősíti, a felirat mondja ki.
    ============================================================ */
-.status-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:2px 7px;border-radius:5px;border:0;
+.status-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:4px;border:0;
   background:var(--surface-sunken);color:var(--ink-soft);white-space:nowrap;line-height:1.5;vertical-align:middle;}
-.status-tag.ok,.status-tag.Sent{background:var(--violet-bg);color:var(--violet);}
-.status-tag.warn,.status-tag.Generated{background:#FFF4D6;color:#8A5A00;}
-.status-tag.missing,.status-tag.Failed{background:#FDECEC;color:var(--coral);}
+.status-tag.ok,.status-tag.Sent{background:var(--green-bg);color:var(--green);}
+.status-tag.warn,.status-tag.Generated{background:var(--amber-bg);color:var(--amber);}
+.status-tag.missing,.status-tag.Failed{background:var(--coral-bg);color:var(--coral);}
 .status-tag.inactive{background:var(--surface-sunken);color:var(--muted);}
-.status-tag.storno{background:#FDECEC;color:var(--coral);}
+.status-tag.storno{background:var(--coral-bg);color:var(--coral);}
 .status-tag.cancelled{background:var(--surface-sunken);color:var(--muted);}
 
 /* ============================================================
@@ -163,19 +158,17 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
 /* ============================================================
    Táblázatok — sűrű, pontos, admin-jellegű.
    ============================================================ */
-table{width:100%;border-collapse:collapse;font-size:13px;}
-thead th{text-align:left;font-size:12px;color:var(--muted);
-  font-weight:500;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);vertical-align:middle;}
-tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink);}
-/* Oszlopelválasztó hajszálvonalak a fejlécben és a sorokban. */
-thead th + th,tbody td + td{border-left:1px solid var(--line);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+thead th{text-align:left;font-size:13.5px;color:var(--ink-soft);
+  font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);vertical-align:middle;}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink);}
 thead th:first-child,tbody td:first-child{padding-left:16px;}
 thead th:last-child,tbody td:last-child{padding-right:16px;}
 tbody tr:last-child td{border-bottom:none;}
 tbody tr:hover{background:var(--surface-2);}
 tbody tr.clickable{cursor:pointer;}
 /* Megnyitható sor: rámutatáskor a kiemelő szín árnyalata és jelölő a bal szélen. */
-tbody tr.clickable:hover{background:var(--accent-bg);}
+tbody tr.clickable:hover{background:var(--surface-2);}
 tbody tr.clickable:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
 td.num,th.num{text-align:right;white-space:nowrap;}
 td.nowrap{white-space:nowrap;}
@@ -183,8 +176,8 @@ td.nowrap{white-space:nowrap;}
 /* Archivált számla: a sor halványabb, de olvasható marad. */
 tr.is-archived td{color:var(--muted);}
 tr.is-archived .link{color:var(--muted);}
-.cell-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500;}
-.mono{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);letter-spacing:-0.01em;}
+.cell-sub{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400;}
+.mono{font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);letter-spacing:0;}
 .empty-row td{text-align:center;color:var(--muted);padding:44px 20px;font-weight:500;}
 /* td-n nem flex (különben kiesik a táblázatcella-elrendezésből, és megszakad a sorvonal). */
 td.row-actions{text-align:right;white-space:nowrap;}
@@ -222,7 +215,7 @@ div.row-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center
 .pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 20px;}
 .pagination button{background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
   height:32px;padding:0 12px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;font-family:var(--font-body);}
-.pagination button:hover:not(:disabled){background:var(--surface-2);border-color:#A1A1AA;color:var(--ink);}
+.pagination button:hover:not(:disabled){background:var(--surface-2);border-color:var(--line-strong);color:var(--ink);}
 .pagination button.active,.pagination button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;}
 .pagination button:disabled{opacity:.45;cursor:default;}
 .pagination .page-info{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;}
@@ -245,7 +238,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);}
 select{-webkit-appearance:none;appearance:none;color-scheme:light;cursor:pointer;padding-right:38px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%2371717A' d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 10px center;background-size:16px 16px;}
-select:hover{border-color:#A1A1AA;}
+select:hover{border-color:var(--line-strong);}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
 .field input:disabled,.field select:disabled{opacity:0.6;cursor:not-allowed;background:var(--surface-2);}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -261,7 +254,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .form-success.show{display:block;}
 
 .notice{display:flex;align-items:flex-start;gap:12px;background:var(--amber-bg);border:1px solid var(--amber-border);
-  border-radius:var(--radius-md);padding:14px 16px;margin-bottom:16px;color:var(--amber);font-size:13px;font-weight:500;line-height:1.5;}
+  border-radius:var(--radius-md);padding:14px 16px;margin-bottom:16px;color:var(--amber);font-size:13.5px;font-weight:500;line-height:1.5;}
 
 /* ============================================================
    Dialógus — minden hozzáadás/szerkesztés. A .modal-lg a nagyobb, füles dialógusokhoz.
@@ -284,7 +277,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .modal-close svg{width:16px;height:16px;}
 .inline-ico{width:1.05em;height:1.05em;vertical-align:-0.17em;margin:0 .3em;flex-shrink:0;}
 .remove-owner-row svg{width:14px;height:14px;display:block;}
-.modal-close:hover{background:var(--surface-2);color:var(--ink);border-color:#A1A1AA;}
+.modal-close:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-strong);}
 .modal-body{padding:14px 22px 6px;color:var(--ink-soft);font-size:13.5px;line-height:1.6;}
 .modal-footer{display:flex;gap:8px;padding:18px 22px 20px;}
 .modal-footer .btn{flex:1;height:38px;}
@@ -292,61 +285,64 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* ============================================================
    Alkalmazás-váz — oldalsáv + tartalom
    ============================================================ */
-.app{display:flex;height:100vh;overflow:hidden;background:var(--surface);}
-/* Fehér oldalsáv, mellette a szürke tartalom-háttér, azon a fehér kártyák és táblák (a 2026.11.22-i minta szerint). */
-.sidebar{width:256px;flex-shrink:0;height:100vh;overflow:hidden;background:var(--surface);color:var(--ink);
-  display:flex;flex-direction:column;padding:12px;border-right:1px solid var(--line);}
-.brand{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;flex-shrink:0;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);}
-.brand-mark{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--grad-brand);color:#fff;
+/* Rács: bal oszlopban a teljes magas oldalsáv, jobb oldalt felül a felső sáv (felhasználó, kilépés), alatta a
+   görgethető tartalom. Ahol nincs felső sáv (pl. Platform admin), az első sor nulla magas. */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden;background:var(--bg);}
+.sidebar{grid-row:1 / -1;grid-column:1;min-height:0;overflow:hidden;background:var(--surface);color:var(--ink);
+  display:flex;flex-direction:column;box-shadow:2px 0 4px rgba(15,34,58,0.06);z-index:2;}
+.brand{display:flex;align-items:center;gap:10px;height:70px;padding:0 22px;flex-shrink:0;}
+.brand-mark{width:30px;height:30px;border-radius:50%;background:var(--grad-brand);color:#fff;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.brand-mark svg{width:17px;height:17px;}
-.brand-name{font-family:var(--font-display);font-weight:600;font-size:13.5px;letter-spacing:-0.01em;color:var(--ink);line-height:1.15;}
-.brand-name small{display:block;font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:2px;}
-/* Csak a menüpontok görögnek — a márkajel és a lábléc a helyén marad. */
-.nav-scroll{flex:1;min-height:0;overflow-y:auto;margin:0 -12px;padding:0 12px;}
-.nav-label{font-size:10.5px;color:var(--muted);padding:0 10px;margin:18px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;}
+.brand-mark svg{width:16px;height:16px;}
+.brand-name{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:#2B2E3B;line-height:1.15;}
+.brand-name small{display:none;}
+/* Csak a menüpontok görögnek — a márkajel és a verzió a helyén marad. */
+.nav-scroll{flex:1;min-height:0;overflow-y:auto;padding:6px 12px 12px;}
+.nav-scroll::before{content:"Menü";display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 12px 10px;}
+.nav-label{font-size:11px;color:var(--muted);padding:0 12px;margin:18px 0 6px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;}
 .nav-label:first-child{margin-top:4px;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
-  color:var(--ink-soft);cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left;font-family:var(--font-body);margin-bottom:2px;position:relative;
+.nav-item{display:flex;align-items:center;gap:13px;padding:10px 14px;border-radius:var(--radius-sm);font-size:14.4px;font-weight:500;
+  color:var(--ink-soft);cursor:pointer;border:0;background:none;width:100%;text-align:left;font-family:var(--font-body);margin-bottom:2px;position:relative;
   transition:background .2s ease,color .2s ease;}
-.nav-item .ico{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
-.nav-item .ico svg{width:16px;height:16px;}
-.nav-item:hover{background:rgba(24,24,27,0.05);color:var(--ink);}
-/* Az aktív menüpont szürke kitöltést kap; a kiemelő színű jelölő az oldalsáv bal szélén ül. */
-.nav-item.active{background:var(--surface-sunken);color:var(--ink);font-weight:600;}
-.nav-item.active .ico{color:var(--ink);}
-.nav-item.active::before{content:"";position:absolute;left:-13px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);}
+.nav-item .ico{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:color .2s ease;}
+.nav-item .ico svg{width:17px;height:17px;}
+.nav-item:hover,.nav-item:hover .ico{color:var(--accent);}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);}
+.nav-item.active .ico{color:var(--accent);}
 .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 
-.sidebar-footer{flex-shrink:0;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);}
-.avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;
-  justify-content:center;font-weight:600;font-size:12px;flex-shrink:0;}
-.sidebar-footer .who{font-size:13px;line-height:1.25;font-weight:600;color:var(--ink);min-width:0;}
+/* Felső sáv a tartalom fölött: jobbra a bejelentkezett felhasználó és a kilépés. */
+.topbar{grid-row:1;grid-column:2;height:70px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px;
+  background:var(--surface);box-shadow:0 2px 4px rgba(15,34,58,0.08);z-index:1;}
+.sidebar-footer{display:flex;align-items:center;gap:10px;min-width:0;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;
+  justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;}
+.sidebar-footer .who{font-size:14px;line-height:1.25;font-weight:500;color:var(--ink);min-width:0;max-width:260px;}
 .sidebar-footer .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sidebar-footer .who small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.logout-btn{flex-shrink:0;width:100%;justify-content:center;margin-top:8px;}
-.logout-btn + .logout-btn{margin-top:6px;}
+.sidebar-footer .who small{display:block;font-size:12px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.logout-btn{flex-shrink:0;}
 /* A Platform admin felület oldalsávja grafit márkajellel — hogy ránézésre is elkülönüljön az alkalmazástól. */
-.platform-sidebar .brand-mark{background:var(--accent);}
+.platform-sidebar .brand-mark{background:var(--ink);}
+.platform-sidebar .nav-scroll::before{display:none;}
 /* A hidden attribútum mindig rejtsen (a .btn, .nav-item stb. saját display-e ne írja felül). */
 [hidden]{display:none !important;}
-.sidebar-version{display:block;flex-shrink:0;text-align:center;font-size:11px;color:var(--muted);padding-top:8px;}
+.sidebar-version{display:block;flex-shrink:0;text-align:center;font-size:11px;color:var(--muted);padding:10px 12px 14px;}
 .sidebar-version a{color:var(--muted);}
 .sidebar-version a:hover{color:var(--ink);text-decoration:underline;}
 
 /* A tartalom szürke háttéren ül; a kártyák és a táblák fehérek. */
 /* position:relative: a panelen belüli abszolút pozicionált elemek a panelhez tartoznak (vele görögnek, és nem
    nyújtják meg a teljes oldalt). */
-.main{position:relative;flex:1;min-width:0;height:100vh;overflow-y:auto;padding:24px 28px 40px;background:var(--bg);}
+.main{position:relative;grid-row:2;grid-column:2;min-width:0;min-height:0;overflow-y:auto;padding:24px 24px 40px;background:var(--bg);}
+/* Ahol nincs felső sáv, a tartalom a teljes magasságot kapja. */
+.app:not(:has(.topbar)) .main{grid-row:1 / -1;}
 
 /* ============================================================
    Oldalfejléc — tájékoztat (melyik rész vagyok, mi a lista állapota), nem magyaráz.
    ============================================================ */
 .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px;}
-.page-header h1{font-family:var(--font-display);font-weight:600;font-size:20px;letter-spacing:-0.02em;color:var(--ink);}
-.page-header p{color:var(--muted);font-size:13px;margin-top:4px;font-weight:500;max-width:70ch;}
+.page-header h1{font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:0;color:#2B2E3B;}
+.page-header p{color:var(--muted);font-size:13.5px;margin-top:4px;font-weight:400;max-width:70ch;}
 .page-header > .btn,.page-header > div:last-child > .btn{flex-shrink:0;}
 /* Élő számlálók, amint megjön az adat, egy mondatként: "8 aktív, 2 hiányzó rezsi". Üresen nem foglal helyet. */
 .page-state{margin-top:6px;font-size:13px;font-weight:500;color:var(--muted);}
@@ -361,16 +357,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .env-ribbon{position:fixed;top:0;left:0;right:0;z-index:400;height:26px;display:flex;align-items:center;justify-content:center;
   background:var(--amber-solid);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.04em;}
 .has-env-ribbon body{padding-top:26px;}
-.has-env-ribbon .app,.has-env-ribbon .sidebar{height:calc(100vh - 26px);}
-.has-env-ribbon .main{height:calc(100vh - 26px);}
+.has-env-ribbon .app{height:calc(100vh - 26px);}
 @media (max-width:768px){
-  .has-env-ribbon .app,.has-env-ribbon .main{height:auto;}
+  .has-env-ribbon .app{height:auto;}
   .has-env-ribbon .sidebar{top:26px;height:calc(100dvh - 26px);}
-  .has-env-ribbon .mobile-nav-toggle{top:40px;}
+  .has-env-ribbon .topbar{top:26px;}
+  .has-env-ribbon .mobile-nav-toggle{top:41px;}
 }
 
 /* Mobil menügomb és háttér a kinyitott oldalsáv mögött. */
-.mobile-nav-toggle{display:none;position:fixed;top:14px;left:14px;z-index:210;width:40px;height:40px;
+.mobile-nav-toggle{display:none;position:fixed;top:15px;left:14px;z-index:210;width:40px;height:40px;
   border-radius:var(--radius-sm);border:1px solid var(--line);background:#fff;color:var(--ink);
   align-items:center;justify-content:center;box-shadow:var(--shadow-sm);cursor:pointer;}
 .mobile-nav-toggle svg{width:18px;height:18px;}
@@ -389,9 +385,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
   .sidebar-backdrop{display:block;}
   .app{display:block;height:auto;min-height:100vh;overflow:visible;}
   .sidebar{position:fixed;top:0;left:0;height:100dvh;width:82vw;max-width:300px;z-index:200;
-    transform:translateX(-100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg);padding-top:64px;}
+    transform:translateX(-100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-lg);}
+  .sidebar .brand{padding-left:68px;}
+  .topbar{position:fixed;top:0;left:0;right:0;height:64px;padding:0 14px 0 66px;z-index:150;}
+  .sidebar-footer .who{display:none;}
   .app.sidebar-open .sidebar{transform:translateX(0);}
-  .main{height:auto;min-height:100vh;overflow-y:visible;padding:64px 16px 40px;margin:0;border:0;border-radius:0;}
+  .main{height:auto;min-height:100vh;overflow-y:visible;padding:80px 16px 40px;margin:0;border:0;border-radius:0;}
   .btn{height:40px;}
   .btn-sm{height:36px;}
   .page-header{flex-direction:column;align-items:stretch;gap:12px;}
@@ -412,8 +411,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .auth-alt a:hover{text-decoration:underline;}
 
 /* ---------- Előfizetés figyelmeztető sáv ---------- */
-.sub-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-md, 10px);border:1px solid var(--line);
-  background:var(--surface);font-size:13px;font-weight:500;color:var(--ink);margin-bottom:20px;box-shadow:var(--shadow-xs);}
+/* Figyelmeztető sávok: a tartalom teljes szélességében (a .main oldalsó belső margóján is átér). */
+.sub-banner{display:flex;align-items:center;gap:10px;padding:11px 24px;margin:-24px -24px 20px;border:0;border-bottom:1px solid var(--line);
+  background:var(--surface);font-size:14px;font-weight:500;color:var(--ink);}
+@media (max-width:768px){ .sub-banner{margin:-16px -16px 16px;padding:11px 16px;} }
 .sub-banner svg{width:18px;height:18px;flex-shrink:0;}
 .sub-banner span{flex:1;}
 .sub-banner a{color:var(--accent-deep);white-space:nowrap;}
@@ -465,7 +466,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .ledger-totals span{font-size:12px;color:var(--muted);}
 .ledger-totals b{font-size:15px;font-weight:600;}
 .ledger-totals b b{font-size:inherit;}
-.status-tag.paid{background:#E6F6EC;color:#15803D;}
+.status-tag.paid{background:var(--green-bg);color:var(--green);}
 .ip-sum{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;background:var(--surface-sunken);border-radius:var(--radius-md);}
 .ip-sum dt{font-size:12px;color:var(--muted);}
 .ip-sum dd{margin:2px 0 0;font-size:14.5px;}
@@ -507,8 +508,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 td.chev-col,th.chev-col{width:36px;text-align:right;}
 td.chev-col svg{width:14px;height:14px;color:var(--muted);transform:scaleX(-1);vertical-align:middle;}
 td.bal-due{color:var(--coral);font-weight:600;}
-td.bal-ok{color:#15803D;}
-td.bal-over{color:#15803D;}
+td.bal-ok{color:var(--green);}
+td.bal-over{color:var(--green);}
 tr.is-inactive td{color:var(--muted);}
 
 .page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
@@ -517,8 +518,8 @@ tr.is-inactive td{color:var(--muted);}
 
 /* Bizonylattáblák: a fizetés rögzítése zöld pipa; a megtekintés (szem) link is gombként néz ki */
 a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft);text-decoration:none;}
-.icon-btn.pay{color:#15803D;border-color:#BBE5C8;background:#F0FAF3;}
-.icon-btn.pay:not(:disabled):hover{color:#fff;background:#16A34A;border-color:#16A34A;}
+.icon-btn.pay{color:var(--green);border-color:var(--green-border);background:var(--green-bg);}
+.icon-btn.pay:not(:disabled):hover{color:#fff;background:var(--green-solid);border-color:var(--green-solid);}
 
 /* Beállítások fülsáv (settings.html, exchange-rates.html — az Árfolyamok a Beállítások alá tartozik) */
 .settings-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 22px;}

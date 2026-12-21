@@ -4,6 +4,11 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.2 (design ág, :8444)** — Új arculat (csak a design-környezetben).
+  - Betű: IBM Plex Sans (a Geist helyett). Halványszürke háttér, fehér oldalsáv (benne a márkajel), fehér felső sáv
+    a felhasználóval és a kilépéssel; fehér kártyák keret nélkül, puha árnyékkal; indigókék fő szín; halvány,
+    színezett állapotcímkék; nagyobb, jobban olvasható táblák.
+  - A figyelmeztető sávok (ingatlan: Hátralék / Rezsi; előfizetés) a tartalom teljes szélességében.
 - **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett; új design-környezet a `design` ágnak
   (https://lakaskezelo.alts.hu:8444), a deploy-fájlokban és a VPS-szkriptekben is. Felhasználói változás nincs.
 - **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).

@@ -14,13 +14,17 @@
 .pd-menu button.danger{color:var(--coral);}
 
 /* Figyelmeztetés: semleges sáv, soronként egy teendő; a súlyt csak a pont színe jelzi */
-.pd-alert{margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);}
-.pd-alert-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 16px;font-size:13px;}
+/* Teljes szélességű sáv (a .main oldalsó belső margóján is átér); a sor háttere a súlyt jelzi. */
+.pd-alert{margin:0 -24px 18px;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.pd-alert-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 24px;font-size:14px;}
 .pd-alert-row + .pd-alert-row{border-top:1px solid var(--line);}
+.pd-alert-row:has(.pd-dot.bad){background:var(--coral-bg);}
+.pd-alert-row:has(.pd-dot.warn){background:var(--amber-bg);}
+@media (max-width:768px){ .pd-alert{margin:0 -16px 16px;} .pd-alert-row{padding:10px 16px;} }
 .pd-alert-label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);}
 .pd-alert-label .pd-dot{margin-top:0;}
 .pd-alert-text{color:var(--ink);font-weight:500;line-height:1.45;}
-.pd-dot.warn{background:#D97706;}
+.pd-dot.warn{background:var(--amber-solid);}
 @media (max-width:640px){ .pd-alert-row{grid-template-columns:1fr;gap:6px;} }
 
 /* Fülek a lap tetején */
@@ -55,7 +59,7 @@
 
 /* Áttekintés */
 .pd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px;}
-.pd-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0;}
+.pd-kpi{background:var(--surface);border:0;box-shadow:var(--shadow-sm);border-radius:var(--radius-lg);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0;}
 .pd-kpi span{font-size:12.5px;font-weight:500;color:var(--ink-soft);}
 .pd-kpi b{font-family:var(--font-display);font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;}
 .pd-kpi small{font-size:12px;color:var(--muted);font-weight:500;}
@@ -67,8 +71,8 @@
 .pd-event small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px;}
 .pd-event .num{font-weight:600;color:var(--ink);white-space:nowrap;}
 .pd-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--line-strong);}
-.pd-dot.bad{background:var(--coral);}
-.pd-dot.good{background:#16A34A;}
+.pd-dot.bad{background:var(--coral-solid);}
+.pd-dot.good{background:var(--green-solid);}
 
 /* Rezsi fül */
 .pd-total-row td{background:var(--surface-2);}
@@ -78,7 +82,7 @@
 .pd-tenant-head > div{flex:1;min-width:0;}
 .pd-tenant-head b{display:block;font-size:15px;font-weight:600;color:var(--ink);}
 .pd-tenant-head small{display:block;font-size:12px;color:var(--muted);font-weight:500;}
-.pd-avatar{width:38px;height:38px;border-radius:50%;background:#EEF2FF;color:#3730A3;display:flex;align-items:center;justify-content:center;
+.pd-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-bg);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:700;flex-shrink:0;}
 .pd-prev{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
 .pd-prev h3{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px;}

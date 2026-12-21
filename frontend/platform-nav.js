@@ -25,13 +25,15 @@
       ${item('platform-legal.html', 'scroll-text', 'Szolgáltató és jogi adatok')}
     </nav>
 
+    <span class="sidebar-version" id="version-tag"></span>
+  </aside>
+  <header class="topbar">
     <div class="sidebar-footer">
       <div class="avatar" id="avatar"></div>
       <div class="who"><span id="who-name">–</span><small>Platform üzemeltető</small></div>
     </div>
     <button class="btn btn-secondary btn-sm logout-btn" type="button" id="logout-link">${icon('log-out')}Kilépés</button>
-    <span class="sidebar-version" id="version-tag"></span>
-  </aside>`);
+  </header>`);
 
   const page = location.pathname.split('/').pop() || 'platform.html';
   document.querySelectorAll('.sidebar .nav-item[href]').forEach((a) => {
