@@ -15,8 +15,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
     kilépéssel. Kártyák halvány kerettel és lágy árnyékkal; nagybetűs oldal- és kártyacímek, előttük türkiz csík;
     halványan színezett állapotcímkék.
   - A figyelmeztető sávok (ingatlan: Hátralék / Rezsi; előfizetés) a tartalom teljes szélességében.
-- **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett; új design-környezet a `design` ágnak
-  (https://lakaskezelo.alts.hu:8444), a deploy-fájlokban és a VPS-szkriptekben is. Felhasználói változás nincs.
+- **Üzemeltetés (2026.12.21)** — A szerver t3.small (2 GB) lett. A rövid ideig futó design-környezet (8444-es port,
+  `design` ág) megszűnt, az új arculat a tesztre került. Felhasználói változás nincs.
 - **2026.12.21** — Megbeszélés pontjai: visszamenőleges rezsitétel, leolvasási emlékeztető, új fülek (F-61–F-70).
   - Fix rezsitétel szerkesztésekor „Hatály” választható (az elmúlt 12 hónap): a már kiszámlázott hónapok
     különbözete bérlőnként egy „Egyenleg-korrekció” sorként kerül az egyenlegbe; új bizonylat nem készül (F-61).

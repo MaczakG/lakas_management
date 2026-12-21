@@ -1,18 +1,18 @@
 # Költözés AWS EC2-ről saját sybell VPS-re — futtatható menet
 
 A terv: `LAKASKEZELO-KOLTOZES-VPS.md` (a tulajdonos leírása). Ez a mappa a hozzá tartozó, kipróbált szkripteket
-adja; a cím nem változik (**https://lakaskezelo.alts.hu**, teszt: **:8443**, design: **:8444**). A teljes menetet (export → titkosított
+adja; a cím nem változik (**https://lakaskezelo.alts.hu**, teszt: **:8443**). A teljes menetet (export → titkosított
 átvitel a 80-as porton → visszatöltés → sorszám-összevetés → mentés → mentés-visszaállítási próba → kitétel
 `--no-start`-tal) Dockerrel, a valódi compose-zal és postgres:18-cal végigpróbáltuk.
 
 | Fájl | Hol fut | Mit csinál |
 |---|---|---|
-| `setup-vps.sh` | VPS, root | swap 2 GB, Docker + Compose, certbot, ufw (80/443/8443/8444, SSH korlátozva), fail2ban, automatikus frissítés (03:30), mappák |
+| `setup-vps.sh` | VPS, root | swap 2 GB, Docker + Compose, certbot, ufw (80/443/8443, SSH korlátozva), fail2ban, automatikus frissítés (03:30), mappák |
 | `harden-ssh.sh` | VPS, root | jelszavas SSH tiltása — csak ha a kulcsos belépés már működik |
 | `export-old.sh` | **régi gép**, SSM | `probe`: sorszámok (csak olvas) · `final <kulcs>`: leállítás, mentés, titkosítás, kiszolgálás a 80-as porton · `cleanup` |
 | `import-vps.sh` | VPS, root | `key` · `fetch <név> <sha256>` · `restore` (csak üres adatbázisba, sorszám-összevetéssel) · `wipe` |
 | `cert.sh` | VPS, root | Let's Encrypt (standalone), utána megújítás webrooton + nginx-újraindítás |
-| `deploy.sh` | VPS, ubuntu | kitétel: `prod <commit>` (mentéssel) / `staging <commit>` / `design <commit>`; `--no-start` csak a fájlokat teszi a helyére |
+| `deploy.sh` | VPS, ubuntu | kitétel: `prod <commit>` (mentéssel) / `staging <commit>`; `--no-start` csak a fájlokat teszi a helyére |
 | `backup.sh` + `systemd/` | VPS, root, időzítő | éjszakai mentés 14 napig; titkosított gépen kívüli példány, ha van címzett-kulcs |
 | `restore-test.sh` | VPS, root | a legutóbbi mentés betöltése ideiglenes adatbázisba, majd törlése |
 | `verify.sh` | VPS, root | a 4.8 ellenőrzései (HTTPS, verzió, tanúsítvány, napló, mentés) |
@@ -64,12 +64,7 @@ E
 cd /home/ubuntu/lakaskezelo
 bash deploy.sh prod <main-commit> --no-start
 bash deploy.sh staging <staging-commit> --no-start
-bash deploy.sh design <design-commit> --no-start
 ```
-
-A design-környezet adatbázisa nem költözik: az első `bash deploy.sh design <commit>` (indítással, a 6. lépés után)
-a teszt adatbázisának másolatával tölti fel. A `.env`-ben legyen `DESIGN_DB_PASSWORD` és `DESIGN_JWT_SIGNING_KEY`
-(a régi gépről jön; ha hiányzik: `openssl rand -hex 24` / `openssl rand -hex 48`).
 
 ## 5. Adatköltözés, DNS, indítás (4.5) — jóváhagyás után
 
@@ -111,8 +106,7 @@ Visszafejtés: `tar xf …enc.tar` → `openssl pkeyutl -decrypt -inkey lakaskez
 
 ## 7. Kitétel ezután (4.7)
 
-SSH-val, a VPS-en: `bash deploy.sh staging <commit>` (teszt), `bash deploy.sh design <commit>` (design),
-`bash deploy.sh prod <commit>` (éles, mentéssel).
+SSH-val, a VPS-en: `bash deploy.sh staging <commit>` (teszt), `bash deploy.sh prod <commit>` (éles, mentéssel).
 A felhős Claude-munkamenetből SSH nem megy ki: a parancsot a tulajdonos futtatja, vagy a laptopon futó Claude
 (Remote Control). A `deploy/README.md` „Éles környezet” részét a költözés után az új gépre kell átírni.
 
