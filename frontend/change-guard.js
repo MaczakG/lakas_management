@@ -188,7 +188,9 @@ window.ChangeGuard = (function () {
       panels.forEach(refresh);
     }
 
-    return { bind };
+    // savePanel(panel): a panel módosított mezőinek mentése (a kártyák szerkesztő popupja hívja, ld. card-editor.js);
+    // true, ha sikerült vagy nem volt mit menteni.
+    return { bind, savePanel };
   }
 
   return { sheet, watch, leave, go, allowLeave, isDirty };

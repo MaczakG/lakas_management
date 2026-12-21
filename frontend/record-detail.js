@@ -1,5 +1,5 @@
 // Közös építőkövek az adatlapokhoz (bérlő, tulajdonos) — az ingatlan-adatlap (property-detail.js) mintájára:
-// helyben szerkeszthető mezők (a tábla Mentés gombjával mentenek), panelek „masonry” elrendezése, fülek és a
+// popupban szerkeszthető kártyák (card-editor.js), panelek rácsa, fülek és a
 // bizonylatok táblája.
 const DETAIL_ICON = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${id}"/></svg>`;
 const DETAIL_INVOICE_STATUS = { Sent: 'Kiküldve', Generated: 'Nem küldött', Failed: 'Sikertelen' };
@@ -97,7 +97,21 @@ function createInlineEditor({ getRecord, save }) {
     });
   }
 
-  return { renderField, bind };
+  // Kártyák: csak olvasható értékek, a fejlécben „Szerkesztés” gomb, a szerkesztés popupban (card-editor.js).
+  // groups: [[dl-azonosító, mezők]]; rerender(): mentés után a kártyák újrarajzolása.
+  function cards(groups, rerender) {
+    groups.forEach(([id, fields]) => {
+      const dl = document.getElementById(id);
+      dl.innerHTML = CardEditor.view(fields, (f) => get(f.path));
+      const panel = dl.closest('.panel');
+      CardEditor.button(panel, () => CardEditor.open({
+        title: panel.querySelector('.panel-title')?.textContent.trim() || 'Szerkesztés',
+        fields, renderField, bind, savePanel: sheet.savePanel, onSaved: rerender,
+      }));
+    });
+  }
+
+  return { renderField, bind, cards };
 }
 
 // Panelrács: soronként egyforma magas kártyák (mint az ingatlan-adatlapon).

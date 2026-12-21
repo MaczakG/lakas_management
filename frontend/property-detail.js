@@ -17,7 +17,7 @@ let utilityEntries = [];
 let allOwners = [];
 let paymentsData = null; // GET /api/payments-overview?propertyId=… (lejárt bizonylatok, befizetések)
 
-// ---------- helyben szerkeszthető mezők ----------
+// ---------- mezők (a kártyák szerkesztő popupjában, ld. card-editor.js) ----------
 
 // Egy mező leírása: hol van az értéke (path), milyen vezérlő, és hogyan alakul át mentéshez.
 // path: 'name' | 'sheet.city' | 'billingTime' (különleges: óra+perc egy mezőben)
@@ -255,14 +255,25 @@ const VAT_FIELDS = [
 function renderPanels() {
   FIELDS.billing = FIELDS.billing.filter((f) => !VAT_FIELDS.includes(f));
   if (company?.invoiceProvider) FIELDS.billing.push(...VAT_FIELDS);
-  document.getElementById('props-basic').innerHTML = '<div class="prop"><dt>Teljes cím</dt><dd id="full-address" class="full-address"></dd></div>'
-    + FIELDS.basic.map(renderField).join('');
-  document.getElementById('props-billing').innerHTML = FIELDS.billing.map(renderField).join('')
-    + '<div class="prop"><dt>Következő kiállítás</dt><dd id="next-billing"></dd></div>';
-  document.getElementById('props-tech').innerHTML = FIELDS.tech.map(renderField).join('');
-  document.getElementById('props-notes').innerHTML = FIELDS.notes.map(renderField).join('');
-  sheet.bind(Object.values(FIELDS).flat());
-  bindAutosize();
+  // Kártyák: csak olvasható értékek, a fejlécben „Szerkesztés” gomb, a szerkesztés popupban (card-editor.js).
+  const groups = [
+    ['props-basic', FIELDS.basic, '<div class="prop"><dt>Teljes cím</dt><dd id="full-address" class="full-address"></dd></div>'],
+    ['props-billing', FIELDS.billing, '', '<div class="prop"><dt>Következő kiállítás</dt><dd id="next-billing"></dd></div>'],
+    ['props-tech', FIELDS.tech],
+    ['props-notes', FIELDS.notes],
+  ];
+  groups.forEach(([id, fields, before = '', after = '']) => {
+    const dl = document.getElementById(id);
+    dl.innerHTML = before + CardEditor.view(fields, (f) => getValue(f.path)) + after;
+    const panel = dl.closest('.panel');
+    CardEditor.button(panel, () => CardEditor.open({
+      title: panel.querySelector('.panel-title')?.textContent.trim() || 'Szerkesztés',
+      fields, renderField,
+      bind: (fs) => { sheet.bind(fs); bindAutosize(); },
+      savePanel: sheet.savePanel,
+      onSaved: () => { renderPanels(); renderComputed(); },
+    }));
+  });
   renderOwners();
   renderTenant();
 }
@@ -547,7 +558,7 @@ function renderUtilityItems() {
         <td class="num">${i.isFixed ? formatCurrency(i.amount) : '<span class="dim">havonta kitöltendő</span>'}</td>
         <td>${i.isFixed ? '<span class="status-tag ok">Fix</span>' : '<span class="status-tag warn">Nem fix</span>'}</td>
         <td title="${escapeHtml(FORWARD_HINT[i.forwardBilled])}">${i.forwardBilled ? '<span class="status-tag inactive">Igen</span>' : 'Nem'}</td>
-        <td class="num row-actions"><button class="btn btn-ghost btn-sm" type="button" onclick="editUtilityItem('${i.id}')">Szerkesztés</button>
+        <td class="num row-actions"><button class="btn btn-primary btn-sm" type="button" onclick="editUtilityItem('${i.id}')">Szerkesztés</button>
           <button class="btn btn-danger btn-sm" type="button" onclick="deleteUtilityItem('${i.id}')">Törlés</button></td>
       </tr>`).join('')}</tbody></table>`;
 }

@@ -17,10 +17,10 @@ requireAuth();
     return p.toString();
   };
 
-  function tile(el, title, tax, better, diff, rows) {
+  function tile(el, title, tax, better, rows) {
     el.className = `tax-tile${better ? ' is-better' : ''}`;
     el.innerHTML = `
-      <div class="tax-tile-head"><span class="kpi-label">${title}</span>${better ? `<span class="tax-better">Kedvezőbb: ${huf(diff)}-tal kevesebb</span>` : ''}</div>
+      <div class="tax-tile-head"><span class="kpi-label">${title}</span></div>
       <div class="kpi-value">${huf(tax)}</div>
       <dl class="tax-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
@@ -37,19 +37,17 @@ requireAuth();
     const income = t.withheld > 0
       ? [['Bevétel', huf(t.income)], ['<span class="tax-sub">ebből a bérlő által levont SZJA</span>', `<span class="tax-sub">${huf(t.withheld)}</span>`]]
       : [['Bevétel', huf(t.income)]];
-    tile($('tax-flat'), '10% költséghányaddal', t.flatTax, diff > 0 && t.flatTax < t.itemizedTax, diff, [
+    tile($('tax-flat'), '10% költséghányaddal', t.flatTax, diff > 0 && t.flatTax < t.itemizedTax, [
       ...income,
       ['Költséghányad (10%)', signed(-(t.income - t.flatProfit))],
       ['Jövedelem', huf(t.flatProfit)],
     ]);
-    tile($('tax-itemized'), 'Tételes költségelszámolással', t.itemizedTax, diff > 0 && t.itemizedTax < t.flatTax, diff, [
+    tile($('tax-itemized'), 'Tételes költségelszámolással', t.itemizedTax, diff > 0 && t.itemizedTax < t.flatTax, [
       ...income,
       ['Rezsi költségek', signed(-d.utilityCosts)],
       ['Egyéb költségek', signed(-d.otherCosts)],
       ['Jövedelem', t.itemizedProfit < 0 ? `${signed(t.itemizedProfit)} (veszteség)` : huf(t.itemizedProfit)],
     ]);
-    $('tax-withheld').hidden = !(t.withheld > 0);
-    $('tax-withheld').textContent = t.withheld > 0 ? `Ebből ${huf(t.withheld)} SZJA-t a bérlő von le a bérleti díjból, és ő fizet be.` : '';
 
     $('table-sub').textContent = d.ownerId ? 'A tulajdoni hányaddal arányosan' : 'Teljes összeggel';
     const rows = d.properties;

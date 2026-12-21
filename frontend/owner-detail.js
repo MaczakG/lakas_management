@@ -1,4 +1,4 @@
-// Tulajdonos adatlap (owner-detail.html?id=...) — az ingatlan-adatlap mintájára: helyben szerkeszthető adatok
+// Tulajdonos adatlap (owner-detail.html?id=...) — az ingatlan-adatlap mintájára: popupban szerkeszthető adatkártyák
 // panelekben, alatta a tulajdonos ingatlanai (hányaddal) és az ingatlanok bizonylatai.
 requireAuth();
 
@@ -75,10 +75,7 @@ function renderSummary() {
 }
 
 function renderPanels() {
-  document.getElementById('props-basic').innerHTML = FIELDS.basic.map(editor.renderField).join('');
-  document.getElementById('props-finance').innerHTML = FIELDS.finance.map(editor.renderField).join('');
-  document.getElementById('props-notes').innerHTML = FIELDS.notes.map(editor.renderField).join('');
-  editor.bind([...FIELDS.basic, ...FIELDS.finance, ...FIELDS.notes]);
+  editor.cards([['props-basic', FIELDS.basic], ['props-finance', FIELDS.finance], ['props-notes', FIELDS.notes]], renderPanels);
 }
 
 function renderProperties() {
