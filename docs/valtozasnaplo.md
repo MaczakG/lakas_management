@@ -4,12 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
-- **2026.12.21.3 (design ág, :8444)** — Saját fő szín és illusztrációk (csak a design-környezetben).
+- **2026.12.21.3** — Saját fő szín és illusztrációk.
   - Fő szín: kobalt éjkék (#1D3FA6) a türkiz helyett.
   - Rajzolt illusztrációk (unDraw, a fő színre festve): üdvözlő kártya a Vezérlőpulton; kéthasábos belépés és
     regisztráció (tétlenség miatti kiléptetés után „viszlát” rajz); üres listák (ingatlan, bérlő, bizonylat,
     dokumentum, befizetés, nincs találat); „nem található” adatlapok rajzzal és vissza-gombbal.
-- **2026.12.21.2 (design ág, :8444)** — Új arculat a „Nowa” admin-sablon kinézete alapján, saját kóddal (csak a design-környezetben).
+- **2026.12.21.2** — Új arculat a „Nowa” admin-sablon kinézete alapján, saját kóddal.
   - Betű: Poppins (a Geist helyett). Türkiz fő szín, nagyon halvány háttér; fehér oldalsáv nagybetűs „Menü” felirattal,
     az aktív menüpontot türkiz szín és az oldalsáv szélén függőleges csík jelzi; fehér felső sáv a felhasználóval és a
     kilépéssel. Kártyák halvány kerettel és lágy árnyékkal; nagybetűs oldal- és kártyacímek, előttük türkiz csík;
