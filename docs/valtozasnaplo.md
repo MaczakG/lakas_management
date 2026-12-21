@@ -4,6 +4,9 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.9** — Javítások.
+  - Ingatlan adatlap, Adatok fül: a Tulajdonosok kártya és az alatta lévő kártyák között újra van hézag.
+  - Vezérlőpult, üdvözlő sáv: a gombok újra jobbra, az illusztráció előtt; az illusztráció nem lóg ki a sávból.
 - **2026.12.21.8** — Új üdvözlő sáv, kevesebb magyarázó szöveg.
   - Vezérlőpult: az üdvözlő kártya halvány kék sáv lett; balra a köszönés és alatta a gombok, jobbra nagyobb
     illusztráció, amely a sáv aljára ül és felül kilóg.
