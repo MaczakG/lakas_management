@@ -164,8 +164,8 @@ function errorMessage(res, data, fallback) {
   return fallback;
 }
 
-// Teszt-környezetben (a szerver /api/version-je "staging"-et mond) minden oldal tetején egy jól látható
-// sáv jelzi, hogy ez nem az éles rendszer — a böngészőfül címe is "[TESZT]"-tel kezdődik.
+// Teszt-környezetben (a szerver /api/version-je "staging"-et mond) a böngészőfül címe "[TESZT]"-tel kezdődik
+// (a korábbi sáv az oldal tetején megszűnt).
 // A nyilvános /api/version (verzió, környezet, termék neve, nyitva van-e a regisztráció) — egyszer
 // kérjük le, minden oldal ezt a promise-t használja.
 // A menü alján a kiadás neve látszik (pl. „V1.1”); a pontos, dátum-alapú változat fölé állva olvasható.
@@ -181,13 +181,6 @@ const APP_INFO = fetch(`${API_BASE}/api/version`).then((r) => r.json()).catch(()
 APP_INFO.then((v) => {
   if (!v.environment || v.environment === 'production') return;
   const show = () => {
-    if (document.getElementById('env-ribbon')) return;
-    const ribbon = document.createElement('div');
-    ribbon.id = 'env-ribbon';
-    ribbon.className = 'env-ribbon';
-    ribbon.textContent = `Tesztkörnyezet (v${v.version}): kitalált adatok, e-mail csak a felhasználóknak megy`;
-    document.body.prepend(ribbon);
-    document.documentElement.classList.add('has-env-ribbon');
     if (!document.title.startsWith('[TESZT]')) document.title = `[TESZT] ${document.title}`;
   };
   if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
@@ -605,6 +598,6 @@ function showProblemState({ kind = 'not-found', title, text, backHref, backLabel
   box.querySelector('h2').textContent = title;
   box.querySelector('p').textContent = text || '';
   if (backHref) { const a = box.querySelector('a'); a.href = backHref; a.textContent = backLabel || 'Vissza'; }
-  [...main.children].forEach((c) => { if (!c.classList.contains('sub-banner')) c.hidden = true; });
+  [...main.children].forEach((c) => { c.hidden = true; });
   main.appendChild(box);
 }

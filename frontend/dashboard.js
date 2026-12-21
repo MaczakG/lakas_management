@@ -72,7 +72,7 @@ requireAuth();
           ? `${t.tenantName} · ${t.count} bizonylat, a legrégebbi (${t.reference}) ${days} napja lejárt`
           : `${t.tenantName} · ${t.reference}, ${days} napja lejárt`;
         // F-44: felszólítás kiküldése (e-mail a lejárt bizonylatokról) és az egyenleg.
-        action = `<button type="button" class="dash-link" data-remind="${escapeHtml(t.tenantId)}" data-name="${escapeHtml(t.tenantName)}">Felszólítás</button> · ${link(`${tenantLink}#balance`, 'Egyenleg')}`;
+        action = `<button type="button" class="dash-link" data-remind="${escapeHtml(t.tenantId)}" data-name="${escapeHtml(t.tenantName)}">Felszólítás</button> · ${link(`${tenantLink}#balance`, 'Folyószámla')}`;
         break;
       }
       case 'failed':
@@ -106,7 +106,7 @@ requireAuth();
       $('todos').innerHTML = '<div class="panel-empty">Nincs teendő, minden rendben.</div>';
       return;
     }
-    const limit = 6;
+    const limit = 4; // legfeljebb 4 sor; a többi a „+ N további teendő” alatt
     $('todos').innerHTML = `<div class="todo-list">${list.slice(0, limit).map(todoHtml).join('')}</div>
       ${list.length > limit ? `<details class="more-details"><summary>+ ${list.length - limit} további teendő</summary><div class="todo-list">${list.slice(limit).map(todoHtml).join('')}</div></details>` : ''}`;
   }

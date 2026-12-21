@@ -163,7 +163,6 @@
 .record-tabbar:has(#mi-save:not([hidden])){position:sticky;top:-24px;z-index:20;background:var(--surface-head);border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
 @media (max-width:768px){
   .panel.is-dirty > .panel-head,.record-tabbar:has(#mi-save:not([hidden])){top:62px;}
-  .has-env-ribbon .panel.is-dirty > .panel-head,.has-env-ribbon .record-tabbar:has(#mi-save:not([hidden])){top:88px;}
 }
 
 .owner-list{display:grid;}

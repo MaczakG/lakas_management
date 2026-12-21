@@ -4,6 +4,14 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.21.4** — Értesítések a csengőben; teli címkék; egyszerűbb oldalak.
+  - A fejlécben csengő: minden teendő egy helyen, az összes ingatlanra (lejárt fizetés, hiányzó vagy kitöltendő rezsi,
+    sikertelen vagy várakozó kiküldés, lejáró szerződés, előfizetés). A számláló a nyitott teendők száma, piros, ha
+    van sürgős. A figyelmeztető sávok (ingatlan: Rezsi / Hátralék; előfizetés) és a „Tesztkörnyezet” sáv megszűntek.
+  - A címkék (pl. Kiadva, Hiányzik, Rögzítve, „5 sürgős”) teli, erős színűek, fehér betűvel.
+  - Vezérlőpult: a Teendők listában legfeljebb 4 sor, a többi a „+ N további teendő” alatt.
+  - Bérlő adatlap: az „Egyenleg” fül neve „Folyószámla”, rajta csak a tranzakciók (az összesítők a lap tetején).
+  - Befizetések: a „Csak a hátralékkal rendelkezők” kapcsoló megszűnt.
 - **2026.12.21.3** — Saját fő szín és illusztrációk.
   - Fő szín: kobalt éjkék (#1D3FA6) a türkiz helyett.
   - Rajzolt illusztrációk (unDraw, a fő színre festve): üdvözlő kártya a Vezérlőpulton; kéthasábos belépés és

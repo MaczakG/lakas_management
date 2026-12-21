@@ -239,14 +239,8 @@ function renderLedger() {
     body.innerHTML = '<div class="panel-empty">Még nincs kiállított bizonylat vagy rögzített befizetés.</div>';
     return;
   }
-  body.innerHTML = `<div class="ledger-totals">
-      <div><span>Kiállítva</span><b>${formatCurrency(ledger.chargedTotal)}</b></div>
-      ${Number(ledger.adjustmentTotal) !== 0 ? `<div><span>Egyenleg-korrekció</span><b>${formatCurrency(ledger.adjustmentTotal)}</b></div>` : ''}
-      ${Number(ledger.lateTotal) !== 0 ? `<div><span>Utólagos rezsi</span><b>${formatCurrency(ledger.lateTotal)}</b></div>` : ''}
-      <div><span>Befizetve</span><b>${formatCurrency(ledger.paidTotal)}</b></div>
-      <div><span>Egyenleg</span><b>${balanceHtml(ledger.balance)}</b></div>
-    </div>
-    <table>
+  // A Folyószámla fülön csak a tranzakciók; az összesítők a lap tetején, az egyenlegsávban vannak.
+  body.innerHTML = `<table>
     <thead><tr><th>Dátum</th><th>Tétel</th><th class="num">Terhelés</th><th class="num">Befizetés</th><th class="num">Egyenleg</th><th></th></tr></thead>
     <tbody>${ledger.entries.map((e) => `
       <tr${e.isCancelled ? ' class="is-archived"' : ''}>
@@ -290,7 +284,7 @@ function openPayment() {
   document.getElementById('pay-amount').focus();
 }
 function closePayment() { payModal.classList.remove('open'); }
-document.getElementById('add-payment').addEventListener('click', openPayment);
+document.getElementById('add-payment')?.addEventListener('click', openPayment);
 document.getElementById('pay-close').addEventListener('click', closePayment);
 document.getElementById('pay-cancel').addEventListener('click', closePayment);
 payModal.addEventListener('click', (e) => { if (e.target === payModal) closePayment(); });

@@ -21,7 +21,6 @@
     let data = null;
     let year = null;
     let filterProperty = '';
-    let owingOnly = false;
     let selected = null; // { propertyId, month }
     const q = (sel) => root.querySelector(sel);
 
@@ -30,7 +29,6 @@
       <div class="pv-toolbar">
         ${single ? '' : '<div class="field"><label>Ingatlan</label><select data-pv="property"></select></div>'}
         <div class="field pv-year"><label>Év</label><select data-pv="year"></select></div>
-        ${single ? '' : '<label class="pv-toggle"><input type="checkbox" data-pv="owing">Csak a hátralékkal rendelkezők</label>'}
       </div>
       <div class="form-error" data-pv="error"></div>
       <div class="pv-kpis" data-pv="kpis"></div>
@@ -63,7 +61,7 @@
     const isSel = (pid, m) => selected && selected.propertyId === pid && selected.month === m;
 
     function renderGrid() {
-      const rows = owingOnly ? data.rows.filter((r) => r.arrears > 0) : data.rows;
+      const rows = data.rows;
       q('[data-pv="months"]').innerHTML = `
         <div class="card-table pv-grid-card"><div class="pv-scroll"><table class="pv-table">
           <thead><tr><th class="pv-name-col">Ingatlan</th>${MONTH_SHORT.map((m) => `<th class="pv-m">${m}</th>`).join('')}<th class="num">Hátralék</th></tr></thead>
@@ -72,7 +70,7 @@
             ${r.months.map((c) => `<td class="pv-td"><button type="button" class="pv-cell ${STATUS[c.status].cls}${isSel(r.propertyId, c.month) ? ' selected' : ''}" data-p="${escapeHtml(r.propertyId)}" data-m="${c.month}"
               ${c.invoiceId ? '' : ' disabled'} title="${escapeHtml(c.number ? `${c.number}: ${formatCurrency(c.paid)} / ${formatCurrency(c.total)}` : c.status === 'vacant' ? 'Nem lakott bérlő' : 'Nincs bizonylat')}">${escapeHtml(cellText(c))}</button></td>`).join('')}
             <td class="num pv-arrears${r.arrears > 0 ? ' is-due' : ''}">${r.arrears > 0 ? formatCurrency(r.arrears) : r.expected ? '0 Ft' : '–'}</td>
-          </tr>`).join('') : `<tr class="empty-row"><td colspan="14">${owingOnly ? 'Nincs hátralékkal rendelkező ingatlan.' : 'Nincs aktív ingatlan.'}</td></tr>`}</tbody>
+          </tr>`).join('') : `<tr class="empty-row"><td colspan="14">Nincs aktív ingatlan.</td></tr>`}</tbody>
         </table></div>${legend()}</div>`;
       const now = new Date();
       scrollToMonth(q('.pv-scroll'), q('[data-pv="months"]').querySelectorAll('.pv-m'), data.year === now.getFullYear() ? now.getMonth() + 1 : 12);
@@ -269,7 +267,6 @@
     });
     q('[data-pv="year"]').addEventListener('change', (e) => { year = Number(e.target.value); selected = null; load(); });
     if (!single) {
-      q('[data-pv="owing"]').addEventListener('change', (e) => { owingOnly = e.target.checked; renderGrid(); });
       q('[data-pv="property"]').addEventListener('change', (e) => { filterProperty = e.target.value; selected = null; load(); });
       apiFetch('/api/properties').then((r) => (r.ok ? r.json() : [])).then((props) => {
         q('[data-pv="property"]').innerHTML = '<option value="">Minden ingatlan</option>'
