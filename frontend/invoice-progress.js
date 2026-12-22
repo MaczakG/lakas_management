@@ -508,7 +508,7 @@ window.invoiceActionButtons = function (i) {
     buttons.push(`<button class="icon-btn" type="button" title="Megnyitás nyomtatáshoz" aria-label="${escapeHtml(i.number)} megnyitása nyomtatáshoz" onclick="invoiceOpenPdf(${jsArg(i.id)})">${icon('ph-printer')}</button>`);
   }
   if (invoiceMenuActions(i).length) {
-    buttons.push(`<button class="icon-btn icon-btn-plain" type="button" title="További műveletek" aria-label="${escapeHtml(i.number)}: további műveletek" aria-haspopup="dialog" onclick="invoiceOpenMenu(${jsArg(i.id)})">${icon('ph-dots-three')}</button>`);
+    buttons.push(`<button class="icon-btn" type="button" title="További műveletek" aria-label="${escapeHtml(i.number)}: további műveletek" aria-haspopup="dialog" onclick="invoiceOpenMenu(${jsArg(i.id)})">${icon('ph-dots-three')}</button>`);
   }
   return `<span class="invoice-actions">${buttons.join('')}</span>`;
 };

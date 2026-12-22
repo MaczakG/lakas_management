@@ -583,9 +583,12 @@ a.bell-item:hover{background:var(--surface-2);}
 /* Bizonylattáblák Művelet oszlopa (nyomtatás + „…”) és a „…” felugró ablaka */
 th.act-col,td.act-col{width:1%;white-space:nowrap;}
 td.act-col .invoice-actions{display:flex;justify-content:flex-end;}
-.icon-btn.icon-btn-plain{border-color:transparent;background:transparent;color:var(--ink);}
-.icon-btn.icon-btn-plain svg{width:22px;height:22px;}
-.icon-btn.icon-btn-plain:not(:disabled):hover{background:var(--surface-sunken);border-color:transparent;}
+/* A Művelet oszlop gombjai a Vezérlőpult teendő-csempéinek stílusában: szürke csempe, nagyobb (vastagabbnak ható) ikon. */
+td.act-col .invoice-actions{gap:8px;}
+td.act-col .icon-btn{--tt:var(--tag-gray);width:36px;height:36px;border:0;border-radius:4px;
+  color:color-mix(in srgb, var(--tt) 72%, #000);background:color-mix(in srgb, var(--tt) 20%, #fff);}
+td.act-col .icon-btn svg{width:22px;height:22px;}
+td.act-col .icon-btn:not(:disabled):hover{background:color-mix(in srgb, var(--tt) 32%, #fff);color:color-mix(in srgb, var(--tt) 60%, #000);border:0;}
 .inv-menu{max-width:380px;}
 .inv-menu .modal-head p{margin-top:2px;}
 .inv-menu-actions{display:flex;flex-direction:column;gap:8px;padding:16px 22px 22px;}
