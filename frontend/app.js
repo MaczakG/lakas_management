@@ -453,7 +453,7 @@ const uiPrompt = (message, opts) => uiDialog('prompt', message, opts);
     }
   }
   function onOutside(e) {
-    if (menu && !menu.contains(e.target) && e.target !== current) close(false);
+    if (menu && !menu.contains(e.target) && e.target !== current && e.target.closest?.('label')?.control !== current) close(false);
   }
   function onReflow() { if (menu) position(); }
   function onScroll(e) { if (menu && !menu.contains(e.target)) close(false); }
@@ -466,6 +466,15 @@ const uiPrompt = (message, opts) => uiDialog('prompt', message, opts);
     sel.focus();
     if (menu && current === sel) close(); else open(sel);
   });
+  // A mező feliratára kattintva a böngésző a saját listáját nyitná meg: helyette a saját nyílik.
+  document.addEventListener('click', (e) => {
+    const label = e.target.closest && e.target.closest('label');
+    const sel = label && label.control;
+    if (!usable(sel) || e.target === sel) return;
+    e.preventDefault();
+    sel.focus();
+    if (menu && current === sel) close(); else open(sel);
+  }, true);
   document.addEventListener('touchstart', (e) => {
     const sel = e.target;
     if (!usable(sel)) return;

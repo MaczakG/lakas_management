@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.12** — Javítás: a lenyíló mezők feliratára (pl. Rezsi felvétele, „Tétel”) kattintva a böngésző saját
+  listája nyílt meg; most a feliratra kattintva is az alkalmazás saját listája nyílik (újabb kattintásra bezárul).
 - **2026.12.22.11** — Lenyíló listák: a kinyíló lista és a sorai is 4 px-re lekerekítettek (eddig 10 és 7 px).
 - **2026.12.22.10** — Sarkosabb cellák: a Befizetések rács cellái és jelmagyarázata, az ingatlan Pénzügyek fülén a havi
   rezsi csempék, valamint a Rezsi rács cellái is 4 px-re lekerekítettek, mint a teendő-csempék.
