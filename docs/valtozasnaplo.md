@@ -4,6 +4,13 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.3** — Az ingatlan, bérlő és tulajdonos adatlapja mindig az első (Áttekintés) fülön nyílik; eddig az
+  utoljára nézett fülön nyílt, ami egy másik tételnél véletlenszerűnek tűnt. A célzott hivatkozások (pl. teendőből a
+  Rezsi vagy az Egyenleg, dokumentumról visszalépve a Dokumentumok) továbbra is a megfelelő fülre visznek.
+- **2026.12.22.2** — „Összes teendő” felugró ablakban.
+  - Vezérlőpult, Teendők: a „+ N további teendő” a teljes teendőlistát nyitja felugró ablakban (eddig helyben nyílt le).
+  - Csengő: a panel alján „Összes teendő” (eddig „Összes teendő a Vezérlőpulton”), ugyanezt az ablakot nyitja, bármelyik
+    oldalon. Az ablakban a sorok olyanok, mint a Vezérlőpulton; fejlécben a darabszám és a sürgősek száma.
 - **2026.12.22.1** — Rövidebb fejlécek: a cím alól lekerült a magyarázó második sor az ingatlan adatlap Dokumentumok és
   Ingatlannapló fülén, a Beállítások fül „Havonta ismétlődő rezsitételek” kártyáján, valamint a bérlő és a tulajdonos
   adatlap Dokumentumok fülén.

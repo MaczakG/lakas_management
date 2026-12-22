@@ -995,7 +995,6 @@ function activateTab(name) {
   if (section) name = 'finance';
   document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
-  try { localStorage.setItem('propertyDetailTab', name); } catch { /* privát mód: nem baj */ }
   if (name === 'data') layoutMasonry();
   document.querySelectorAll('textarea.iinput-auto').forEach(autosize); // a rejtett fülön nem mérhető
   if (name === 'log') loadLog();
@@ -1172,11 +1171,10 @@ async function load() {
   renderInvoices();
   renderTenantsTab();
 
-  // Első betöltéskor a megjegyzett (vagy a címben #fülnév alakban megadott) fül nyílik; újratöltéskor a mostani marad.
+  // Első betöltéskor az első fül nyílik (vagy a címben #fülnév alakban megadott); újratöltéskor a mostani marad.
   const current = document.querySelector('.record-tab.active')?.dataset.tab;
   let tab = current || 'overview';
   if (!current) {
-    try { tab = localStorage.getItem('propertyDetailTab') || tab; } catch { /* nem baj */ }
     const tabs = ['overview', 'finance', 'utility', 'invoices', 'payments', 'tenant', 'owners', 'data', 'documents', 'log', 'settings']; // régi nevek → összevont fülek
     if (tabs.includes(location.hash.slice(1))) tab = location.hash.slice(1);
     if (!tabs.includes(tab)) tab = 'overview';

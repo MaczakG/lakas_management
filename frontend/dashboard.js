@@ -10,8 +10,6 @@ requireAuth();
   const { MONTH_SHORT, huf, inYear } = VizCharts;
 
   const MONTH_LOWER = MONTH_NAMES.map((m) => m.toLowerCase());
-  const dayDiff = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
-  const shortDate = (iso) => { const d = new Date(`${iso}T00:00:00`); return `${MONTH_SHORT[d.getMonth()]}. ${d.getDate()}.`; };
   const link = (href, text) => `<a class="dash-link" href="${href}">${escapeHtml(text)}</a>`;
   const names = (list, max = 2) => list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} és még ${list.length - max}`;
 
@@ -44,49 +42,6 @@ requireAuth();
   }
 
   // ---------- teendők ----------
-  function todoHtml(t) {
-    const tenantLink = t.tenantId ? `tenant-detail.html?id=${encodeURIComponent(t.tenantId)}` : null;
-    const monthName = t.month ? MONTH_LOWER[t.month - 1] : '';
-    let title; let sub; let href;
-    switch (t.kind) {
-      case 'utilityMissing':
-      case 'utilityPending':
-        title = t.kind === 'utilityMissing' ? `Hiányzik a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsi` : `Kitöltendő tétel a${/^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : ''} ${monthName}i rezsiben`;
-        sub = `${t.propertyName} · a bizonylat ${shortDate(t.date)} készül`;
-        href = `property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility`;
-        break;
-      case 'overdue': {
-        const days = -dayDiff(t.date);
-        title = `Lejárt fizetés: ${huf(t.amount)}`;
-        sub = t.count > 1
-          ? `${t.tenantName} · ${t.count} bizonylat, a legrégebbi (${t.reference}) ${days} napja lejárt`
-          : `${t.tenantName} · ${t.reference}, ${days} napja lejárt`;
-        href = tenantLink && `${tenantLink}#balance`;
-        break;
-      }
-      case 'failed':
-      case 'unsent':
-        title = t.kind === 'failed' ? `${t.count} bizonylat kiküldése sikertelen` : `${t.count} bizonylat kiküldésre vár`;
-        sub = names(t.names);
-        href = 'invoice-bundles.html';
-        break;
-      case 'leaseExpired':
-      case 'leaseEnding':
-        title = t.kind === 'leaseExpired' ? 'Lejárt szerződés' : 'Lejáró szerződés';
-        sub = `${t.tenantName} · ${t.propertyName} · ${formatDate(t.date)}`;
-        href = tenantLink;
-        break;
-      default:
-        return '';
-    }
-    // A sor egésze a teendő helyére visz (a felszólítás a Kintlévőség ablakban küldhető).
-    const tag = href ? `a href="${escapeHtml(href)}"` : 'div';
-    return `<${tag} class="todo">
-      ${todoTypeTile(t.kind)}
-      <div class="todo-main"><div class="todo-title">${escapeHtml(title)}</div><div class="todo-sub">${escapeHtml(sub)}</div></div>
-    </${href ? 'a' : 'div'}>`;
-  }
-
   function renderTodos() {
     const list = data.todos;
     const urgent = list.filter((t) => t.severity === 'urgent').length;
@@ -96,9 +51,10 @@ requireAuth();
       $('todos').innerHTML = '<div class="panel-empty">Nincs teendő, minden rendben.</div>';
       return;
     }
-    const limit = 4; // legfeljebb 4 sor; a többi a „+ N további teendő” alatt
-    $('todos').innerHTML = `<div class="todo-list">${list.slice(0, limit).map(todoHtml).join('')}</div>
-      ${list.length > limit ? `<details class="more-details"><summary>+ ${list.length - limit} további teendő</summary><div class="todo-list">${list.slice(limit).map(todoHtml).join('')}</div></details>` : ''}`;
+    const limit = 4; // legfeljebb 4 sor; a „+ N további teendő” a teljes listát nyitja felugró ablakban
+    $('todos').innerHTML = `<div class="todo-list">${list.slice(0, limit).map(todoRowHtml).join('')}</div>
+      ${list.length > limit ? `<button class="more-link" type="button" id="todos-more">+ ${list.length - limit} további teendő</button>` : ''}`;
+    $('todos-more')?.addEventListener('click', () => openTodosModal(list));
   }
 
   // ---------- közelgő határidők ----------
