@@ -4,6 +4,9 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.1** — Rövidebb fejlécek: a cím alól lekerült a magyarázó második sor az ingatlan adatlap Dokumentumok és
+  Ingatlannapló fülén, a Beállítások fül „Havonta ismétlődő rezsitételek” kártyáján, valamint a bérlő és a tulajdonos
+  adatlap Dokumentumok fülén.
 - **2026.12.21.16** — Táblázatfejléc: minden táblázat fejléce halványszürke hátteret kap (mint az ingatlan adatlap
   Bérlők fülén), így jobban elválik a soroktól.
 - **2026.12.21.15** — Egységesebb listák.
