@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.10** — Sarkosabb cellák: a Befizetések rács cellái és jelmagyarázata, az ingatlan Pénzügyek fülén a havi
+  rezsi csempék, valamint a Rezsi rács cellái is 4 px-re lekerekítettek, mint a teendő-csempék.
 - **2026.12.22.9** — Bizonylatok, Művelet oszlop: a nyomtatás és a „…” gomb a Vezérlőpult teendő-csempéinek
   stílusában (szürke csempe, keret nélkül, nagyobb ikon).
 - **2026.12.22.8** — Oldalsáv: az aktív menüpont halványszürke hátteret kap, és rámutatáskor is beszürkül; a szürke
