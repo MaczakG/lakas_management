@@ -168,7 +168,7 @@ table,.mono,.stat-value,input,select,textarea{font-variant-numeric:tabular-nums;
    ============================================================ */
 table{width:100%;border-collapse:collapse;font-size:13px;}
 thead th{text-align:left;font-size:13.6px;color:var(--ink);
-  font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface);vertical-align:middle;}
+  font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);vertical-align:middle;}
 tbody td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink);}
 thead th:first-child,tbody td:first-child{padding-left:16px;}
 thead th:last-child,tbody td:last-child{padding-right:16px;}
