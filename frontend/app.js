@@ -684,6 +684,77 @@ function todoTypeTile(kind) {
   return `<span class="type-tile type-${cls}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${icon}"/></svg></span>`;
 }
 
+// ---------- Teendők: a Vezérlőpult sorai és az „Összes teendő” felugró lista (Vezérlőpult, csengő) ----------
+function todoRowHtml(t) {
+  const monthShort = ['jan', 'feb', 'már', 'ápr', 'máj', 'jún', 'júl', 'aug', 'szep', 'okt', 'nov', 'dec'];
+  const huf = (n) => formatCurrency(Math.round(n));
+  const dayDiff = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
+  const shortDate = (iso) => { const d = new Date(`${iso}T00:00:00`); return `${monthShort[d.getMonth()]}. ${d.getDate()}.`; };
+  const names = (list, max = 2) => (list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} és még ${list.length - max}`);
+  const tenantLink = t.tenantId ? `tenant-detail.html?id=${encodeURIComponent(t.tenantId)}` : null;
+  const monthName = t.month ? MONTH_NAMES[t.month - 1].toLowerCase() : '';
+  const az = /^[aáeéiíoóöőuúüű]/.test(monthName) ? 'z' : '';
+  let title; let sub; let href;
+  switch (t.kind) {
+    case 'utilityMissing':
+    case 'utilityPending':
+      title = t.kind === 'utilityMissing' ? `Hiányzik a${az} ${monthName}i rezsi` : `Kitöltendő tétel a${az} ${monthName}i rezsiben`;
+      sub = `${t.propertyName} · a bizonylat ${shortDate(t.date)} készül`;
+      href = `property-detail.html?id=${encodeURIComponent(t.propertyId)}#utility`;
+      break;
+    case 'overdue': {
+      const days = -dayDiff(t.date);
+      title = `Lejárt fizetés: ${huf(t.amount)}`;
+      sub = t.count > 1
+        ? `${t.tenantName} · ${t.count} bizonylat, a legrégebbi (${t.reference}) ${days} napja lejárt`
+        : `${t.tenantName} · ${t.reference}, ${days} napja lejárt`;
+      href = tenantLink && `${tenantLink}#balance`;
+      break;
+    }
+    case 'failed':
+    case 'unsent':
+      title = t.kind === 'failed' ? `${t.count} bizonylat kiküldése sikertelen` : `${t.count} bizonylat kiküldésre vár`;
+      sub = names(t.names || []);
+      href = 'invoice-bundles.html';
+      break;
+    case 'leaseExpired':
+    case 'leaseEnding':
+      title = t.kind === 'leaseExpired' ? 'Lejárt szerződés' : 'Lejáró szerződés';
+      sub = `${t.tenantName} · ${t.propertyName} · ${formatDate(t.date)}`;
+      href = tenantLink;
+      break;
+    default:
+      return '';
+  }
+  // A sor egésze a teendő helyére visz (a felszólítás a Kintlévőség ablakban küldhető).
+  const tag = href ? `a href="${escapeHtml(href)}"` : 'div';
+  return `<${tag} class="todo">
+    ${todoTypeTile(t.kind)}
+    <div class="todo-main"><div class="todo-title">${escapeHtml(title)}</div><div class="todo-sub">${escapeHtml(sub)}</div></div>
+  </${href ? 'a' : 'div'}>`;
+}
+
+function openTodosModal(todos) {
+  const rows = (todos || []).map(todoRowHtml).filter(Boolean);
+  const urgent = (todos || []).filter((t) => t.severity === 'urgent').length;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal todos-modal" role="dialog" aria-modal="true" aria-labelledby="todos-modal-title">
+      <div class="modal-head"><div class="todos-modal-title"><h2 id="todos-modal-title">Összes teendő</h2>${rows.length ? `<span class="panel-count">${rows.length}</span>` : ''}
+          ${urgent ? `<span class="status-tag missing">${urgent} sürgős</span>` : ''}</div>
+        <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
+      <div class="modal-body">${rows.length ? `<div class="todo-list">${rows.join('')}</div>` : '<div class="panel-empty">Nincs teendő, minden rendben.</div>'}</div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const close = () => { overlay.classList.remove('open'); document.removeEventListener('keydown', onKey); setTimeout(() => overlay.remove(), 200); };
+  const onKey = (e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); };
+  document.addEventListener('keydown', onKey);
+  overlay.querySelector('[data-x]').addEventListener('click', close);
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+  requestAnimationFrame(() => { overlay.classList.add('open'); overlay.querySelector('[data-x]').focus(); });
+}
+
 // ---------- Belépés / regisztráció Google-lel (Google Identity Services) ----------
 // A gomb csak akkor jelenik meg, ha a szerveren be van állítva a Google kliensazonosító (/api/version).
 // onCredential(credential): a Google ID tokenje, amit a backend ellenőriz (/api/auth/google, /api/auth/register).

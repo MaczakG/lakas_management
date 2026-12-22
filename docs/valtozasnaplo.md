@@ -4,6 +4,10 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.2** — „Összes teendő” felugró ablakban.
+  - Vezérlőpult, Teendők: a „+ N további teendő” a teljes teendőlistát nyitja felugró ablakban (eddig helyben nyílt le).
+  - Csengő: a panel alján „Összes teendő” (eddig „Összes teendő a Vezérlőpulton”), ugyanezt az ablakot nyitja, bármelyik
+    oldalon. Az ablakban a sorok olyanok, mint a Vezérlőpulton; fejlécben a darabszám és a sürgősek száma.
 - **2026.12.22.1** — Rövidebb fejlécek: a cím alól lekerült a magyarázó második sor az ingatlan adatlap Dokumentumok és
   Ingatlannapló fülén, a Beállítások fül „Havonta ismétlődő rezsitételek” kártyáján, valamint a bérlő és a tulajdonos
   adatlap Dokumentumok fülén.

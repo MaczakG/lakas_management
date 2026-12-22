@@ -37,7 +37,7 @@
       <div class="bell-panel" id="bell-panel" hidden>
         <div class="bell-head"><b>Értesítések</b><span id="bell-sum"></span></div>
         <div class="bell-list" id="bell-list"><div class="bell-empty">Betöltés…</div></div>
-        <a class="bell-foot" href="dashboard.html">Összes teendő a Vezérlőpulton</a>
+        <button class="bell-foot" type="button" id="bell-all">Összes teendő</button>
       </div>
     </div>
     <div class="sidebar-footer">
@@ -167,6 +167,7 @@
     const panel = document.getElementById('bell-panel');
     if (!btn || !panel) return;
     const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    document.getElementById('bell-all')?.addEventListener('click', () => { close(); openTodosModal(bellNotices.todos || []); });
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       panel.hidden = !panel.hidden;
