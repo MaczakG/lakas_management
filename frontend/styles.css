@@ -614,7 +614,7 @@ tr.pg-off{display:none;}
 .pagination{flex-wrap:wrap;border-top:1px solid var(--line);}
 
 /* Teendő-típus csempe: 44px, mint a határidő-naptárcsempe; típusonként más szín. */
-.type-tile{--tt:var(--tag-gray);width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;
+.type-tile{--tt:var(--tag-gray);width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border-radius:4px;
   color:color-mix(in srgb, var(--tt) 72%, #000);background:color-mix(in srgb, var(--tt) 20%, #fff);}
 .type-tile svg{width:24px;height:24px;}
 .type-pay{--tt:var(--tag-red);}
