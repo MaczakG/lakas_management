@@ -565,6 +565,11 @@ a.icon-btn{display:inline-flex;align-items:center;justify-content:center;color:v
   display:flex;align-items:center;justify-content:center;transition:background .15s ease,color .15s ease;}
 .bell-btn:hover,.bell-btn[aria-expanded="true"]{background:var(--surface-sunken);color:var(--accent);}
 .bell-btn svg{width:21px;height:21px;}
+/* Fejléc: Felhasználók, Beállítások ikon a csengő mellett; halvány függőleges vonal választja el a profiltól. */
+.hdr-btn.active{background:var(--surface-sunken);color:var(--accent);}
+.topbar{gap:8px;}
+.hdr-sep{width:1px;height:28px;background:var(--line);margin:0 10px;flex-shrink:0;}
+.topbar .sidebar-footer{margin-right:8px;}
 .bell-count{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--tag-blue);color:#fff;
   font-size:10.5px;font-weight:600;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface);}
 .bell-count.is-urgent{background:var(--tag-red);}
