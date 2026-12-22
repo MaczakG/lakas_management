@@ -113,6 +113,7 @@
 
 /* ---------- Dokumentum adatlapja ---------- */
 .doc-detail{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;}
+.doc-detail.no-preview{grid-template-columns:minmax(0,760px);}
 .doc-side{display:flex;flex-direction:column;gap:14px;min-width:0;}
 .detail-sub .sep,.doc-preview-title .sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--line-strong);margin:0 8px;vertical-align:middle;}
 .doc-file-name{overflow-wrap:anywhere;}

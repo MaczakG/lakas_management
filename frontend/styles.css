@@ -330,6 +330,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* Felső sáv a tartalom fölött: jobbra a bejelentkezett felhasználó és a kilépés. */
 .topbar{grid-row:1;grid-column:2;height:64px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px;
   background:var(--surface);box-shadow:0 7px 26px rgba(154,154,204,0.1);z-index:1;}
+/* Egybefüggő fejléc (asztali nézet): a felső sáv a teljes szélességben fut, a logó benne ül bal oldalt, az oldalsáv
+   alatta kezdődik. Mobilon marad a régi: a logó a kinyíló menüben. */
+@media (min-width:769px){
+  /* Az oldalsáv nem képez saját réteget, így a fejléc árnyéka rá is ráesik, a logó pedig a fejléc fölött marad. */
+  .app:has(.topbar) .sidebar{grid-row:2;z-index:auto;}
+  .app:has(.topbar) .topbar{grid-column:1 / -1;z-index:3;box-shadow:0 2px 10px rgba(15,23,42,0.10),0 1px 0 rgba(15,23,42,0.05);}
+  .app:has(.topbar) .brand{position:fixed;top:0;left:0;width:240px;height:64px;z-index:4;border-bottom:0;justify-content:flex-start;padding:0 24px;}
+}
 .sidebar-footer{display:flex;align-items:center;gap:10px;min-width:0;}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent-deep);display:flex;align-items:center;
   justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;}
@@ -570,6 +578,19 @@ a.bell-item:hover{background:var(--surface-2);}
 .bell-text b{font-size:13.5px;font-weight:500;}
 .bell-text small{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;}
 .bell-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13.5px;}
+/* Bizonylattáblák Művelet oszlopa (nyomtatás + „…”) és a „…” felugró ablaka */
+th.act-col,td.act-col{width:1%;white-space:nowrap;}
+td.act-col .invoice-actions{display:flex;justify-content:flex-end;}
+.icon-btn.icon-btn-plain{border-color:transparent;background:transparent;color:var(--ink);}
+.icon-btn.icon-btn-plain svg{width:22px;height:22px;}
+.icon-btn.icon-btn-plain:not(:disabled):hover{background:var(--surface-sunken);border-color:transparent;}
+.inv-menu{max-width:380px;}
+.inv-menu .modal-head p{margin-top:2px;}
+.inv-menu-actions{display:flex;flex-direction:column;gap:8px;padding:16px 22px 22px;}
+.inv-menu-actions .btn{width:100%;height:40px;justify-content:center;gap:8px;}
+.inv-menu-actions .btn svg{width:18px;height:18px;}
+.inv-menu-actions .btn-danger{background:var(--coral);border-color:var(--coral);color:#fff;}
+.inv-menu-actions .btn-danger:hover{background:#912018;border-color:#912018;color:#fff;}
 /* Teendősor (Vezérlőpult, „Összes teendő” felugró lista) */
 .todo-list{display:flex;flex-direction:column;}
 .todo{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;}
@@ -593,7 +614,7 @@ tr.pg-off{display:none;}
 .pagination{flex-wrap:wrap;border-top:1px solid var(--line);}
 
 /* Teendő-típus csempe: 44px, mint a határidő-naptárcsempe; típusonként más szín. */
-.type-tile{--tt:var(--tag-gray);width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;
+.type-tile{--tt:var(--tag-gray);width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border-radius:4px;
   color:color-mix(in srgb, var(--tt) 72%, #000);background:color-mix(in srgb, var(--tt) 20%, #fff);}
 .type-tile svg{width:24px;height:24px;}
 .type-pay{--tt:var(--tag-red);}

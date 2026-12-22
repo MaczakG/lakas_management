@@ -419,7 +419,7 @@ function renderInvoices() {
     return;
   }
   body.innerHTML = `<table>
-    <thead><tr><th>Sorszám</th><th>Időszak</th><th>Bérlő</th><th>Kiállítva</th><th class="num">Összeg</th><th>Állapot</th><th></th></tr></thead>
+    <thead><tr><th>Sorszám</th><th>Időszak</th><th>Bérlő</th><th>Kiállítva</th><th class="num">Összeg</th><th>Állapot</th><th class="act-col">Művelet</th></tr></thead>
     <tbody>${invoices.map((i) => `
       <tr${(i.cancelledAt || i.cancelsInvoiceId) ? ' class="is-archived"' : ''}>
         <td><a class="mono link" href="${invoiceDetailUrl(i, `property:${propertyId}`)}">${escapeHtml(i.number)}</a></td>
@@ -428,7 +428,7 @@ function renderInvoices() {
         <td>${formatDate(i.issuedAt)}</td>
         <td class="num">${formatCurrency(i.amountTotal)}</td>
         <td>${invoiceStatusTag(i, INVOICE_STATUS)}</td>
-        <td class="num">${invoiceActionButtons(i, `property:${propertyId}`)}</td>
+        <td class="act-col">${invoiceActionButtons(i, `property:${propertyId}`)}</td>
       </tr>`).join('')}</tbody></table>`;
 }
 

@@ -1,5 +1,5 @@
 // A bizonylat adatlapja: adatok, tételek, kapcsolódó bizonylatok (ugyanannak az ingatlannak ugyanarra az időszakra:
-// az eredeti, a sztornója, az új bizonylat), és a PDF előnézete (alapból 60%). Műveletek: PDF letöltése, újrapróbálás
+// az eredeti, a sztornója, az új bizonylat). Műveletek: megnyitás (a böngésző PDF-nézegetőjében), PDF letöltése, újrapróbálás
 // (sikertelennél), sztornózás (aktív, kiállított bizonylatnál). A ?from= paraméter: bundles | property:<id> |
 // tenant:<id> | owner:<id> — a morzsamenühöz.
 const invoiceId = new URLSearchParams(location.search).get('id');
@@ -13,7 +13,6 @@ let invoice = null;
 let detail = null;
 
 const $ = (id) => document.getElementById(id);
-const preview = Docs.createPreview($('pv-stage'), { onInfo: renderPreviewHead });
 
 function showError(message) {
   const el = $('load-error');
@@ -52,6 +51,7 @@ function render() {
   $('i-number').textContent = invoice.cancelsInvoiceId ? `${invoice.number} (sztornó)` : invoice.number;
 
   const active = invoiceIsActive(invoice);
+  $('open-btn').hidden = invoice.status === 'Failed';
   $('download-btn').hidden = invoice.status === 'Failed';
   $('retry-btn').hidden = !(active && invoice.status === 'Failed');
   $('cancel-btn').hidden = !(active && invoice.status !== 'Failed');
@@ -129,35 +129,7 @@ function render() {
     </a>`).join('');
 }
 
-function renderPreviewHead(info) {
-  const bits = [escapeHtml(`${invoice?.number || ''}.pdf`)];
-  if (info.pages) bits.push(`${info.pages} oldal`);
-  $('pv-title').innerHTML = bits.join('<span class="sep"></span>');
-  $('pv-zoom').hidden = !info.zoomable;
-  $('zoom-val').textContent = `${Math.round(info.zoom * 100)}%`;
-}
-$('zoom-in').addEventListener('click', () => preview.zoomIn());
-$('zoom-out').addEventListener('click', () => preview.zoomOut());
-$('zoom-val').addEventListener('click', () => preview.reset());
-
-function showPdf() {
-  if (invoice.status === 'Failed') {
-    $('pv-title').textContent = 'Előnézet';
-    $('pv-stage').innerHTML = `<div class="dv-message">${Docs.ICO('triangle-alert')}<h3>A bizonylat nem készült el</h3><p></p></div>`;
-    $('pv-stage').querySelector('p').textContent = invoice.errorMessage || 'Próbáld újra az Újrapróbálás gombbal.';
-    return;
-  }
-  preview.showFile(
-    { name: invoice.number, fileName: `${invoice.number}.pdf`, contentType: 'application/pdf' },
-    async () => {
-      const res = await fetch(`${API_BASE}/api/invoices/${invoiceId}/pdf`, { headers: authHeaders() });
-      if (res.status === 401) { clearAuth(); location.href = 'login.html'; throw new Error('Nincs érvényes munkamenet.'); }
-      if (!res.ok) throw new Error((await readJson(res)).message || 'Nem sikerült betölteni a PDF-et.');
-      return res.blob();
-    },
-    () => downloadFile(`/api/invoices/${invoiceId}/pdf`, `${invoice.number}.pdf`));
-}
-
+$('open-btn').addEventListener('click', () => invoiceOpenPdf(invoiceId));
 $('download-btn').addEventListener('click', () => downloadFile(`/api/invoices/${invoiceId}/pdf`, `${invoice.number}.pdf`));
 $('retry-btn').addEventListener('click', () => invoiceRetry(invoice.propertyId, invoice.periodYear, invoice.periodMonth, invoice.propertyName));
 $('paid-btn').addEventListener('click', () => invoiceMarkPaid(invoice));
@@ -174,10 +146,8 @@ async function load() {
   }
   if (!res.ok) { showError(errorMessage(res, await readJson(res), 'Nem sikerült betölteni a bizonylatot.')); return; }
   detail = await res.json();
-  const changed = !invoice || invoice.status !== detail.invoice.status;  // a PDF csak állapotváltáskor töltődik újra
   invoice = detail.invoice;
   render();
-  if (changed) showPdf();
 }
 
 load();
