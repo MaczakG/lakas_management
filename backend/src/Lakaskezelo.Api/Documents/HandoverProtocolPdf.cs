@@ -11,11 +11,11 @@ namespace Lakaskezelo.Api.Documents;
 // bizonylat PDF-jével (InvoicePdfGenerator) azonos megjelenés.
 public static class HandoverProtocolPdf
 {
-    private const string Ink = "#18181B";
-    private const string Muted = "#6B7280";
-    private const string Line = "#E4E4E7";
-    private const string Surface = "#F4F4F5";
-    private const string Accent = "#3F3F46";
+    private const string Ink = PdfBrand.Ink;
+    private const string Muted = PdfBrand.Muted;
+    private const string Line = PdfBrand.Line;
+    private const string Surface = PdfBrand.Surface;
+    private const string Accent = PdfBrand.Accent;
 
     // F-23: be- vagy kiköltözés, mérőóra-állások, leltár, kulcsok, észrevételek (mind elhagyható).
     public record Details(bool MoveOut, IReadOnlyList<Contracts.HandoverMeterReading> Meters, IReadOnlyList<Contracts.HandoverInventoryRow> Inventory,
@@ -33,6 +33,7 @@ public static class HandoverProtocolPdf
         var address = string.Join(", ", new[] { town, street }.Where(x => x.Length > 0));
         var city = property.City ?? InvoicePdfGenerator.ExtractCity(settings.IssuerAddress);
 
+        PdfBrand.EnsureFonts();
         return QuestPDF.Fluent.Document.Create(container =>
         {
             container.Page(page =>
@@ -41,9 +42,9 @@ public static class HandoverProtocolPdf
                 page.MarginHorizontal(42);
                 page.MarginTop(32);
                 page.MarginBottom(26);
-                page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial").FontColor(Ink).LineHeight(1.3f));
+                page.DefaultTextStyle(x => x.FontSize(10).FontFamily(PdfBrand.Font).FontColor(Ink).LineHeight(1.3f));
 
-                static void Label(IContainer c, string text) => c.Text(text.ToUpperInvariant()).FontSize(7.5f).Bold().FontColor(Muted).LetterSpacing(0.06f);
+                static void Label(IContainer c, string text) => c.Text(text.ToUpperInvariant()).FontSize(7.5f).SemiBold().FontColor(Muted).LetterSpacing(0.06f);
 
                 page.Content().Column(col =>
                 {
@@ -54,16 +55,17 @@ public static class HandoverProtocolPdf
                         head.Item().Height(3).Background(Accent);
                         head.Item().PaddingTop(14).Row(row =>
                         {
+                            row.ConstantItem(34).PaddingTop(2).Element(c => PdfBrand.Logo(c, 24));
                             row.RelativeItem().Column(c =>
                             {
-                                c.Item().Text("ÁTADÁS-ÁTVÉTELI JEGYZŐKÖNYV").FontSize(19).Bold().LetterSpacing(-0.01f);
-                                c.Item().PaddingTop(2).Text(moveOut ? "KIKÖLTÖZÉS (az ingatlan visszaadása)" : "BEKÖLTÖZÉS (az ingatlan átadása)").FontSize(8.5f).Bold().FontColor(Muted).LetterSpacing(0.06f);
+                                c.Item().Text("ÁTADÁS-ÁTVÉTELI JEGYZŐKÖNYV").FontSize(19).SemiBold().LetterSpacing(-0.01f);
+                                c.Item().PaddingTop(2).Text(moveOut ? "KIKÖLTÖZÉS (az ingatlan visszaadása)" : "BEKÖLTÖZÉS (az ingatlan átadása)").FontSize(8.5f).SemiBold().FontColor(Muted).LetterSpacing(0.06f);
                                 c.Item().PaddingTop(3).Text(property.Name).FontSize(11).FontColor(Muted);
                             });
                             row.ConstantItem(160).AlignRight().Column(c =>
                             {
                                 c.Item().AlignRight().Element(x => Label(x, moveOut ? "Visszaadás napja" : "Átadás napja"));
-                                c.Item().AlignRight().Text(dateLabel).FontSize(12).Bold();
+                                c.Item().AlignRight().Text(dateLabel).FontSize(12).SemiBold();
                             });
                         });
                     });
@@ -72,10 +74,10 @@ public static class HandoverProtocolPdf
                     {
                         row.Spacing(14);
                         void Party(string title, string? name, string? addr) =>
-                            row.RelativeItem().Background(Surface).PaddingVertical(11).PaddingHorizontal(14).Column(c =>
+                            row.RelativeItem().Background(Surface).CornerRadius(PdfBrand.Radius).PaddingVertical(11).PaddingHorizontal(14).Column(c =>
                             {
                                 c.Item().Element(x => Label(x, title));
-                                c.Item().PaddingTop(5).Text(OrDash(name)).FontSize(12).Bold();
+                                c.Item().PaddingTop(5).Text(OrDash(name)).FontSize(12).SemiBold();
                                 c.Item().PaddingTop(2).Text(OrDash(addr));
                             });
                         if (moveOut)
@@ -100,7 +102,7 @@ public static class HandoverProtocolPdf
                     {
                         col.Item().Column(section =>
                         {
-                            section.Item().Text(title).FontSize(11).Bold();
+                            section.Item().Text(title).FontSize(11).SemiBold();
                             section.Item().PaddingTop(5).Table(table =>
                             {
                                 table.ColumnsDefinition(columns => { foreach (var w in widths) columns.RelativeColumn(w); });
@@ -113,7 +115,7 @@ public static class HandoverProtocolPdf
                                     for (var i = 0; i < r.Length; i++)
                                     {
                                         var text = table.Cell().BorderBottom(0.5f).BorderColor(Line).PaddingVertical(6).PaddingRight(10).Text(r[i] ?? "");
-                                        if (i == 0) text.Bold();
+                                        if (i == 0) text.SemiBold();
                                     }
                             });
                         });
@@ -128,13 +130,13 @@ public static class HandoverProtocolPdf
                     if (details.Keys is not null)
                         col.Item().Column(c =>
                         {
-                            c.Item().Text("Kulcsok, belépők").FontSize(11).Bold();
+                            c.Item().Text("Kulcsok, belépők").FontSize(11).SemiBold();
                             c.Item().PaddingTop(4).Text(details.Keys);
                         });
 
                     if (checklist.Count > 0) col.Item().Column(section =>
                     {
-                        section.Item().Text("Ellenőrzőlista").FontSize(11).Bold();
+                        section.Item().Text("Ellenőrzőlista").FontSize(11).SemiBold();
                         section.Item().PaddingTop(5).Table(table =>
                         {
                             table.ColumnsDefinition(columns =>
@@ -154,7 +156,7 @@ public static class HandoverProtocolPdf
                             {
                                 IContainer Cell(IContainer c) => c.BorderBottom(0.5f).BorderColor(Line).PaddingVertical(6);
                                 table.Cell().Element(Cell).AlignTop().PaddingTop(1).Width(11).Height(11).Border(0.75f).BorderColor(Ink);
-                                table.Cell().Element(Cell).PaddingRight(12).Text(item.Label).Bold();
+                                table.Cell().Element(Cell).PaddingRight(12).Text(item.Label).SemiBold();
                                 table.Cell().Element(Cell).Text(item.Note ?? "");
                             }
                         });

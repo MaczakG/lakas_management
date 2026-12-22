@@ -241,6 +241,9 @@ builder.Services.AddScoped<ExchangeRateUpdater>();
 builder.Services.AddHostedService<ExchangeRateFetchService>();
 
 var app = builder.Build();
+// Az e-mailek fejlécének logója a felület címe alól töltődik (frontend/assets/email/logo.png).
+if (app.Configuration["Frontend:BaseUrl"] is { Length: > 0 } frontendBase)
+    Lakaskezelo.Api.Notifications.EmailTemplate.LogoUrl = $"{frontendBase.TrimEnd('/')}/assets/email/logo.png";
 
 // Kezdeti felhasználó seedelése env változóból (InitialUser:Email / InitialUser:Password) — az első
 // (üzemeltető) cég adminisztrátora. További cégek regisztrációval (Registration:Enabled), további

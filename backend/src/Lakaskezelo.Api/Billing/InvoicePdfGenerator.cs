@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Lakaskezelo.Api.Documents;
 using Lakaskezelo.Domain.Entities;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -17,14 +18,14 @@ public static class InvoicePdfGenerator
         ["január", "február", "március", "április", "május", "június",
          "július", "augusztus", "szeptember", "október", "november", "december"];
 
-    // Színek: sötét szöveg, egy halvány felület és vonal; a kiemelés (felső sáv, a végösszeg széle) sötétszürke,
-    // sztornónál piros.
-    private const string Ink = "#18181B";
-    private const string Muted = "#6B7280";
-    private const string Line = "#E4E4E7";
-    private const string Surface = "#F4F4F5";
-    private const string Accent = "#3F3F46";
-    private const string Danger = "#B91C1C";
+    // Színek a közös PDF-arculatból (Documents/PdfBrand): sötét szöveg, halványkék-szürke felület, kobaltkék kiemelés
+    // (felső csík, végösszeg), sztornónál piros.
+    private const string Ink = PdfBrand.Ink;
+    private const string Muted = PdfBrand.Muted;
+    private const string Line = PdfBrand.Line;
+    private const string Surface = PdfBrand.Surface;
+    private const string Accent = PdfBrand.Accent;
+    private const string Danger = PdfBrand.Danger;
 
     // A tételeket külön paraméterként kapja, nem az invoice.Lines navigációból olvassa — az
     // InvoiceGenerationService szándékosan nem tölti fel azt a listát (ld. ottani megjegyzés).
@@ -55,6 +56,7 @@ public static class InvoicePdfGenerator
         var utilityLines = splitUtility ? otherLines : [];
         static string OrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
 
+        PdfBrand.EnsureFonts();
         var document = QuestPDF.Fluent.Document.Create(container =>
         {
             container.Page(page =>
@@ -63,10 +65,10 @@ public static class InvoicePdfGenerator
                 page.MarginHorizontal(42);
                 page.MarginTop(32);
                 page.MarginBottom(26);
-                page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial").FontColor(Ink).LineHeight(1.3f));
+                page.DefaultTextStyle(x => x.FontSize(10).FontFamily(PdfBrand.Font).FontColor(Ink).LineHeight(1.3f));
 
                 // Kis, nagybetűs címke (mezőnév, táblázatfej).
-                static void Label(IContainer c, string text) => c.Text(text.ToUpperInvariant()).FontSize(7.5f).Bold().FontColor(Muted).LetterSpacing(0.06f);
+                static void Label(IContainer c, string text) => c.Text(text.ToUpperInvariant()).FontSize(7.5f).SemiBold().FontColor(Muted).LetterSpacing(0.06f);
 
                 page.Content().Column(col =>
                 {
@@ -78,11 +80,12 @@ public static class InvoicePdfGenerator
                         head.Item().Height(3).Background(accent);
                         head.Item().PaddingTop(14).Row(row =>
                         {
+                            row.ConstantItem(34).PaddingTop(2).Element(c => PdfBrand.Logo(c, 24));
                             row.RelativeItem().Column(c =>
                             {
                                 // Sztornónál a „SZTORNÓ” külön, kiemelt sorban áll a név fölött (egy sorban nem férne ki).
-                                if (invoice.IsStorno) c.Item().PaddingBottom(1).Text("SZTORNÓ").FontSize(11).Bold().FontColor(Danger).LetterSpacing(0.08f);
-                                c.Item().Text("SZÁMVITELI BIZONYLAT").FontSize(19).Bold().LetterSpacing(-0.01f);
+                                if (invoice.IsStorno) c.Item().PaddingBottom(1).Text("SZTORNÓ").FontSize(11).SemiBold().FontColor(Danger).LetterSpacing(0.08f);
+                                c.Item().Text("SZÁMVITELI BIZONYLAT").FontSize(19).SemiBold().LetterSpacing(-0.01f);
                                 c.Item().PaddingTop(3).Text(periodLabel).FontSize(11).FontColor(Muted);
                             });
                             row.ConstantItem(236).Table(meta =>
@@ -96,7 +99,7 @@ public static class InvoicePdfGenerator
                                 {
                                     meta.Cell().PaddingVertical(2).AlignRight().AlignMiddle().Element(c => Label(c, label));
                                     var text = meta.Cell().PaddingVertical(2).PaddingLeft(10).AlignRight().Text(value);
-                                    if (strong) text.FontSize(12).Bold();
+                                    if (strong) text.FontSize(12).SemiBold();
                                 }
                                 Meta("Bizonylat száma", invoice.Number, strong: true);
                                 if (invoice.IsStorno) Meta("Sztornózott bizonylat", OrDash(cancelsNumber));
@@ -111,10 +114,10 @@ public static class InvoicePdfGenerator
                     {
                         row.Spacing(14);
                         void Party(string title, string? name, string? address, string extraLabel, string? extraValue) =>
-                            row.RelativeItem().Background(Surface).PaddingVertical(11).PaddingHorizontal(14).Column(c =>
+                            row.RelativeItem().Background(Surface).CornerRadius(PdfBrand.Radius).PaddingVertical(11).PaddingHorizontal(14).Column(c =>
                             {
                                 c.Item().Element(x => Label(x, title));
-                                c.Item().PaddingTop(5).Text(OrDash(name)).FontSize(12).Bold();
+                                c.Item().PaddingTop(5).Text(OrDash(name)).FontSize(12).SemiBold();
                                 c.Item().PaddingTop(2).Text(OrDash(address));
                                 c.Item().PaddingTop(6).Element(x => Label(x, extraLabel));
                                 c.Item().PaddingTop(1).Text(OrDash(extraValue));
@@ -164,11 +167,11 @@ public static class InvoicePdfGenerator
                         });
 
                         // A végösszeg kiemelve, a táblázat alatt jobbra (egyetlen tételnél is, hogy egy pillantással látsszon).
-                        items.Item().ShowEntire().PaddingTop(8).AlignRight().Width(250).Background(Surface).BorderLeft(3).BorderColor(accent)
-                            .PaddingVertical(8).PaddingHorizontal(14).Row(total =>
+                        items.Item().ShowEntire().PaddingTop(8).AlignRight().Width(250).Background(invoice.IsStorno ? "#FBEAEA" : PdfBrand.AccentSoft)
+                            .CornerRadius(PdfBrand.Radius).PaddingVertical(9).PaddingHorizontal(14).Row(total =>
                             {
-                                total.RelativeItem().AlignMiddle().Text("Összesen").FontSize(11).Bold();
-                                total.AutoItem().AlignMiddle().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(15).Bold();
+                                total.RelativeItem().AlignMiddle().Text("Összesen").FontSize(11).SemiBold();
+                                total.AutoItem().AlignMiddle().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(15).SemiBold().FontColor(accent);
                             });
 
                         // F-41: az előző egyenleg tájékoztatásul (a bizonylat összegének nem része), és a fizetendő összesen.
@@ -184,8 +187,8 @@ public static class InvoicePdfGenerator
                                 });
                                 c.Item().PaddingTop(3).BorderTop(0.5f).BorderColor(Line).PaddingTop(4).Row(r =>
                                 {
-                                    r.RelativeItem().Text("Fizetendő összesen").FontSize(11).Bold();
-                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(Math.Max(0, toPay))).FontSize(11).Bold();
+                                    r.RelativeItem().Text("Fizetendő összesen").FontSize(11).SemiBold();
+                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(Math.Max(0, toPay))).FontSize(11).SemiBold();
                                 });
                                 c.Item().PaddingTop(3).Text(prev > 0
                                         ? "Az előző egyenleg a korábbi, még rendezetlen bizonylatokból adódik; tájékoztató, a bizonylat összegének nem része."
@@ -205,8 +208,8 @@ public static class InvoicePdfGenerator
                                 });
                                 c.Item().PaddingTop(3).Row(r =>
                                 {
-                                    r.RelativeItem().Text("Átutalandó tárgyhóra vonatkozóan").FontSize(10.5f).Bold();
-                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(lines.Sum(l => l.Amount) + szja)).FontSize(10.5f).Bold();
+                                    r.RelativeItem().Text("Átutalandó tárgyhóra vonatkozóan").FontSize(10.5f).SemiBold();
+                                    r.AutoItem().PaddingLeft(10).Text(MoneyFormat.Huf(lines.Sum(l => l.Amount) + szja)).FontSize(10.5f).SemiBold();
                                 });
                             });
                         }
@@ -240,14 +243,14 @@ public static class InvoicePdfGenerator
                                 {
                                     var left = table.Cell().BorderBottom(rule ? 0.5f : 0).BorderColor(Line).PaddingVertical(4).PaddingLeft(indent ? 12 : 0).PaddingRight(12).Text(label).FontSize(9.5f);
                                     var right = table.Cell().BorderBottom(rule ? 0.5f : 0).BorderColor(Line).PaddingVertical(4).AlignRight().Text(MoneyFormat.Huf(amount)).FontSize(9.5f);
-                                    if (bold) { left.Bold(); right.Bold(); }
+                                    if (bold) { left.SemiBold(); right.SemiBold(); }
                                 }
                                 foreach (var line in mainLines) Row(line.Label, line.Amount, bold: true);
-                                table.Cell().ColumnSpan(2).PaddingTop(7).PaddingBottom(2).Text("Rezsi").FontSize(9.5f).Bold();
+                                table.Cell().ColumnSpan(2).PaddingTop(7).PaddingBottom(2).Text("Rezsi").FontSize(9.5f).SemiBold();
                                 foreach (var line in utilityLines) Row(line.Label, line.Amount, indent: true);
                                 Row("Rezsi összesen", utilityLines.Sum(l => l.Amount), bold: true);
-                                table.Cell().BorderTop(1).BorderColor(Ink).PaddingTop(6).Text("Összesen").FontSize(10.5f).Bold();
-                                table.Cell().BorderTop(1).BorderColor(Ink).PaddingTop(6).AlignRight().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(10.5f).Bold();
+                                table.Cell().BorderTop(1).BorderColor(Ink).PaddingTop(6).Text("Összesen").FontSize(10.5f).SemiBold();
+                                table.Cell().BorderTop(1).BorderColor(Ink).PaddingTop(6).AlignRight().Text(MoneyFormat.Huf(lines.Sum(l => l.Amount))).FontSize(10.5f).SemiBold();
                             });
                         });
                     }
@@ -262,7 +265,7 @@ public static class InvoicePdfGenerator
 
                         col.Item().Column(section =>
                         {
-                            section.Item().Text($"Bérleti díj jogosultjai {shareLabel} arányban").FontSize(11).Bold();
+                            section.Item().Text($"Bérleti díj jogosultjai {shareLabel} arányban").FontSize(11).SemiBold();
                             section.Item().PaddingTop(5).Table(table =>
                             {
                                 table.ColumnsDefinition(columns =>

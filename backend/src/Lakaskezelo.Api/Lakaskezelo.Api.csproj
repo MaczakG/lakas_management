@@ -20,6 +20,11 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 
+  <!-- A PDF-ek Poppins betűi (OFL), beágyazva: a konténerben nincs telepített betűkészlet. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\*.ttf" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Lakaskezelo.Data\Lakaskezelo.Data.csproj" />
   </ItemGroup>
