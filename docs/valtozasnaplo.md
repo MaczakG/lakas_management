@@ -4,6 +4,13 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.14** — E-mailek és PDF-ek az alkalmazás arculatával.
+  - Minden kimenő e-mail (bizonylat, felszólítás, emlékeztetők, regisztráció, meghívó, jelszó, előfizetés): szürke
+    háttéren fehér kártya vékony kobaltkék felső csíkkal, fölötte a házas logó és a „Lakáskezelő” felirat, Poppins betű
+    (ahol a levelezőprogram nem tölti be, ott rendszerbetű), kobaltkék gomb 4 px sarokkal. A levelek szövege nem változott.
+  - PDF-ek (bizonylat, adókimutatás, átadás-átvételi jegyzőkönyv): beágyazott Poppins betű, kobaltkék felső csík és logó,
+    halványkék-szürke dobozok 4 px-es sarokkal; a bizonylat végösszege halványkék dobozban, kobaltkék összeggel
+    (sztornónál piros). Az elrendezés és a tartalom nem változott.
 - **2026.12.22.13** — Fejléc: a Felhasználók és a Beállítások ikonja a csengő mellé került (Beállítások csak
   adminisztrátornak), az oldalsáv menüjéből lekerültek; az aktív oldal ikonja kiemelt. A profil előtt halvány függőleges
   vonal választja el a funkciógombokat.

@@ -60,11 +60,11 @@ public static class TaxReportExport
         return x.ToBytes();
     }
 
-    private const string Ink = "#18181B";
-    private const string Muted = "#6B7280";
-    private const string Line = "#E4E4E7";
-    private const string Surface = "#F4F4F5";
-    private const string Accent = "#3F3F46";
+    private const string Ink = PdfBrand.Ink;
+    private const string Muted = PdfBrand.Muted;
+    private const string Line = PdfBrand.Line;
+    private const string Surface = PdfBrand.Surface;
+    private const string Accent = PdfBrand.Accent;
     private const string Good = "#067647";
 
     public static byte[] Pdf(TaxReport.Report r)
@@ -73,6 +73,7 @@ public static class TaxReportExport
         var diff = Math.Abs(t.FlatTax - t.ItemizedTax);
         static string Ft(decimal v) => v < 0 ? $"− {MoneyFormat.Huf(-v)}" : MoneyFormat.Huf(v);
 
+        PdfBrand.EnsureFonts();
         return QuestPDF.Fluent.Document.Create(container =>
         {
             container.Page(page =>
@@ -80,7 +81,7 @@ public static class TaxReportExport
                 page.Size(PageSizes.A4);
                 page.MarginHorizontal(42);
                 page.MarginVertical(32);
-                page.DefaultTextStyle(s => s.FontSize(10).FontFamily("Arial").FontColor(Ink).LineHeight(1.3f));
+                page.DefaultTextStyle(s => s.FontSize(10).FontFamily(PdfBrand.Font).FontColor(Ink).LineHeight(1.3f));
 
                 page.Content().Column(col =>
                 {
@@ -88,8 +89,12 @@ public static class TaxReportExport
                     col.Item().Column(head =>
                     {
                         head.Item().Height(3).Background(Accent);
-                        head.Item().PaddingTop(14).Text($"ADÓ ÉS ÉVES KIMUTATÁS – {r.Year}").FontSize(18).Bold();
-                        head.Item().PaddingTop(2).Text("TÁJÉKOZTATÓ JELLEGŰ, NEM ADÓBEVALLÁS").FontSize(8).Bold().FontColor(Muted).LetterSpacing(0.06f);
+                        head.Item().PaddingTop(14).Row(t =>
+                        {
+                            t.ConstantItem(32).PaddingTop(1).Element(c => PdfBrand.Logo(c, 22));
+                            t.RelativeItem().Text($"ADÓ ÉS ÉVES KIMUTATÁS – {r.Year}").FontSize(18).SemiBold();
+                        });
+                        head.Item().PaddingTop(2).Text("TÁJÉKOZTATÓ JELLEGŰ, NEM ADÓBEVALLÁS").FontSize(8).SemiBold().FontColor(Muted).LetterSpacing(0.06f);
                         head.Item().PaddingTop(3).Text(Subject(r)).FontSize(11);
                         head.Item().PaddingTop(2).Text($"Becsült SZJA (15%), a kiállított bizonylatok és a rögzített rezsi alapján. Készült: {BudapestClock.Now:yyyy.MM.dd.}")
                             .FontSize(9).FontColor(Muted);
@@ -99,14 +104,12 @@ public static class TaxReportExport
                     {
                         row.Spacing(14);
                         void Tile(string title, decimal tax, bool better, (string, string)[] lines) =>
-                            row.RelativeItem().Border(1).BorderColor(better ? Good : Line).Padding(12).Column(c =>
+                            row.RelativeItem().Border(1).BorderColor(better ? Good : Line).CornerRadius(PdfBrand.Radius).Padding(12).Column(c =>
                             {
-                                c.Item().Row(h =>
-                                {
-                                    h.RelativeItem().Text(title).FontSize(9).FontColor(Muted);
-                                    if (better) h.AutoItem().Text($"Kedvezőbb: {MoneyFormat.Huf(diff)}-tal kevesebb").FontSize(8).FontColor(Good).Bold();
-                                });
-                                c.Item().PaddingTop(4).Text(MoneyFormat.Huf(tax)).FontSize(17).Bold();
+                                // A cím és alatta (a kedvezőbbnél) a különbség, külön sorban, hogy szűk helyen se érjenek össze.
+                                c.Item().Text(title).FontSize(9).FontColor(Muted);
+                                if (better) c.Item().PaddingTop(2).Text($"Kedvezőbb: {MoneyFormat.Huf(diff)}-tal kevesebb").FontSize(8).FontColor(Good).SemiBold();
+                                c.Item().PaddingTop(4).Text(MoneyFormat.Huf(tax)).FontSize(17).SemiBold();
                                 c.Item().PaddingTop(6).LineHorizontal(0.5f).LineColor(Line);
                                 for (var i = 0; i < lines.Length; i++)
                                 {
@@ -116,7 +119,7 @@ public static class TaxReportExport
                                     {
                                         var key = l.RelativeItem().Text(k).FontSize(9);
                                         var val = l.AutoItem().Text(v).FontSize(9);
-                                        if (last) { key.Bold(); val.Bold(); }
+                                        if (last) { key.SemiBold(); val.SemiBold(); }
                                     });
                                 }
                             });
@@ -134,7 +137,7 @@ public static class TaxReportExport
 
                     col.Item().Column(c =>
                     {
-                        c.Item().Text("Ingatlanonként").FontSize(11).Bold();
+                        c.Item().Text("Ingatlanonként").FontSize(11).SemiBold();
                         c.Item().Text(r.OwnerName is null ? "Teljes összeggel" : "A tulajdoni hányaddal arányosan").FontSize(9).FontColor(Muted);
                         c.Item().PaddingTop(6).Table(table =>
                         {
@@ -158,21 +161,21 @@ public static class TaxReportExport
                             });
                             foreach (var p in r.Properties)
                             {
-                                table.Cell().Element(Cell).Text(p.Name).FontSize(9).Bold();
+                                table.Cell().Element(Cell).Text(p.Name).FontSize(9).SemiBold();
                                 table.Cell().Element(Cell).AlignRight().Text($"{Math.Round(p.Share * 100, 1)}%").FontSize(9);
                                 table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(p.Income)).FontSize(9);
                                 table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(p.Costs)).FontSize(9);
                                 table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(p.Withheld)).FontSize(9);
                             }
-                            table.Cell().Element(Cell).Text("Összesen").FontSize(9).Bold();
+                            table.Cell().Element(Cell).Text("Összesen").FontSize(9).SemiBold();
                             table.Cell().Element(Cell);
-                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Income))).FontSize(9).Bold();
-                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Costs))).FontSize(9).Bold();
-                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Withheld))).FontSize(9).Bold();
+                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Income))).FontSize(9).SemiBold();
+                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Costs))).FontSize(9).SemiBold();
+                            table.Cell().Element(Cell).AlignRight().Text(MoneyFormat.Huf(r.Properties.Sum(p => p.Withheld))).FontSize(9).SemiBold();
                         });
                     });
 
-                    col.Item().Background(Surface).Padding(10).Text(Note).FontSize(8.5f).FontColor(Muted);
+                    col.Item().Background(Surface).CornerRadius(PdfBrand.Radius).Padding(10).Text(Note).FontSize(8.5f).FontColor(Muted);
                 });
             });
         }).GeneratePdf();
