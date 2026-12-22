@@ -24,9 +24,7 @@
       ${item('tenants.html', 'ph-users-three', 'Bérlők')}
       ${item('payments.html', 'ph-hand-coins', 'Befizetések')}
       ${item('tax-report.html', 'ph-chart-bar', 'Adó és éves kimutatás')}
-      ${item('users.html', 'ph-user-gear', 'Felhasználók')}
       ${item('subscription.html', 'ph-credit-card', 'Előfizetés', 'billing')}
-      ${item('settings.html', 'ph-gear-six', 'Beállítások', 'admin')}
     </nav>
 
     <span class="sidebar-version"><span id="version-tag"></span><br><a href="aszf.html" target="_blank">ÁSZF</a> · <a href="adatkezeles.html" target="_blank">Adatkezelés</a></span>
@@ -40,6 +38,9 @@
         <button class="bell-foot" type="button" id="bell-all">Összes teendő</button>
       </div>
     </div>
+    <a class="bell-btn hdr-btn" href="users.html" title="Felhasználók" aria-label="Felhasználók">${icon('ph-user-gear')}</a>
+    <a class="bell-btn hdr-btn" href="settings.html" title="Beállítások" aria-label="Beállítások" data-only="admin" hidden>${icon('ph-gear-six')}</a>
+    <span class="hdr-sep" aria-hidden="true"></span>
     <div class="sidebar-footer">
       <div class="avatar" id="avatar"></div>
       <div class="who"><span id="who-name">–</span><small id="who-company"></small></div>
@@ -58,6 +59,10 @@
     'exchange-rates.html': 'settings.html', 'utility-entry.html': 'properties.html', 'invoice-bundles.html': 'dashboard.html',
     'document-detail.html': fromPage || 'properties.html', 'invoice-detail.html': fromPage || 'invoice-bundles.html' }[page] || page;
   window.__currentPage = page;
+  // A Felhasználók és a Beállítások a fejlécben ül: az aktív oldal ikonja ott kap kiemelést.
+  document.querySelectorAll('.topbar .hdr-btn[href]').forEach((a) => {
+    if (a.getAttribute('href') === activePage) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
+  });
   document.querySelectorAll('.sidebar .nav-item[href]').forEach((a) => {
     if (a.getAttribute('href') === activePage) a.classList.add('active');
   });
@@ -83,7 +88,7 @@
       admin: isAdmin(),
       billing: isAdmin() && auth.billingEnabled && !auth.billingExempt,
     };
-    document.querySelectorAll('.sidebar [data-only]').forEach((el) => { el.hidden = !visible[el.dataset.only]; });
+    document.querySelectorAll('.sidebar [data-only], .topbar [data-only]').forEach((el) => { el.hidden = !visible[el.dataset.only]; });
   };
   renderWho();
 
