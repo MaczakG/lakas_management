@@ -321,6 +321,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .nav-item .ico{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:color .2s ease;}
 .nav-item .ico svg{width:18px;height:18px;}
 .nav-item:hover,.nav-item:hover .ico{color:var(--accent);}
+/* Az aktív és a rámutatott menüpont halványszürke hátteret kap; a sávok hézag nélkül érnek egymáshoz. */
+.nav-item:hover,.nav-item.active{background:var(--surface-sunken);}
 /* Az aktív menüpont a fő színű, és az oldalsáv jobb szélén függőleges csík jelzi. */
 .nav-item.active{color:var(--accent);font-weight:600;}
 .nav-item.active .ico{color:var(--accent);}
