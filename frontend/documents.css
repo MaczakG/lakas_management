@@ -35,7 +35,10 @@
 .doc-ico svg{width:15px;height:15px;}
 .doc-ico i{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-style:normal;font-size:8.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);}
 .doc-ico.k-pdf{background:#FBEFEC;border-color:#F1D3CC;color:#A33A26;}
-.doc-ico.k-pdf i{color:#A33A26;}
+.doc-ico.k-pdf i{display:none;}
+/* PDF: egyszerű, nagyobb PDF-ikon (Phosphor file-pdf, benne a „PDF” felirat), külön szöveg nélkül. */
+.doc-ico.k-pdf{align-items:center;padding-top:0;}
+.doc-ico.k-pdf svg{width:24px;height:24px;}
 .doc-ico.k-image,.doc-ico.k-image-other{background:#EEF2F8;border-color:#D5DEEB;color:#3A5A8C;}
 .doc-ico.k-image i,.doc-ico.k-image-other i{color:#3A5A8C;}
 .doc-ico.k-sheet{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-deep);}

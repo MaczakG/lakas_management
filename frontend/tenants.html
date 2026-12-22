@@ -21,17 +21,16 @@
       <button class="btn btn-primary" id="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új bérlő</button>
     </div>
 
-    <div class="toolbar">
-      <div class="search-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján…">
-      </div>
-    </div>
-
     <div class="card-table">
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
+          <input type="text" id="search-input" placeholder="Keresés név alapján…">
+        </div>
+      </div>
       <table>
         <thead>
-          <tr><th>Név</th><th>Elérhetőség</th><th>Ingatlan</th><th class="num">Egyenleg</th><th>Beköltözés</th><th>Kiköltözés</th><th></th></tr>
+          <tr><th>Név</th><th>Elérhetőség</th><th>Ingatlan</th><th class="num">Egyenleg</th><th>Beköltözés</th><th>Kiköltözés</th><th class="chev-col"></th></tr>
         </thead>
         <tbody id="tenants-tbody">
           <tr class="empty-row"><td colspan="7">Betöltés…</td></tr>
@@ -137,10 +136,7 @@ function renderTenants() {
       <td class="num">${Number(t.balance) > 0 ? `<span class="bal-due" title="Tartozás">${formatCurrency(t.balance)}</span>` : Number(t.balance) < 0 ? `<span class="bal-over" title="Túlfizetés">${formatCurrency(t.balance)}</span>` : '<span class="dim">–</span>'}</td>
       <td>${formatDate(t.moveInDate)}</td>
       <td class="nowrap">${formatDate(t.moveOutDate)}</td>
-      <td class="row-actions">
-        <button class="icon-btn edit" type="button" title="Szerkesztés" aria-label="${escapeHtml(t.name)} szerkesztése" onclick="event.stopPropagation(); editTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
-        <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(t.name)} törlése" onclick="event.stopPropagation(); deleteTenant('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>
-      </td>
+      <td class="chev-col"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#chevron-left"/></svg></td>
     </tr>
   `).join('');
 }
@@ -161,30 +157,6 @@ document.getElementById('add-btn').addEventListener('click', () => { editingId =
 document.getElementById('modal-close').addEventListener('click', closeModal);
 document.getElementById('cancel-btn').addEventListener('click', closeModal);
 document.getElementById('search-input').addEventListener('input', renderTenants);
-
-window.editTenant = (id) => {
-  const t = tenants.find((x) => x.id === id);
-  if (!t) return;
-  editingId = id;
-  document.getElementById('f-name').value = t.name;
-  document.getElementById('f-email').value = t.email || '';
-  document.getElementById('f-phone').value = t.phone || '';
-  document.getElementById('f-address').value = t.address || '';
-  document.getElementById('f-taxid').value = t.taxId || '';
-  document.getElementById('f-property').value = t.propertyId || '';
-  fillCurrencies(t.rentCurrency || 'HUF');
-  document.getElementById('f-move-in').value = t.moveInDate || '';
-  document.getElementById('f-move-out').value = t.moveOutDate || '';
-  document.getElementById('f-lease-end').value = t.leaseEndDate || '';
-  document.getElementById('f-notes').value = t.notes || '';
-  openModal('Bérlő szerkesztése');
-};
-
-window.deleteTenant = async (id) => {
-  if (!(await uiConfirm('Biztosan törlöd ezt a bérlőt?', { title: 'Törlés', confirmText: 'Törlés', danger: true }))) return;
-  const res = await apiFetch(`/api/tenants/${id}`, { method: 'DELETE' });
-  if (res.ok || res.status === 204) loadData();
-};
 
 document.getElementById('tenant-form').addEventListener('submit', async (e) => {
   e.preventDefault();

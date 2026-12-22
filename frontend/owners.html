@@ -21,17 +21,16 @@
       <button class="btn btn-primary" id="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#plus"/></svg>Új tulajdonos</button>
     </div>
 
-    <div class="toolbar">
-      <div class="search-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
-        <input type="text" id="search-input" placeholder="Keresés név alapján…">
-      </div>
-    </div>
-
     <div class="card-table">
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#search"/></svg>
+          <input type="text" id="search-input" placeholder="Keresés név alapján…">
+        </div>
+      </div>
       <table>
         <thead>
-          <tr><th>Név</th><th>Elérhetőség</th><th>Adószám</th><th>Cím</th><th></th></tr>
+          <tr><th>Név</th><th>Elérhetőség</th><th>Adószám</th><th>Cím</th><th class="chev-col"></th></tr>
         </thead>
         <tbody id="owners-tbody">
           <tr class="empty-row"><td colspan="5">Betöltés…</td></tr>
@@ -101,10 +100,7 @@ function renderOwners() {
       <td>${escapeHtml(o.email || '–')}</td>
       <td>${escapeHtml(o.taxId || '–')}</td>
       <td>${o.address ? escapeHtml(o.address) : '–'}</td>
-      <td class="row-actions">
-        <button class="icon-btn edit" type="button" title="Szerkesztés" aria-label="${escapeHtml(o.name)} szerkesztése" onclick="event.stopPropagation(); editOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#pen-line"/></svg></button>
-        <button class="icon-btn danger" type="button" title="Törlés" aria-label="${escapeHtml(o.name)} törlése" onclick="event.stopPropagation(); deleteOwner('${o.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#trash"/></svg></button>
-      </td>
+      <td class="chev-col"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#chevron-left"/></svg></td>
     </tr>
   `).join('');
 }
@@ -124,26 +120,6 @@ document.getElementById('add-btn').addEventListener('click', () => { editingId =
 document.getElementById('modal-close').addEventListener('click', closeModal);
 document.getElementById('cancel-btn').addEventListener('click', closeModal);
 document.getElementById('search-input').addEventListener('input', renderOwners);
-
-window.editOwner = (id) => {
-  const o = owners.find((x) => x.id === id);
-  if (!o) return;
-  editingId = id;
-  document.getElementById('f-name').value = o.name;
-  document.getElementById('f-email').value = o.email || '';
-  document.getElementById('f-phone').value = o.phone || '';
-  document.getElementById('f-taxid').value = o.taxId || '';
-  document.getElementById('f-bank').value = o.bankAccount || '';
-  document.getElementById('f-address').value = o.address || '';
-  document.getElementById('f-notes').value = o.notes || '';
-  openModal('Tulajdonos szerkesztése');
-};
-
-window.deleteOwner = async (id) => {
-  if (!(await uiConfirm('Biztosan törlöd ezt a tulajdonost?', { title: 'Törlés', confirmText: 'Törlés', danger: true }))) return;
-  const res = await apiFetch(`/api/owners/${id}`, { method: 'DELETE' });
-  if (res.ok || res.status === 204) loadOwners();
-};
 
 document.getElementById('owner-form').addEventListener('submit', async (e) => {
   e.preventDefault();
