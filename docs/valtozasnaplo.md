@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.8** — Oldalsáv: az aktív menüpont halványszürke hátteret kap, és rámutatáskor is beszürkül; a szürke
+  sávok hézag nélkül érnek egymáshoz.
 - **2026.12.22.7** — Sarkosabb csempék: a típus-ikoncsempék (Teendők, csengő, események) és a dátumcsempék
   (Közelgő határidők) sarka 4 px-re lekerekített, sarkosabb, mint a kártyáké.
 - **2026.12.22.6** — Egybefüggő fejléc (asztali nézet): a felső sáv a teljes szélességben fut, a logó benne ül bal
