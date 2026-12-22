@@ -125,7 +125,7 @@ document.getElementById('delete-btn').addEventListener('click', async () => {
   renderSummary();
   renderProperties();
   renderInvoices();
-  setupTabs('ownerDetailTab', 'overview');
+  setupTabs('overview');
   mountDocuments({
     scope: { ownerId },
     container: '#documents-body',

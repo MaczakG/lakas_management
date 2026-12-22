@@ -331,7 +331,7 @@ document.getElementById('delete-btn').addEventListener('click', async () => {
   renderSummary();
   renderInvoices();
   renderLedger();
-  setupTabs('tenantDetailTab', 'overview');
+  setupTabs('overview');
   mountDocuments({
     scope: { tenantId },
     container: '#documents-body',

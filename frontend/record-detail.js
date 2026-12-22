@@ -129,8 +129,8 @@ function layoutMasonry() {
 let detailResizeTimer;
 window.addEventListener('resize', () => { clearTimeout(detailResizeTimer); detailResizeTimer = setTimeout(layoutMasonry, 120); });
 
-// Fülek: a választott fül oldalanként megmarad (storageKey).
-function setupTabs(storageKey, fallback) {
+// Az adatlap mindig az első fülön nyílik; csak a címben megadott #fülnév (pl. teendőből, dokumentumról visszalépve) visz máshova.
+function setupTabs(fallback) {
   const activate = (name) => {
     document.querySelectorAll('.record-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.record-tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
@@ -139,15 +139,10 @@ function setupTabs(storageKey, fallback) {
     if (document.querySelector(`.record-tab-pane[data-pane="${name}"] #masonry`)) layoutMasonry();
     // A több sorba törő mezők magassága is csak láthatóan mérhető.
     window.dispatchEvent(new Event('resize'));
-    try { localStorage.setItem(storageKey, name); } catch { /* privát mód */ }
   };
   document.querySelectorAll('.record-tab').forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab)));
-  let saved = null;
-  try { saved = localStorage.getItem(storageKey); } catch { /* privát mód */ }
-  // #fülnév a címben (pl. a dokumentum adatlapjáról visszalépve: …#documents) elsőbbséget kap.
   const fromHash = location.hash.slice(1);
-  if (document.querySelector(`.record-tab[data-tab="${fromHash}"]`)) saved = fromHash;
-  activate(document.querySelector(`.record-tab[data-tab="${saved}"]`) ? saved : fallback);
+  activate(document.querySelector(`.record-tab[data-tab="${fromHash}"]`) ? fromHash : fallback);
 }
 
 function renderInvoiceTable(invoices, emptyText, { showProperty = true, showTenant = true, showPeriod = true, from = '' } = {}) {
