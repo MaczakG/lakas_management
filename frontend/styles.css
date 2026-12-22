@@ -330,6 +330,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* Felső sáv a tartalom fölött: jobbra a bejelentkezett felhasználó és a kilépés. */
 .topbar{grid-row:1;grid-column:2;height:64px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px;
   background:var(--surface);box-shadow:0 7px 26px rgba(154,154,204,0.1);z-index:1;}
+/* Egybefüggő fejléc (asztali nézet): a felső sáv a teljes szélességben fut, a logó benne ül bal oldalt, az oldalsáv
+   alatta kezdődik. Mobilon marad a régi: a logó a kinyíló menüben. */
+@media (min-width:769px){
+  /* Az oldalsáv nem képez saját réteget, így a fejléc árnyéka rá is ráesik, a logó pedig a fejléc fölött marad. */
+  .app:has(.topbar) .sidebar{grid-row:2;z-index:auto;}
+  .app:has(.topbar) .topbar{grid-column:1 / -1;z-index:3;box-shadow:0 2px 10px rgba(15,23,42,0.10),0 1px 0 rgba(15,23,42,0.05);}
+  .app:has(.topbar) .brand{position:fixed;top:0;left:0;width:240px;height:64px;z-index:4;border-bottom:0;justify-content:flex-start;padding:0 24px;}
+}
 .sidebar-footer{display:flex;align-items:center;gap:10px;min-width:0;}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent-deep);display:flex;align-items:center;
   justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;}

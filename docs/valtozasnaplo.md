@@ -4,6 +4,8 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.6** — Egybefüggő fejléc (asztali nézet): a felső sáv a teljes szélességben fut, a logó benne ül bal
+  oldalt, az oldalsáv alatta kezdődik; a fejléc alatt finom árnyék. Mobilon nem változott.
 - **2026.12.22.5** — Bizonylatok: új Művelet oszlop, PDF a böngésző nézegetőjében.
   - Minden bizonylattáblában (ingatlan, bérlő, tulajdonos adatlap) a sor végén nyomtatás gomb és „…” gomb.
   - A nyomtatás gomb a PDF-et a böngésző saját PDF-nézegetőjében, új ablakban nyitja meg (onnan nyomtatható).
