@@ -9,7 +9,6 @@ requireAuth();
 
   const { MONTH_SHORT, huf, inYear } = VizCharts;
 
-  const MONTH_LOWER = MONTH_NAMES.map((m) => m.toLowerCase());
   const link = (href, text) => `<a class="dash-link" href="${href}">${escapeHtml(text)}</a>`;
   const names = (list, max = 2) => list.length <= max ? list.join(', ') : `${list.slice(0, max).join(', ')} és még ${list.length - max}`;
 
@@ -169,76 +168,4 @@ requireAuth();
   window.addEventListener('utility-saved', () => load(data?.year));
   // A Bizonylatok menüpont megszűnt: a bizonylat közvetlenül innen készíthető (a kiválasztott ingatlanra, ha van).
   $('create-invoice-btn').addEventListener('click', () => openInvoiceCreateDialog({ propertyId: data?.propertyId || null, onDone: () => load(data?.year) }));
-
-  // ---------- F-51: a mutatók a megfelelő menüpontra visznek; F-46: kintlévőség részletezése ----------
-  document.querySelectorAll('.kpi.is-link').forEach((card) => {
-    const go = () => {
-      if (card.dataset.action === 'outstanding') { openOutstanding(); return; }
-      const pid = data?.propertyId;
-      // Egy ingatlanra szűrve a Rezsi az ingatlan Pénzügyek fülére visz (F-58).
-      if (pid && card.dataset.href === 'utility-entry.html') { location.href = `property-detail.html?id=${encodeURIComponent(pid)}#utility`; return; }
-      location.href = card.dataset.href + (pid && card.dataset.href !== 'invoice-bundles.html' ? `?id=${encodeURIComponent(pid)}` : '');
-    };
-    card.addEventListener('click', (e) => { if (!e.target.closest('a,button')) go(); });
-    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-  });
-
-  async function sendReminder(tenantId, name) {
-    if (!(await uiConfirm(`Kiküldjük a fizetési felszólítást ${name} részére? Az e-mail a lejárt bizonylatokat, a hátralékot és a bankszámlaszámot tartalmazza.`,
-      { title: 'Fizetési felszólítás', confirmText: 'Kiküldés' }))) return null;
-    const res = await apiFetch(`/api/outstanding/${encodeURIComponent(tenantId)}/reminder`, { method: 'POST' });
-    const body = await readJson(res);
-    if (!res.ok) { await uiAlert(errorMessage(res, body, 'Nem sikerült kiküldeni a felszólítást.'), { title: 'Felszólítás' }); return null; }
-    await uiAlert(`A felszólítás elment ${name} részére.`, { title: 'Felszólítás elküldve' });
-    return body;
-  }
-
-  document.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-remind]');
-    if (!b) return;
-    e.preventDefault();
-    b.disabled = true;
-    try {
-      const r = await sendReminder(b.dataset.remind, b.dataset.name);
-      if (r && b.closest('.os-row')) b.closest('.os-row').querySelector('.os-sent').textContent = `felszólítva: ${formatDate(new Date().toISOString().slice(0, 10))}`;
-    } finally { b.disabled = false; }
-  });
-
-  async function openOutstanding() {
-    const res = await apiFetch(`/api/outstanding${data?.propertyId ? `?propertyId=${encodeURIComponent(data.propertyId)}` : ''}`);
-    const list = res.ok ? await res.json() : [];
-    const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
-    const period = (i) => `${i.year}. ${MONTH_LOWER[i.month - 1]}`;
-    overlay.innerHTML = `
-      <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="os-title">
-        <div class="modal-head"><div><h2 id="os-title">Kintlévőség</h2><p>Melyik bérlő tartozik, és melyik bizonylatból adódik.</p></div>
-          <button class="modal-close" type="button" data-x aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/icons.svg#x"/></svg></button></div>
-        <div class="modal-body os-body">${list.length ? list.map((t) => `
-          <section class="os-row">
-            <div class="os-head">
-              <div><a class="os-name" href="tenant-detail.html?id=${encodeURIComponent(t.tenantId)}#balance">${escapeHtml(t.tenantName)}</a>
-                <div class="os-sub">${escapeHtml(t.propertyName || 'nincs ingatlan')} · <span class="os-sent">${t.reminderSentAt ? `felszólítva: ${formatDate(t.reminderSentAt.slice(0, 10))}` : 'még nem volt felszólítva'}</span></div></div>
-              <div class="os-amount"><b>${huf(t.balance)}</b><small>${t.overdueAmount > 0 ? `ebből lejárt: ${huf(t.overdueAmount)}` : 'nincs lejárt'}</small></div>
-            </div>
-            ${t.invoices.length ? `<table class="os-table"><thead><tr><th>Bizonylat</th><th>Időszak</th><th>Határidő</th><th class="num">Nyitott</th></tr></thead><tbody>${t.invoices.map((i) => `
-              <tr><td><a class="link" href="invoice-detail.html?id=${encodeURIComponent(i.id)}">${escapeHtml(i.number)}</a></td><td>${period(i)}</td>
-                <td>${formatDate(i.dueDate)}${i.overdue ? ' <span class="status-tag missing">lejárt</span>' : ''}</td><td class="num">${huf(i.open)}</td></tr>`).join('')}</tbody></table>`
-              : '<p class="os-note">A tartozás utólagos rezsiből vagy bizonylathoz nem kötött tételből adódik, ld. a bérlő egyenlegét.</p>'}
-            <div class="os-actions">
-              ${t.overdueAmount > 0 && t.email ? `<button class="btn btn-secondary btn-sm" type="button" data-remind="${escapeHtml(t.tenantId)}" data-name="${escapeHtml(t.tenantName)}">Felszólítás küldése</button>` : ''}
-              <a class="btn btn-secondary btn-sm" href="tenant-detail.html?id=${encodeURIComponent(t.tenantId)}#balance">Egyenleg</a>
-              ${t.propertyId ? `<a class="btn btn-secondary btn-sm" href="property-detail.html?id=${encodeURIComponent(t.propertyId)}#payments">Befizetések</a>` : ''}
-            </div>
-          </section>`).join('') : '<div class="panel-empty">Minden bérlő rendezett.</div>'}
-        </div>
-      </div>`;
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add('open'));
-    const close = () => { overlay.classList.remove('open'); setTimeout(() => overlay.remove(), 200); document.removeEventListener('keydown', onKey); };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    overlay.querySelector('[data-x]').addEventListener('click', close);
-    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
-  }
 })();

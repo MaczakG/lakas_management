@@ -4,6 +4,9 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.4** — Vezérlőpult: a négy mutatócsempe (Kiállítva, Befizetve, Kintlévőség, Rezsi) csak mutat, nem
+  kattintható. A Kintlévőség csempe eddig a bérlőnkénti részletező ablakot nyitotta, ahonnan fizetési felszólítás is
+  küldhető volt; az ablak megszűnt, így a felszólítás most a felületről nem küldhető (a szerveroldali funkció megmaradt).
 - **2026.12.22.3** — Az ingatlan, bérlő és tulajdonos adatlapja mindig az első (Áttekintés) fülön nyílik; eddig az
   utoljára nézett fülön nyílt, ami egy másik tételnél véletlenszerűnek tűnt. A célzott hivatkozások (pl. teendőből a
   Rezsi vagy az Egyenleg, dokumentumról visszalépve a Dokumentumok) továbbra is a megfelelő fülre visznek.
