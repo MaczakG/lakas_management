@@ -30,7 +30,6 @@
     Tenant: (id) => `tenant-detail.html?id=${id}`,
     Owner: (id) => `owner-detail.html?id=${id}`,
     Invoice: (id) => `invoice-detail.html?id=${id}`,
-    Document: (id) => `document-detail.html?id=${id}`,
   };
   const VISIBLE_CHANGES = 4;
 

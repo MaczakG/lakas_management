@@ -57,7 +57,7 @@
   // Az Árfolyamok a Beállítások alá tartozik.
   const activePage = { 'property-detail.html': 'properties.html', 'tenant-detail.html': 'tenants.html', 'owner-detail.html': 'owners.html',
     'exchange-rates.html': 'settings.html', 'utility-entry.html': 'properties.html', 'invoice-bundles.html': 'dashboard.html',
-    'document-detail.html': fromPage || 'properties.html', 'invoice-detail.html': fromPage || 'invoice-bundles.html' }[page] || page;
+    'invoice-detail.html': fromPage || 'invoice-bundles.html' }[page] || page;
   window.__currentPage = page;
   // A Felhasználók és a Beállítások a fejlécben ül: az aktív oldal ikonja ott kap kiemelést.
   document.querySelectorAll('.topbar .hdr-btn[href]').forEach((a) => {
