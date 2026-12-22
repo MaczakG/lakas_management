@@ -115,8 +115,6 @@
 .doc-detail{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;}
 .doc-detail.no-preview{grid-template-columns:minmax(0,760px);}
 .doc-side{display:flex;flex-direction:column;gap:14px;min-width:0;}
-.detail-sub .sep,.doc-preview-title .sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--line-strong);margin:0 8px;vertical-align:middle;}
-.doc-file-name{overflow-wrap:anywhere;}
 .prop-sub{display:block;font-size:12px;font-weight:500;color:var(--muted);}
 .doc-versions{display:flex;flex-direction:column;padding:6px;}
 .doc-version{display:flex;align-items:center;gap:6px;border-radius:var(--radius-sm);padding-right:6px;}
@@ -136,45 +134,14 @@
 .doc-log-row small{font-size:12px;color:var(--muted);}
 .doc-log-row time{font-size:12px;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
 
-.doc-preview{position:sticky;top:16px;height:calc(100vh - 32px);min-height:480px;display:flex;flex-direction:column;overflow:hidden;}
-.doc-preview .panel-head{flex-shrink:0;}
-.doc-preview-title{font-size:13.5px;min-width:0;}
-.doc-preview-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
-.pv-old{color:var(--amber);font-weight:600;}
-.pv-zoom{display:flex;align-items:center;gap:4px;flex-shrink:0;}
-.pv-zoom .icon-btn svg{width:14px;height:14px;}
-.pv-zoom-val{min-width:58px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--font-body);
-  font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-variant-numeric:tabular-nums;}
-.pv-zoom-val:hover{border-color:var(--line-strong);color:var(--ink);}
-.pv-zoom[hidden]{display:none;}
-
-/* ---------- Előnézet (a dokumentum adatlapján) ---------- */
-.dv-stage{flex:1;min-height:0;overflow:auto;outline:none;background:#EDEFEC;border-radius:0 0 var(--radius-lg) var(--radius-lg);}
-.dv-pdf{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;min-width:min-content;}
-.dv-page{background:#fff;box-shadow:0 1px 2px rgba(36,48,44,.12),0 4px 14px -6px rgba(36,48,44,.18);flex-shrink:0;}
-.dv-page canvas{display:block;width:100%;height:100%;}
-.dv-image{min-height:100%;display:flex;align-items:flex-start;justify-content:center;padding:24px;width:max-content;min-width:100%;}
-.dv-image img{display:block;max-width:none;background:#fff;box-shadow:0 1px 2px rgba(36,48,44,.12),0 4px 14px -6px rgba(36,48,44,.18);}
-.dv-text{margin:24px auto;max-width:900px;background:#fff;padding:24px 28px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--ink);
-  white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(36,48,44,.12);}
-.dv-loading{height:100%;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink-soft);font-size:13.5px;font-weight:500;}
-.dv-spinner{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent-border);border-top-color:var(--accent);animation:dv-spin .8s linear infinite;}
-@keyframes dv-spin{to{transform:rotate(360deg);}}
-.dv-message{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;}
-.dv-message > svg{width:34px;height:34px;color:var(--muted);}
-.dv-message h3{font-family:var(--font-display);font-size:17px;font-weight:600;color:var(--ink);}
-.dv-message p{max-width:420px;font-size:13.5px;color:var(--ink-soft);line-height:1.55;}
-.dv-message .btn{margin-top:6px;}
 
 @media (max-width:1100px){
   .doc-detail{grid-template-columns:minmax(0,1fr);}
-  .doc-preview{position:static;height:75vh;}
 }
 @media (max-width:760px){
   .doc-table thead th:nth-child(3),.doc-table tbody td:nth-child(3),
   .doc-table thead th:nth-child(5),.doc-table tbody td:nth-child(5){display:none;}
   .doc-name-cell{width:100%;}
-  .dv-pdf,.dv-image{padding:12px;}
   .dt-row{grid-template-columns:auto minmax(0,1fr) auto;}
   .dt-count{display:none;}
 }
@@ -182,7 +149,7 @@
   .doc-table thead th:nth-child(2),.doc-table tbody td:nth-child(2),
   .doc-table thead th:nth-child(4),.doc-table tbody td:nth-child(4){display:none;}
 }
-@media (prefers-reduced-motion: reduce){ .doc-up-bar span{transition:none;} .dv-spinner{animation-duration:2s;} }
+@media (prefers-reduced-motion: reduce){ .doc-up-bar span{transition:none;} }
 
 /* ---------- Számla adatlapja ---------- */
 .inv-total td{font-weight:600;color:var(--ink);background:var(--surface-2);}
@@ -194,3 +161,11 @@
 .inv-related-row:hover{background:var(--surface-2);}
 .inv-related-row .mono{color:var(--ink);font-weight:600;}
 .inv-related-meta{font-size:12px;color:var(--muted);}
+
+/* A dokumentum „…” és „Verziók és napló” ablaka (a megszűnt adatlap helyett). */
+.doc-modal-overlay .modal-footer:empty{display:none;}
+.doc-menu-actions{padding:6px 0 10px;}
+.doc-hist-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 6px;}
+.doc-modal-overlay .doc-versions{padding:0 0 10px;}
+.doc-modal-overlay .doc-version-main{cursor:default;}
+.doc-modal-overlay .doc-log{padding:0 0 4px;}

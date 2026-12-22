@@ -4,6 +4,14 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.15** — Dokumentumok: megnyitás a böngészőben, a dokumentum adatlapja megszűnt.
+  - A PDF és a kép a böngésző saját nézegetőjében nyílik meg új ablakban (a névre vagy a szem gombra kattintva);
+    a többi fájl (Word, Excel, szöveg) letöltődik. A beépített előnézet (PDF.js) kikerült.
+  - A sor végén Művelet oszlop: megnyitás és „…” gomb. A „…” ablakban: Adatok szerkesztése (név, típus, ingatlan,
+    bérlő, tulajdonos, megjegyzés), Új verzió feltöltése, Verziók és napló (minden verzió megnyitható/letölthető),
+    Letöltés, Törlés.
+  - A rezsitételek mellékletei és az elkészült átadás-átvételi jegyzőkönyv is így nyílik meg (a jegyzőkönyv elkészülte
+    után kérdés: „Megnyitod most?”). A Naplóban a dokumentumok neve már nem hivatkozás.
 - **2026.12.22.14** — E-mailek és PDF-ek az alkalmazás arculatával.
   - Minden kimenő e-mail (bizonylat, felszólítás, emlékeztetők, regisztráció, meghívó, jelszó, előfizetés): szürke
     háttéren fehér kártya vékony kobaltkék felső csíkkal, fölötte a házas logó és a „Lakáskezelő” felirat, Poppins betű

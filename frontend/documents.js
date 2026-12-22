@@ -1,7 +1,7 @@
 // Dokumentumok: a Dokumentumok fül az ingatlan, bérlő és tulajdonos adatlapján (lista típus-szűrővel, feltöltés
-// gombbal vagy behúzással, több fájl egyszerre, folyamatjelzővel), a szerkeszthető dokumentumtípusok ablaka, és
-// az előnézet, amit a dokumentum adatlapja (document-detail.html) használ. PDF-nél a PDF.js rajzolja ki az
-// oldalakat (saját szerverről, assets/pdfjs), képnél a kép, szövegnél a szöveg jelenik meg; a többi letölthető.
+// gombbal vagy behúzással, több fájl egyszerre, folyamatjelzővel), a szerkeszthető dokumentumtípusok ablaka, és a
+// dokumentum „…” ablaka (adatok, új verzió, verziók és napló, letöltés, törlés). Külön adatlap nincs: a PDF és a kép a
+// böngésző saját nézegetőjében nyílik meg új ablakban, a többi fájl letöltődik.
 //
 // Használat a fülön: mountDocuments({ scope: { propertyId } | { tenantId } | { ownerId }, container, count,
 //   uploadButton, links: async (doc?) => [{ key: 'tenantId', label, options: [{ value, label }], value, hint }] })
@@ -12,7 +12,6 @@
   const ACCEPT = EXTENSIONS.map((e) => `.${e}`).join(',');
   const MANAGE = '__manage';
   // 100% = valódi méret (PDF: 1 pont = 1/72 hüvelyk, a képernyőn 96 px/hüvelyk); alapból 60%.
-  const DEFAULT_ZOOM = 0.6;
   const PDF_CSS_SCALE = 96 / 72;
 
   const ext = (name) => (String(name).match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
@@ -285,218 +284,27 @@
     }
   }
 
-  let pdfjs = null;
-  function loadPdfjs() {
-    if (!pdfjs) {
-      pdfjs = import(new URL('assets/pdfjs/pdf.min.js', location.href).href).then((m) => {
-        m.GlobalWorkerOptions.workerSrc = new URL('assets/pdfjs/pdf.worker.min.js', location.href).href;
-        return m;
-      });
-      pdfjs.catch(() => { pdfjs = null; });
+  // PDF-et és képet a böngésző saját nézegetője nyit meg, új ablakban; minden más fájl letöltődik. Az ablakot
+  // rögtön, a kattintásra nyitjuk (különben a böngésző felugróablak-tiltója megfogná), a fájl utána töltődik bele.
+  const opensInBrowser = (d) => ['pdf', 'image'].includes(kindOf(d));
+  async function showInWindow(w, blob, contentType) {
+    const url = URL.createObjectURL(new Blob([blob], { type: contentType }));
+    if (w) w.location.href = url; else window.open(url, '_blank');
+  }
+  async function openDocument(doc, v) {
+    const file = v || doc;
+    if (!opensInBrowser(file)) return downloadDocument(doc, v?.number, v?.fileName);
+    const w = window.open('', '_blank');
+    if (w) w.document.title = 'Betöltés…';
+    try {
+      await showInWindow(w, await fetchContent(doc, v?.number, 'view'), file.contentType);
+    } catch (e) {
+      w?.close();
+      uiAlert(e.message, { title: 'Megnyitás sikertelen' });
     }
-    return pdfjs;
   }
 
-  // ---------- előnézet ----------
-  // createPreview(stage, { onInfo }) — a stage görgethető elem; onInfo({ pages, page, zoom, zoomable }) a fejléchez.
-
-  function createPreview(stage, { onInfo } = {}) {
-    let zoom = DEFAULT_ZOOM;
-    let cleanup = () => {};
-    let applyZoom = () => {};
-    let info = { pages: 0, page: 0, zoomable: false };
-    let token = 0;
-    const emit = () => onInfo?.({ ...info, zoom });
-
-    function message(icon, title, text, onDownload) {
-      stage.innerHTML = `<div class="dv-message">${ICO(icon)}<h3></h3><p></p>${onDownload ? `<button class="btn btn-primary btn-sm" type="button">${ICO('download')}Letöltés</button>` : ''}</div>`;
-      stage.querySelector('h3').textContent = title;
-      stage.querySelector('p').textContent = text;
-      if (onDownload) stage.querySelector('button').addEventListener('click', onDownload);
-    }
-
-    // Dokumentum (adott verziójának) megjelenítése.
-    function show(doc, version) {
-      const v = version || { number: doc.currentVersion, fileName: doc.fileName, contentType: doc.contentType };
-      return showFile({ ...doc, fileName: v.fileName, contentType: v.contentType },
-        () => fetchContent(doc, v.number, 'view'), () => downloadDocument(doc, v.number, v.fileName));
-    }
-
-    // Tetszőleges fájl megjelenítése: file = { name, fileName, contentType }, load() → Promise<Blob>.
-    async function showFile(file, load, download) {
-      cleanup();
-      cleanup = () => {};
-      applyZoom = () => {};
-      const my = ++token;
-      zoom = DEFAULT_ZOOM;
-      info = { pages: 0, page: 0, zoomable: false };
-      emit();
-      stage.innerHTML = '<div class="dv-loading"><span class="dv-spinner"></span>Betöltés…</div>';
-      stage.scrollTop = 0;
-
-      const kind = kindOf(file);
-      if (kind === 'sheet' || kind === 'word' || kind === 'file') {
-        message(iconOf(file), 'Ehhez a fájltípushoz nincs előnézet', `${typeLabel(file)} fájl. Töltsd le, és nyisd meg a gépeden.`, download);
-        return;
-      }
-      let blob;
-      try {
-        blob = await load();
-      } catch (e) {
-        if (my === token) message('triangle-alert', 'Nem sikerült betölteni', e.message);
-        return;
-      }
-      if (my !== token) return;
-      if (kind === 'image' || kind === 'image-other') showImage(file, blob, download);
-      else if (kind === 'text') showText(blob);
-      else await showPdf(blob, download, my);
-    }
-
-    function showImage(file, blob, download) {
-      const url = URL.createObjectURL(blob);
-      stage.innerHTML = '<div class="dv-image"><img alt=""></div>';
-      const img = stage.querySelector('img');
-      img.alt = file.name;
-      applyZoom = () => { img.style.width = `${Math.max(1, Math.round(img.naturalWidth * zoom))}px`; };
-      img.addEventListener('load', () => {
-        // Nagy (pl. telefonos) fotónál a 60% is túl nagy lenne: akkor az ablakhoz igazítjuk.
-        const room = stage.clientWidth - 48;
-        if (img.naturalWidth * zoom > room) zoom = Math.max(0.05, Math.floor((room / img.naturalWidth) * 100) / 100);
-        info = { pages: 1, page: 1, zoomable: true };
-        applyZoom();
-        emit();
-      });
-      img.addEventListener('error', () => {
-        message('file-image', 'A böngésző nem tudja megjeleníteni ezt a képet', `${typeLabel(file)} formátum (pl. iPhone-fotó). Töltsd le, és nyisd meg a gépeden.`, download);
-        info = { pages: 0, page: 0, zoomable: false };
-        emit();
-      });
-      img.src = url;
-      cleanup = () => URL.revokeObjectURL(url);
-    }
-
-    async function showText(blob) {
-      const text = await blob.text();
-      stage.innerHTML = '<pre class="dv-text"></pre>';
-      stage.querySelector('pre').textContent = text;
-    }
-
-    async function showPdf(blob, download, my) {
-      let pdf;
-      try {
-        const lib = await loadPdfjs();
-        pdf = await lib.getDocument({
-          data: new Uint8Array(await blob.arrayBuffer()),
-          isEvalSupported: false,
-          standardFontDataUrl: new URL('assets/pdfjs/standard_fonts/', location.href).href,
-        }).promise;
-      } catch (e) {
-        if (my === token) {
-          message('triangle-alert', 'A PDF nem jeleníthető meg', e?.name === 'PasswordException'
-            ? 'A fájl jelszóval védett. Töltsd le, és nyisd meg a gépeden.'
-            : 'Lehet, hogy sérült a fájl. Letöltve próbáld megnyitni.', download);
-        }
-        return;
-      }
-      if (my !== token) { pdf.destroy(); return; }
-
-      const pageCount = pdf.numPages;
-      const first = await pdf.getPage(1);
-      const base = first.getViewport({ scale: 1 });
-      stage.innerHTML = '<div class="dv-pdf"></div>';
-      const wrap = stage.querySelector('.dv-pdf');
-      const pages = [];
-      for (let n = 1; n <= pageCount; n++) {
-        const el = document.createElement('div');
-        el.className = 'dv-page';
-        el.dataset.page = n;
-        el.innerHTML = '<canvas></canvas>';
-        wrap.appendChild(el);
-        pages.push({ n, el, size: n === 1 ? base : null, rendered: 0, task: null });
-      }
-      info = { pages: pageCount, page: 1, zoomable: true };
-      emit();
-
-      const scaleNow = () => zoom * PDF_CSS_SCALE;
-      const sizeAll = () => {
-        const s = scaleNow();
-        pages.forEach((p) => {
-          const vp = p.size || base;
-          p.el.style.width = `${Math.floor(vp.width * s)}px`;
-          p.el.style.height = `${Math.floor(vp.height * s)}px`;
-        });
-      };
-
-      async function render(p) {
-        const s = scaleNow();
-        if (p.rendered === s) return;
-        p.task?.cancel();
-        const page = p.n === 1 ? first : await pdf.getPage(p.n);
-        p.size = page.getViewport({ scale: 1 });
-        const vp = page.getViewport({ scale: s });
-        p.el.style.width = `${Math.floor(vp.width)}px`;
-        p.el.style.height = `${Math.floor(vp.height)}px`;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(vp.width * dpr);
-        canvas.height = Math.floor(vp.height * dpr);
-        p.task = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
-        try {
-          await p.task.promise;
-          p.el.replaceChildren(canvas);
-          p.rendered = s;
-        } catch { /* megszakítva (nagyítás, verzióváltás) */ }
-      }
-
-      const visible = new Set();
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          const p = pages[Number(en.target.dataset.page) - 1];
-          if (en.isIntersecting) { visible.add(p); render(p); } else visible.delete(p);
-        });
-      }, { root: stage, rootMargin: '800px 0px' });
-      pages.forEach((p) => observer.observe(p.el));
-
-      const onScroll = () => {
-        const mid = stage.scrollTop + stage.clientHeight / 3;
-        const current = pages.find((p) => p.el.offsetTop + p.el.offsetHeight > mid) || pages[pages.length - 1];
-        if (current.n !== info.page) { info.page = current.n; emit(); }
-      };
-      stage.addEventListener('scroll', onScroll, { passive: true });
-
-      applyZoom = () => {
-        const anchor = stage.scrollHeight ? stage.scrollTop / stage.scrollHeight : 0;
-        sizeAll();
-        stage.scrollTop = anchor * stage.scrollHeight;
-        visible.forEach(render);
-      };
-      sizeAll();
-      cleanup = () => {
-        observer.disconnect();
-        stage.removeEventListener('scroll', onScroll);
-        pages.forEach((p) => p.task?.cancel());
-        pdf.destroy();
-      };
-    }
-
-    function setZoom(z) {
-      zoom = Math.min(4, Math.max(0.1, Math.round(z * 100) / 100));
-      applyZoom();
-      emit();
-    }
-
-    return {
-      show,
-      showFile,
-      setZoom,
-      zoomIn: () => setZoom(zoom >= 1 ? zoom + 0.25 : zoom + 0.1),
-      zoomOut: () => setZoom(zoom > 1 ? zoom - 0.25 : zoom - 0.1),
-      reset: () => setZoom(DEFAULT_ZOOM),
-      destroy: () => { token++; cleanup(); },
-    };
-  }
-
-  // ---------- új verzió (a dokumentum adatlapjáról) ----------
+  // ---------- új verzió (a dokumentum „…” ablakából) ----------
 
   async function uploadNewVersion(doc, onProgress) {
     const [file] = await pickFile(false);
@@ -512,7 +320,7 @@
 
   window.Docs = {
     ICO, kindOf, iconOf, typeLabel, formatSize, formatDateTime, loadTypes, typeOptions, bindTypeSelects, openTypeManager,
-    createPreview, downloadDocument, uploadNewVersion, DEFAULT_ZOOM, MANAGE,
+    downloadDocument, openDocument, uploadNewVersion, MANAGE,
   };
 
   // ---------- az adatlap Dokumentumok füle ----------
@@ -537,7 +345,6 @@
 
     const keyOf = (d) => d.documentTypeId || 'none';
     const visibleDocs = () => (filter === 'all' ? docs : docs.filter((d) => keyOf(d) === filter));
-    const detailUrl = (d) => `document-detail.html?id=${encodeURIComponent(d.id)}&from=${scopeName}:${encodeURIComponent(scope[scopeKey])}`;
 
     function linkChips(d) {
       const chips = [];
@@ -572,11 +379,11 @@
       }
       const list = visibleDocs();
       listEl.innerHTML = `<table class="doc-table">
-        <thead><tr><th>Név</th><th>Típus</th><th>Kapcsolódik</th><th>Feltöltve</th><th class="num">Méret</th><th></th></tr></thead>
+        <thead><tr><th>Név</th><th>Típus</th><th>Kapcsolódik</th><th>Feltöltve</th><th class="num">Méret</th><th class="act-col">Művelet</th></tr></thead>
         <tbody>${list.map((d, i) => `
           <tr>
             <td class="doc-name-cell">
-              <a class="doc-open" href="${detailUrl(d)}">
+              <a class="doc-open" href="#" data-open="${i}" title="${opensInBrowser(d) ? 'Megnyitás új ablakban' : 'Letöltés'}">
                 <span class="doc-ico k-${kindOf(d)}">${ICO(iconOf(d))}<i>${escapeHtml(typeLabel(d))}</i></span>
                 <span class="doc-name"><b>${escapeHtml(d.name)}</b><small>${escapeHtml(d.note || d.fileName)}${d.currentVersion > 1 ? ` · ${d.currentVersion}. verzió` : ''}</small></span>
               </a>
@@ -585,10 +392,12 @@
             <td class="doc-links">${linkChips(d)}</td>
             <td class="doc-when">${formatDate(d.uploadedAt)}</td>
             <td class="num">${formatSize(d.sizeBytes)}</td>
-            <td class="num doc-actions">
-              <button class="icon-btn" type="button" data-download="${i}" title="Letöltés" aria-label="Letöltés">${ICO('download')}</button>
-              <button class="icon-btn danger" type="button" data-delete="${i}" title="Törlés" aria-label="Törlés">${ICO('trash')}</button>
-            </td>
+            <td class="act-col"><span class="invoice-actions">
+              ${opensInBrowser(d)
+                ? `<button class="icon-btn" type="button" data-open="${i}" title="Megnyitás új ablakban" aria-label="${escapeHtml(d.name)} megnyitása">${ICO('eye')}</button>`
+                : `<button class="icon-btn" type="button" data-open="${i}" title="Letöltés" aria-label="${escapeHtml(d.name)} letöltése">${ICO('download')}</button>`}
+              <button class="icon-btn" type="button" data-menu="${i}" title="További műveletek" aria-label="${escapeHtml(d.name)}: további műveletek" aria-haspopup="dialog">${ICO('ph-dots-three')}</button>
+            </span></td>
           </tr>`).join('')}</tbody></table>`;
     }
 
@@ -747,14 +556,127 @@
     const choose = async () => startUpload(await pickFile(true));
     uploadBtn?.addEventListener('click', choose);
     host.addEventListener('click', (e) => {
-      const b = e.target.closest('button');
+      const b = e.target.closest('button, a[data-open]');
       if (!b || !host.contains(b)) return;
       const list = visibleDocs();
-      if (b.hasAttribute('data-doc-upload')) choose();
+      if (b.dataset.open) { e.preventDefault(); openDocument(list[Number(b.dataset.open)]); }
+      else if (b.hasAttribute('data-doc-upload')) choose();
       else if (b.dataset.filter) { filter = b.dataset.filter; render(); }
-      else if (b.dataset.download) downloadDocument(list[Number(b.dataset.download)]);
-      else if (b.dataset.delete) remove(list[Number(b.dataset.delete)]);
+      else if (b.dataset.menu) openMenu(list[Number(b.dataset.menu)]);
     });
+
+    // ----- a dokumentum „…” ablaka -----
+
+    function openMenu(doc) {
+      const actions = [
+        ['edit', 'pen-line', 'Adatok szerkesztése', 'btn-secondary'],
+        ['version', 'upload', 'Új verzió feltöltése', 'btn-secondary'],
+        ['history', 'history', 'Verziók és napló', 'btn-secondary'],
+        ['download', 'download', 'Letöltés', 'btn-secondary'],
+        ['delete', 'trash', 'Törlés', 'btn-danger'],
+      ];
+      const { overlay, close } = openModal({
+        title: doc.name,
+        sub: `${doc.fileName} · ${formatSize(doc.sizeBytes)}${doc.currentVersion > 1 ? ` · ${doc.currentVersion}. verzió` : ''}`,
+        body: `<div class="inv-menu-actions doc-menu-actions">${actions.map(([act, ico, label, cls]) =>
+          `<button class="btn ${cls}" type="button" data-act="${act}">${ICO(ico)}${label}</button>`).join('')}</div>`,
+        footer: '',
+      });
+      overlay.querySelector('.modal').classList.add('inv-menu');
+      overlay.querySelector('[data-act]')?.focus();
+      overlay.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
+        const act = b.dataset.act;
+        close();
+        if (act === 'edit') editDocument(doc);
+        else if (act === 'version') {
+          const updated = await uploadNewVersion(doc);
+          if (updated) load();
+        } else if (act === 'history') openHistory(doc);
+        else if (act === 'download') downloadDocument(doc);
+        else if (act === 'delete') remove(doc);
+      }));
+    }
+
+    // Adatok: név, típus, kapcsolódó ingatlan / bérlő / tulajdonos, megjegyzés.
+    async function editDocument(doc) {
+      const [types, pRes, tRes, oRes] = await Promise.all([loadTypes(), apiFetch('/api/properties'), apiFetch('/api/tenants'), apiFetch('/api/owners')]);
+      const lists = { propertyId: pRes.ok ? await pRes.json() : [], tenantId: tRes.ok ? await tRes.json() : [], ownerId: oRes.ok ? await oRes.json() : [] };
+      const names = { propertyId: doc.propertyName, tenantId: doc.tenantName, ownerId: doc.ownerName };
+      const linkSelect = (key, label) => {
+        const opts = lists[key].map((x) => ({ value: x.id, label: x.name }));
+        if (doc[key] && !opts.some((o) => o.value === doc[key])) opts.push({ value: doc[key], label: names[key] || '–' });
+        return `<div class="field"><label for="de-${key}">${label}</label><select id="de-${key}"><option value="">– nincs –</option>${opts.map((o) =>
+          `<option value="${escapeHtml(o.value)}"${o.value === doc[key] ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select></div>`;
+      };
+      const { overlay, close } = openModal({
+        title: 'Dokumentum adatai',
+        sub: doc.fileName,
+        body: `<div class="form-error" data-de-error></div>
+          <div class="field"><label for="de-name">Név</label><input type="text" id="de-name" maxlength="200" value="${escapeHtml(doc.name)}"></div>
+          <div class="field"><label for="de-type">Dokumentumtípus</label><select id="de-type" data-type>${typeOptions(types, doc.documentTypeId || '')}</select></div>
+          ${linkSelect('propertyId', 'Ingatlan')}${linkSelect('tenantId', 'Bérlő')}${linkSelect('ownerId', 'Tulajdonos')}
+          <div class="field"><label for="de-note">Megjegyzés</label><textarea id="de-note" rows="2" maxlength="1000" placeholder="pl. mit tartalmaz">${escapeHtml(doc.note || '')}</textarea></div>`,
+        footer: '<button class="btn btn-secondary" type="button" data-doc-close>Mégse</button><button class="btn btn-primary" type="button" data-de-save>Mentés</button>',
+      });
+      bindTypeSelects(overlay);
+      const $ = (sel) => overlay.querySelector(sel);
+      $('#de-name').focus();
+      $('[data-de-save]').addEventListener('click', async () => {
+        const err = $('[data-de-error]');
+        const name = $('#de-name').value.trim();
+        if (!name) { err.textContent = 'Add meg a dokumentum nevét.'; err.classList.add('show'); return; }
+        const btn = $('[data-de-save]');
+        btn.disabled = true;
+        try {
+          const res = await apiFetch(`/api/documents/${doc.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              name, documentTypeId: $('#de-type').value || null, note: $('#de-note').value.trim() || null,
+              propertyId: $('#de-propertyId').value || null, tenantId: $('#de-tenantId').value || null, ownerId: $('#de-ownerId').value || null,
+            }),
+          });
+          if (!res.ok) { err.textContent = errorMessage(res, await readJson(res), 'Nem sikerült menteni.'); err.classList.add('show'); return; }
+          close();
+          load();
+        } finally { btn.disabled = false; }
+      });
+    }
+
+    // Verziók (mindegyik megnyitható / letölthető) és a dokumentum naplója.
+    async function openHistory(doc) {
+      const res = await apiFetch(`/api/documents/${doc.id}`);
+      if (!res.ok) { uiAlert(errorMessage(res, await readJson(res), 'Nem sikerült betölteni.'), { title: 'Verziók és napló' }); return; }
+      const data = await res.json();
+      const current = data.document;
+      const EVENT_TEXT = { Uploaded: 'Feltöltötte', NewVersion: 'Új verziót töltött fel', Viewed: 'Megtekintette', Downloaded: 'Letöltötte', Updated: 'Módosította az adatait' };
+      const { overlay } = openModal({
+        title: 'Verziók és napló',
+        sub: current.name,
+        wide: true,
+        body: `<h3 class="doc-hist-title">Verziók</h3>
+          <div class="doc-versions">${data.versions.map((v) => `
+            <div class="doc-version">
+              <span class="doc-version-main"><span class="v-badge">v${v.number}</span>
+                <span class="v-text"><b>${escapeHtml(v.fileName)}</b>
+                  <small>${formatDateTime(v.uploadedAt)} · ${formatSize(v.sizeBytes)}${v.uploadedByName ? ` · ${escapeHtml(v.uploadedByName)}` : ''}${v.number === current.currentVersion ? ' · jelenlegi' : ''}</small></span></span>
+              ${opensInBrowser(v) ? `<button class="icon-btn" type="button" data-v-open="${v.number}" title="Megnyitás új ablakban" aria-label="${v.number}. verzió megnyitása">${ICO('eye')}</button>` : ''}
+              <button class="icon-btn" type="button" data-v-download="${v.number}" title="Letöltés" aria-label="${v.number}. verzió letöltése">${ICO('download')}</button>
+            </div>`).join('')}</div>
+          <h3 class="doc-hist-title">Napló</h3>
+          <div class="doc-log">${data.events.length ? data.events.map((e) => `
+            <div class="doc-log-row">
+              <div><b>${escapeHtml(e.userName || 'Ismeretlen')}</b><small>${EVENT_TEXT[e.type] || escapeHtml(e.type)}${e.versionNumber ? ` · ${e.versionNumber}. verzió` : ''}</small></div>
+              <time>${formatDateTime(e.at)}</time>
+            </div>`).join('') : '<div class="panel-empty">Még nincs bejegyzés.</div>'}</div>`,
+        footer: '<button class="btn btn-secondary" type="button" data-doc-close>Bezárás</button>',
+      });
+      overlay.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-v-open], [data-v-download]');
+        if (!b) return;
+        const v = data.versions.find((x) => x.number === Number(b.dataset.vOpen || b.dataset.vDownload));
+        if (b.dataset.vOpen) openDocument(current, v); else downloadDocument(current, v.number, v.fileName);
+      });
+    }
 
     // Behúzás: a fájl a fül bármely részére ejthető.
     let dragDepth = 0;

@@ -137,7 +137,7 @@
 
   function attachmentsHtml(entry) {
     return (entry.attachments || []).map((a) => `
-      <span class="um-att">${ATTACH_ICON}<a href="document-detail.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener" title="Megnyitás új lapon">${escapeHtml(a.fileName)}</a>
+      <span class="um-att">${ATTACH_ICON}<a href="#" data-doc-open="${escapeHtml(a.id)}" title="Megnyitás új ablakban">${escapeHtml(a.fileName)}</a>
         <span class="dim">${sizeText(a.sizeBytes)}</span>
         <button type="button" title="Csatolmány törlése" aria-label="Csatolmány törlése: ${escapeHtml(a.fileName)}" onclick="window.__umDeleteAttachment('${a.id}')">${X_ICON}</button></span>`).join('');
   }

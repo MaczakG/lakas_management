@@ -497,7 +497,7 @@ async function renderUtility() {
         <td>${escapeHtml(u.note || '–')}</td>
         <td class="num">${u.isPending ? '<span class="status-tag warn">Kitöltendő</span>' : formatCurrency(u.amount)}</td>
         <td>${u.forwardBilled ? '<span class="status-tag inactive">Nem, tovább számlázandó</span>' : '<span class="status-tag paid">Igen</span>'}</td>
-        <td>${(u.attachments || []).length ? u.attachments.map((a) => `<a class="link" href="document-detail.html?id=${encodeURIComponent(a.id)}" onclick="event.stopPropagation()">${escapeHtml(a.fileName)}</a>`).join('<br>') : '<span class="dim">–</span>'}</td>
+        <td>${(u.attachments || []).length ? u.attachments.map((a) => `<a class="link" href="#" data-doc-open="${escapeHtml(a.id)}">${escapeHtml(a.fileName)}</a>`).join('<br>') : '<span class="dim">–</span>'}</td>
       </tr>`).join('')}
       <tr class="pd-total-row"><td class="cell-main">Összesen</td><td></td><td class="num cell-main">${formatCurrency(total)}</td><td colspan="2" class="dim">ebből a bérlőre terhelve: ${formatCurrency(billed)}</td></tr>
     </tbody></table>` : '<div class="panel-empty">Ebben a hónapban még nincs rezsitétel. A „Tétel hozzáadása” gombbal rögzíthetsz.</div>';
@@ -963,7 +963,13 @@ function protocolDialog() {
       const res = await apiFetch(`/api/properties/${propertyId}/move-in-info/protocol`, { method: 'POST', body: JSON.stringify(body) });
       if (!res.ok) { fail(errorMessage(res, await readJson(res), 'A jegyzőkönyvet nem sikerült elkészíteni.')); return; }
       const { documentId } = await res.json();
-      window.location.href = `document-detail.html?id=${encodeURIComponent(documentId)}&from=property:${encodeURIComponent(propertyId)}`;
+      // A jegyzőkönyv a Dokumentumok közé került; megnyitni a böngésző PDF-nézegetőjében lehet (új ablakban).
+      close();
+      activateTab('documents');
+      propertyDocs?.reload();
+      if (await uiConfirm('A jegyzőkönyv elkészült, és a Dokumentumok közé került. Megnyitod most?', { title: 'Jegyzőkönyv elkészült', confirmText: 'Megnyitás' })) {
+        openDocumentById(documentId);
+      }
     } catch {
       fail('A jegyzőkönyvet nem sikerült elkészíteni. Ellenőrizd az internetkapcsolatot.');
     } finally {
@@ -1110,10 +1116,11 @@ document.getElementById('save-owners-btn').addEventListener('click', async () =>
 
 // A fül egyszer épül fel (az első betöltéskor); a bérlő-választóban az ingatlan bérlői, a jelenlegi elöl.
 let documentsMounted = false;
+let propertyDocs = null;
 function mountPropertyDocuments() {
   if (documentsMounted) return;
   documentsMounted = true;
-  mountDocuments({
+  propertyDocs = mountDocuments({
     scope: { propertyId },
     container: '#documents-body',
     count: '#count-documents',

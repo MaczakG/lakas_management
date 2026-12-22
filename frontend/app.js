@@ -693,6 +693,35 @@ function todoTypeTile(kind) {
   return `<span class="type-tile type-${cls}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${icon}"/></svg></span>`;
 }
 
+// ---------- Dokumentum megnyitása azonosító alapján (pl. rezsitétel melléklete, jegyzőkönyv) ----------
+// PDF és kép a böngésző saját nézegetőjében, új ablakban; minden más fájl letöltődik. Az ablak rögtön, a kattintásra
+// nyílik (különben a felugróablak-tiltó megfogná), a fájl utána töltődik bele. <a data-doc-open="id"> bárhol működik.
+window.openDocumentById = async (id) => {
+  const w = window.open('', '_blank');
+  if (w) w.document.title = 'Betöltés…';
+  try {
+    const res = await apiFetch(`/api/documents/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(errorMessage(res, await readJson(res), 'A dokumentum nem található.'));
+    const doc = (await res.json()).document;
+    const viewable = doc.contentType === 'application/pdf' || /^image\/(jpeg|png|gif|webp)$/.test(doc.contentType || '');
+    if (!viewable) { w?.close(); await downloadFile(`/api/documents/${encodeURIComponent(id)}/content?purpose=download`, doc.fileName); return; }
+    const file = await fetch(`${API_BASE}/api/documents/${encodeURIComponent(id)}/content?purpose=view`, { headers: authHeaders() });
+    if (!file.ok) throw new Error((await readJson(file)).message || 'Nem sikerült betölteni a dokumentumot.');
+    const url = URL.createObjectURL(new Blob([await file.blob()], { type: doc.contentType }));
+    if (w) w.location.href = url; else window.open(url, '_blank');
+  } catch (e) {
+    w?.close();
+    uiAlert(e.message || 'Nem sikerült megnyitni a dokumentumot.', { title: 'Megnyitás sikertelen' });
+  }
+};
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('[data-doc-open]');
+  if (!a) return;
+  e.preventDefault();
+  e.stopPropagation(); // a sor saját kattintása (pl. szerkesztés) ne fusson le
+  openDocumentById(a.dataset.docOpen);
+}, true);
+
 // ---------- Teendők: a Vezérlőpult sorai és az „Összes teendő” felugró lista (Vezérlőpult, csengő) ----------
 function todoRowHtml(t) {
   const monthShort = ['jan', 'feb', 'már', 'ápr', 'máj', 'jún', 'júl', 'aug', 'szep', 'okt', 'nov', 'dec'];
