@@ -440,22 +440,75 @@ window.invoiceMarkPaidById = (id) => { const i = window.__invoiceCache.get(id); 
 // A bizonylat adatlapjának címe; a from paraméterrel tér vissza oda, ahonnan megnyitották.
 window.invoiceDetailUrl = (i, from) => `invoice-detail.html?id=${encodeURIComponent(i.id)}${from ? `&from=${encodeURIComponent(from)}` : ''}`;
 
-// A bizonylattáblák művelet-gombjai: megtekintés (a bizonylat adatlapja, PDF-előnézettel), PDF letöltése, újrapróbálás
-// (sikertelennél), fizetés rögzítése (zöld pipa), sztornózás (aktív, kiállított bizonylatnál).
-window.invoiceActionButtons = function (i, from) {
+// A bizonylat PDF-je a böngésző saját PDF-nézegetőjében, új ablakban (onnan nyomtatható). Az ablakot rögtön, a kattintásra
+// nyitjuk meg (különben a böngésző letiltaná), és a letöltött PDF-et utána töltjük bele.
+window.invoiceOpenPdf = async (id) => {
+  const w = window.open('', '_blank');
+  if (w) w.document.title = 'PDF betöltése…';
+  try {
+    const res = await fetch(`${API_BASE}/api/invoices/${id}/pdf`, { headers: authHeaders() });
+    if (res.status === 401) { w?.close(); clearAuth(); location.href = 'login.html'; return; }
+    if (!res.ok) throw new Error((await readJson(res)).message || 'Nem sikerült betölteni a PDF-et.');
+    const url = URL.createObjectURL(new Blob([await res.blob()], { type: 'application/pdf' }));
+    if (w) w.location.href = url; else window.open(url, '_blank');
+  } catch (e) {
+    w?.close();
+    uiAlert(e.message || 'Nem sikerült betölteni a PDF-et.', { title: 'PDF megnyitása' });
+  }
+};
+
+// A „…” gomb felugró ablaka: a bizonylat sorszáma és bérlője, alatta a használható műveletek egymás alatt.
+const invoiceMenuActions = (i) => [
+  invoiceCanBePaid(i) && ['pay', 'ph-hand-coins', 'Fizetés rögzítése', 'btn-secondary'],
+  invoiceIsActive(i) && i.status !== 'Failed' && ['cancel', 'x', 'Sztornó', 'btn-danger'],
+  i.status !== 'Failed' && ['download', 'download', 'Letöltés', 'btn-secondary'],
+  i.status === 'Failed' && invoiceIsActive(i) && ['retry', 'rotate-ccw', 'Újrapróbálás', 'btn-secondary'],
+].filter(Boolean);
+
+window.invoiceOpenMenu = (id) => {
+  const i = window.__invoiceCache.get(id);
+  if (!i) return;
+  const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${n}"/></svg>`;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal inv-menu" role="dialog" aria-modal="true" aria-labelledby="inv-menu-title">
+      <div class="modal-head"><div><h2 id="inv-menu-title"></h2><p></p></div>
+        <button class="modal-close" type="button" data-x aria-label="Bezárás">${icon('x')}</button></div>
+      <div class="modal-body inv-menu-actions">${invoiceMenuActions(i).map(([act, ico, label, cls]) =>
+        `<button class="btn ${cls}" type="button" data-act="${act}">${icon(ico)}${label}</button>`).join('')}</div>
+    </div>`;
+  overlay.querySelector('h2').textContent = i.number;
+  overlay.querySelector('.modal-head p').textContent = i.tenantName || 'Nincs bérlő';
+  document.body.appendChild(overlay);
+  const close = () => { overlay.classList.remove('open'); document.removeEventListener('keydown', onKey); setTimeout(() => overlay.remove(), 200); };
+  const onKey = (e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); };
+  document.addEventListener('keydown', onKey);
+  overlay.querySelector('[data-x]').addEventListener('click', close);
+  overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    close();
+    ({
+      pay: () => invoiceMarkPaid(i),
+      cancel: () => invoiceCancel(i.id, i.number, i.status === 'Sent'),
+      download: () => downloadFile(`/api/invoices/${i.id}/pdf`, `${i.number}.pdf`),
+      retry: () => invoiceRetry(i.propertyId, i.periodYear, i.periodMonth, i.propertyName),
+    })[b.dataset.act]();
+  }));
+  requestAnimationFrame(() => { overlay.classList.add('open'); overlay.querySelector('[data-act]')?.focus(); });
+};
+
+// A bizonylattáblák Művelet oszlopa: nyomtatás (a PDF a böngésző nézegetőjében, új ablakban) és „…” (a többi művelet
+// felugró ablakban: fizetés rögzítése, sztornó, letöltés; sikertelennél újrapróbálás).
+window.invoiceActionButtons = function (i) {
   const icon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="assets/icons/icons.svg#${id}"/></svg>`;
-  const buttons = [`<a class="icon-btn" href="${escapeHtml(invoiceDetailUrl(i, from))}" title="Megtekintés" aria-label="Bizonylat megtekintése">${icon('eye')}</a>`];
+  window.__invoiceCache.set(i.id, i);
+  const buttons = [];
   if (i.status !== 'Failed') {
-    buttons.push(`<button class="icon-btn" type="button" title="PDF letöltése" aria-label="PDF letöltése" onclick="downloadFile('/api/invoices/${i.id}/pdf', ${jsArg(i.number + '.pdf')})">${icon('download')}</button>`);
-  } else if (invoiceIsActive(i)) {
-    buttons.push(`<button class="icon-btn" type="button" title="Újrapróbálás" aria-label="Újrapróbálás" onclick="invoiceRetry(${jsArg(i.propertyId)}, ${i.periodYear}, ${i.periodMonth}, ${jsArg(i.propertyName)})">${icon('rotate-ccw')}</button>`);
+    buttons.push(`<button class="icon-btn" type="button" title="Megnyitás nyomtatáshoz" aria-label="${escapeHtml(i.number)} megnyitása nyomtatáshoz" onclick="invoiceOpenPdf(${jsArg(i.id)})">${icon('ph-printer')}</button>`);
   }
-  if (invoiceCanBePaid(i)) {
-    window.__invoiceCache.set(i.id, i);
-    buttons.push(`<button class="icon-btn pay" type="button" title="Fizetés rögzítése" aria-label="Fizetés rögzítése" onclick="invoiceMarkPaidById(${jsArg(i.id)})">${icon('check')}</button>`);
-  }
-  if (invoiceIsActive(i) && i.status !== 'Failed') {
-    buttons.push(`<button class="icon-btn danger" type="button" title="Sztornózás" aria-label="Bizonylat sztornózása" onclick="invoiceCancel(${jsArg(i.id)}, ${jsArg(i.number)}, ${i.status === 'Sent'})">${icon('x')}</button>`);
+  if (invoiceMenuActions(i).length) {
+    buttons.push(`<button class="icon-btn icon-btn-plain" type="button" title="További műveletek" aria-label="${escapeHtml(i.number)}: további műveletek" aria-haspopup="dialog" onclick="invoiceOpenMenu(${jsArg(i.id)})">${icon('ph-dots-three')}</button>`);
   }
   return `<span class="invoice-actions">${buttons.join('')}</span>`;
 };

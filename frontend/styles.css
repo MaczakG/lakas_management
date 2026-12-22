@@ -570,6 +570,19 @@ a.bell-item:hover{background:var(--surface-2);}
 .bell-text b{font-size:13.5px;font-weight:500;}
 .bell-text small{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;}
 .bell-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13.5px;}
+/* Bizonylattáblák Művelet oszlopa (nyomtatás + „…”) és a „…” felugró ablaka */
+th.act-col,td.act-col{width:1%;white-space:nowrap;}
+td.act-col .invoice-actions{display:flex;justify-content:flex-end;}
+.icon-btn.icon-btn-plain{border-color:transparent;background:transparent;color:var(--ink);}
+.icon-btn.icon-btn-plain svg{width:22px;height:22px;}
+.icon-btn.icon-btn-plain:not(:disabled):hover{background:var(--surface-sunken);border-color:transparent;}
+.inv-menu{max-width:380px;}
+.inv-menu .modal-head p{margin-top:2px;}
+.inv-menu-actions{display:flex;flex-direction:column;gap:8px;padding:16px 22px 22px;}
+.inv-menu-actions .btn{width:100%;height:40px;justify-content:center;gap:8px;}
+.inv-menu-actions .btn svg{width:18px;height:18px;}
+.inv-menu-actions .btn-danger{background:var(--coral);border-color:var(--coral);color:#fff;}
+.inv-menu-actions .btn-danger:hover{background:#912018;border-color:#912018;color:#fff;}
 /* Teendősor (Vezérlőpult, „Összes teendő” felugró lista) */
 .todo-list{display:flex;flex-direction:column;}
 .todo{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;}

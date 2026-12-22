@@ -4,6 +4,12 @@ A verziószám dátum alapú (`ÉÉÉÉ.HH.NN`), ld. `deploy/README.md` „Ágak
 
 ## Csak a teszten (staging) — még nincs élesben
 
+- **2026.12.22.5** — Bizonylatok: új Művelet oszlop, PDF a böngésző nézegetőjében.
+  - Minden bizonylattáblában (ingatlan, bérlő, tulajdonos adatlap) a sor végén nyomtatás gomb és „…” gomb.
+  - A nyomtatás gomb a PDF-et a böngésző saját PDF-nézegetőjében, új ablakban nyitja meg (onnan nyomtatható).
+  - A „…” felugró ablakot nyit: fent a bizonylat sorszáma és a bérlő, alatta egymás alatt a használható műveletek:
+    Fizetés rögzítése, Sztornó, Letöltés (sikertelen bizonylatnál Újrapróbálás).
+  - A bizonylat adatlapjáról lekerült a beépített PDF-előnézet; helyette „Megnyitás” gomb (böngésző nézegetője, új ablak).
 - **2026.12.22.4** — Vezérlőpult: a négy mutatócsempe (Kiállítva, Befizetve, Kintlévőség, Rezsi) csak mutat, nem
   kattintható. A Kintlévőség csempe eddig a bérlőnkénti részletező ablakot nyitotta, ahonnan fizetési felszólítás is
   küldhető volt; az ablak megszűnt, így a felszólítás most a felületről nem küldhető (a szerveroldali funkció megmaradt).

@@ -148,7 +148,7 @@ function setupTabs(fallback) {
 function renderInvoiceTable(invoices, emptyText, { showProperty = true, showTenant = true, showPeriod = true, from = '' } = {}) {
   if (!invoices.length) return `<div class="panel-empty">${escapeHtml(emptyText)}</div>`;
   return `<table>
-    <thead><tr><th>Sorszám</th>${showPeriod ? '<th>Időszak</th>' : ''}${showProperty ? '<th>Ingatlan</th>' : ''}${showTenant ? '<th>Bérlő</th>' : ''}<th>Kiállítva</th><th class="num">Összeg</th><th>Állapot</th><th></th></tr></thead>
+    <thead><tr><th>Sorszám</th>${showPeriod ? '<th>Időszak</th>' : ''}${showProperty ? '<th>Ingatlan</th>' : ''}${showTenant ? '<th>Bérlő</th>' : ''}<th>Kiállítva</th><th class="num">Összeg</th><th>Állapot</th><th class="act-col">Művelet</th></tr></thead>
     <tbody>${invoices.map((i) => `
       <tr${(i.cancelledAt || i.cancelsInvoiceId) ? ' class="is-archived"' : ''}>
         <td><a class="mono link" href="invoice-detail.html?id=${encodeURIComponent(i.id)}${from ? `&from=${encodeURIComponent(from)}` : ''}">${escapeHtml(i.number)}</a></td>
@@ -158,7 +158,7 @@ function renderInvoiceTable(invoices, emptyText, { showProperty = true, showTena
         <td>${formatDate(i.issuedAt)}</td>
         <td class="num">${formatCurrency(i.amountTotal)}</td>
         <td>${window.invoiceStatusTag ? invoiceStatusTag(i, DETAIL_INVOICE_STATUS) : `<span class="status-tag ${escapeHtml(i.status)}">${DETAIL_INVOICE_STATUS[i.status] || escapeHtml(i.status)}</span>`}</td>
-        <td class="num">${window.invoiceActionButtons ? invoiceActionButtons(i, from)
+        <td class="act-col">${window.invoiceActionButtons ? invoiceActionButtons(i, from)
           : (i.status !== 'Failed' ? `<button class="icon-btn" type="button" title="PDF letöltése" aria-label="PDF letöltése" onclick="downloadFile('/api/invoices/${i.id}/pdf', ${jsArg(i.number + '.pdf')})">${DETAIL_ICON('download')}</button>` : '')}</td>
       </tr>`).join('')}</tbody></table>`;
 }
